@@ -1,26 +1,20 @@
 diff --git a/docs/porting/device-repository.md b/docs/porting/device-repository.md
-index 31a3cd3..38b1a6a 100644
+index 5c4a83a..44616fc 100644
 --- a/docs/porting/device-repository.md
 +++ b/docs/porting/device-repository.md
-@@ -218,6 +218,22 @@ unique_chip_id = "required"
+@@ -378,6 +378,16 @@ unique_chip_id = "required"
  
- The `[payload.adt]` keys are passed to the ADT tool. The tool contract is device specific. The generic keys are documented in [Device tree](/porting/device-tree).
+ Format 2 uses `[device_tree]` and the common ADT generator. `[payload.adt]` supplies payload inputs. The selected OS profile supplies Apple identity. Format 1 uses its declared `tool`. See [Device tree](/porting/device-tree).
  
 +## Patches of another source line
 +
-+The patches in `patches/xnu/` are written for the XNU version the base `feeds.toml` pins. A board
-+that pins another line through its own `feeds.toml` supplies `patches/xnu-<major>/`, the overlay
-+of that line:
++Format 1 applies `patches/xnu/*.patch` in filename order. Those patches are written for the XNU version the base `feeds.toml` pins. A board that pins another line through its own `feeds.toml` supplies `patches/xnu-<major>/`, and the Format 1 build uses it as an overlay:
 +
-+- `<name>.patch` replaces `patches/xnu/<name>.patch` and is applied in its place, so the base
-+  order is kept.
-+- `skip.txt` names base patches the line does not have, one `name: reason` per line. The build
-+  prints every skip and refuses a name that the base tree no longer carries, so an omission
-+  cannot silently outlive its patch.
++- `<name>.patch` replaces `patches/xnu/<name>.patch` and is applied in its place, so the base order is kept.
++- `skip.txt` names base patches the line does not have, one `name: reason` per line. The build prints every skip and refuses a name that the base tree no longer carries, so an omission cannot silently outlive its patch.
 +- A patch in the overlay without a base counterpart adds to the line.
 +
-+`kits/NativePrelink/patches/` is gated by file name instead: `xnu-<version>-*.patch` applies only
-+when the pinned version matches.
++`kits/XnuPrelink/patches/` is gated by file name instead: `xnu-<version>-*.patch` applies only when the pinned version matches. Format 2 does not use this overlay; it applies `[kernel] patch_series`.
 +
  ## Defconfig
  
@@ -2026,10 +2020,10 @@ index 0000000..178f26e
 ++#endif /* !APPLE_ARM64_ARCH_FAMILY */
 diff --git a/patches/xnu-8796/skip.txt b/patches/xnu-8796/skip.txt
 new file mode 100644
-index 0000000..7438d07
+index 0000000..3c37510
 --- /dev/null
 +++ b/patches/xnu-8796/skip.txt
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +# Patches of this source line that a board of it must not apply, with the reason.
 +
 +pgz-aligned-validation: XNU 8796 has no page-guard zones; zone_id_require_aligned does not exist
@@ -2038,6 +2032,7 @@ index 0000000..7438d07
 +offline-owner-systemos-mount: the owner chain, cryptex policy and its kern_exec hooks are 10063 only
 +zzy-native-gpu-addon-mount: builds on the owner Data mount this line does not have
 +zzy-staged-system-apps: builds on the owner Data mount this line does not have
++zzyb-native-cryptex-os-view: continues the GPU addon mount in kern_exec.c, which this line skips
 +zzz-boot-progress: the 8796 console has no vc_progress hook and no sleh.c; the boot screen is a 10063 feature
 diff --git a/patches/xnu-8796/source-machine-layer.patch b/patches/xnu-8796/source-machine-layer.patch
 new file mode 100644
@@ -2157,17 +2152,19 @@ index 0000000..57bf593
 + 
 + #if CONFIG_COREDUMP
 diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh
-index 5815dd9..9c07ddc 100755
+index 394299b..d3117be 100755
 --- a/scripts/build-xnu-4k-baseline.sh
 +++ b/scripts/build-xnu-4k-baseline.sh
-@@ -31,22 +31,85 @@ if [ ! -x .cache/fakeroot/usr/local/libexec/availability.pl ]; then
-     OBJROOT="$ROOT/build/availability" SYMROOT="$ROOT/build/availability" \
+@@ -44,7 +44,40 @@ if [ ! -x .cache/fakeroot/usr/local/libexec/availability.pl ]; then
      DSTROOT="$ROOT/.cache/fakeroot" CMAKE="$(command -v cmake)" NINJA="$(command -v ninja)"
  fi
-+# The patches are written for a source line: the XNU version feeds.toml pins. A line whose
-+# structure differs carries an overlay in patches/xnu-<major>/. A patch of the same name there
-+# replaces the base patch, and skip.txt names base patches the line does not have, with the
-+# reason. Nothing is skipped silently: every omission is printed and checked below.
+ # Format 2 prepares its ordered patch series through the shared resolver.
++# Format 1 applies patches/xnu in filename order. A line whose structure differs
++# carries an overlay in patches/xnu-<major>/. A patch of the same name there
++# replaces the base patch, and skip.txt names base patches the line does not have,
++# with the reason. Nothing is skipped silently: every omission is printed and
++# checked below.
+ if [ -z "${UNIXNU_PATCH_LIST:-}" ]; then
 +XNU_PATCH_LINE="xnu-${XNU_VERSION%%.*}"
 +XNU_PATCH_OVERLAY="$ROOT/patches/$XNU_PATCH_LINE"
 +patch_skipped() {
@@ -2199,16 +2196,17 @@ index 5815dd9..9c07ddc 100755
  # The optional observation hooks overlap existing root/exec patch context.
  # Remove them first so earlier independent patches retain their idempotent checks.
  # The same holds for the boot-time GPU addon mount and the staged system apps copy (zzy), which edit the owner Data mount function
- # inside the systemos patch. Reverse newest first; the loop below re-applies them in name order.
- for LATE_PATCH in "$ROOT/patches/xnu/zzz-boot-progress.patch" "$ROOT/patches/xnu/zzy-staged-system-apps.patch" \
-     "$ROOT/patches/xnu/zzy-native-gpu-addon-mount.patch"; do
+@@ -52,16 +85,47 @@ if [ -z "${UNIXNU_PATCH_LIST:-}" ]; then
+ for LATE_PATCH in "$ROOT/patches/xnu/zzz-boot-progress.patch" "$ROOT/patches/xnu/zzyb-native-cryptex-os-view.patch" \
+     "$ROOT/patches/xnu/zzy-staged-system-apps.patch" "$ROOT/patches/xnu/zzy-native-gpu-addon-mount.patch" \
+     "$ROOT/patches/xnu/zzyc-owner-skip-launch-constraints.patch"; do
 +  patch_skipped "$(basename "$LATE_PATCH" .patch)" && continue
 +  LATE_PATCH=$(effective_patch "$LATE_PATCH")
    if git -C .cache/xnu-work apply --reverse --check "$LATE_PATCH" >/dev/null 2>&1; then
      git -C .cache/xnu-work apply --reverse "$LATE_PATCH"
    fi
  done
--for PATCH in "$ROOT"/patches/xnu/*.patch "$ROOT"/kits/NativePrelink/patches/*.patch; do
+-for PATCH in "$ROOT"/patches/xnu/*.patch "$ROOT"/kits/XnuPrelink/patches/*.patch; do
 -  if ! git -C .cache/xnu-work apply --reverse --check "$PATCH" >/dev/null 2>&1; then
 -    git -C .cache/xnu-work apply --check "$PATCH"
 -    git -C .cache/xnu-work apply "$PATCH"
@@ -2216,7 +2214,7 @@ index 5815dd9..9c07ddc 100755
 +for PATCH in "$ROOT"/patches/xnu/*.patch; do
 +  patch_skipped "$(basename "$PATCH" .patch)" && continue
 +  apply_patch "$PATCH"
-+done
+ done
 +# Overlay patches without a base counterpart add to the line.
 +for PATCH in "$XNU_PATCH_OVERLAY"/*.patch; do
 +  [ -e "$PATCH" ] || continue
@@ -2224,7 +2222,7 @@ index 5815dd9..9c07ddc 100755
 +  apply_patch "$PATCH"
 +done
 +# The prelink kit patches are named for the version they patch; another line does not take them.
-+for PATCH in "$ROOT"/kits/NativePrelink/patches/*.patch; do
++for PATCH in "$ROOT"/kits/XnuPrelink/patches/*.patch; do
 +  [ -e "$PATCH" ] || continue
 +  case "$(basename "$PATCH")" in
 +    xnu-*)
@@ -2235,7 +2233,7 @@ index 5815dd9..9c07ddc 100755
 +      ;;
 +  esac
 +  apply_patch "$PATCH"
- done
++done
 +# A skip list that names a patch the base tree no longer has would hide a lost patch.
 +if [ -f "$XNU_PATCH_OVERLAY/skip.txt" ]; then
 +  while IFS=: read -r NAME REASON; do
@@ -2248,6 +2246,6 @@ index 5815dd9..9c07ddc 100755
 +    fi
 +  done < "$XNU_PATCH_OVERLAY/skip.txt"
 +fi
+ fi
  export XNU_AVAILABILITY_PL=$ROOT/.cache/fakeroot/usr/local/libexec/availability.pl
  python3 scripts/prepare-xnu-source.py
- # The first pass of a new tree (XNU_BOOTSTRAP=1, set by the unixnu driver) only has to leave the compile records and

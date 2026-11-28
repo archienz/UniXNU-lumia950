@@ -225,7 +225,7 @@ qualified; an unqualified address is worse than none.
 
 The kernel is on 16.x now. `feeds.toml` pins `xnu-8796.141.3` — a source of the same name
 replaces the base repository's 17.x entry — and `patches/xnu-8796/` is that line's overlay.
-Of the 54 base patches, 42 apply unchanged and five are replaced by their 8796 form (the
+Of the 59 base patches, 46 apply unchanged and five are replaced by their 8796 form (the
 non-Apple tunables guards, the external archive hook, the machine layer, the native AES
 personalities and the 64-bit physical address shift); nine overlay-only patches are added. Six answer this line's
 sources, the current clang or the runner's `iig`: `clang-trivial-auto-var-init`, because 16.x
@@ -246,9 +246,10 @@ patches, which the kit publishes only for 10063 and which add the sparse-index A
 checks for and the early-initializer marker it uses when one is configured; and
 `vfs-getvfs-with-vfsops` adds the one symbol the 16.7.16 APFS imports that the published
 source lacks — the cache reports `xnu-8796.142.1.703.8`, which Apple has not published, and
-the function is 10063's, unchanged. `skip.txt` names the seven this line has no mechanism
+the function is 10063's, unchanged. `skip.txt` names the eight this line has no mechanism
 for, each with its reason: no page-guard zones, no SPTM pmap, no exclave owner chain, no
-boot-progress console. The build prints every skip and refuses a skip list that names a
+boot-progress console, and the cryptex view that continues the skipped GPU addon mount.
+The build prints every skip and refuses a skip list that names a
 patch the base tree no longer has, so an omission cannot become a silent hole.
 
 The 16.x kernel builds, links and merges. Run

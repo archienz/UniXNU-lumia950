@@ -88,6 +88,10 @@ rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeBlsp1Bam
 rem       drivers/NativeBlsp1Bam/Test/check-bam1-core.cpp
 rem       drivers/NativeBlsp1Bam/Bam1Core.cpp
 rem       -o build/check-bam1-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeUsbBam
+rem       drivers/NativeUsbBam/Test/check-usb-bam-core.cpp
+rem       drivers/NativeUsbBam/UsbBamCore.cpp
+rem       -o build/check-usb-bam-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -215,3 +219,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeBlsp1Bam ^
    drivers\NativeBlsp1Bam\Test\check-bam1-core.cpp drivers\NativeBlsp1Bam\Bam1Core.cpp ^
    /Fe:build\check-bam1-core.exe /Fo:build\ || exit /b 1
 build\check-bam1-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeUsbBam ^
+   drivers\NativeUsbBam\Test\check-usb-bam-core.cpp drivers\NativeUsbBam\UsbBamCore.cpp ^
+   /Fe:build\check-usb-bam-core.exe /Fo:build\ || exit /b 1
+build\check-usb-bam-core.exe || exit /b 1

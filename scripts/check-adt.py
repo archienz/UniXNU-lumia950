@@ -640,6 +640,39 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if b"ndp" not in register_map:
             errors.append(f"/arm-io/{bam1.name}/register-map must name ndp")
 
+    # NativeUsbBam reads the NDP revision at offset 0x4 of the USB BAM.
+    # A 4-byte window stops on that word. The node name keeps this match
+    # off BLSP1 and BLSP2.
+    usb_bam = next((child for child in arm_io.children
+                    if child.name == "qcom,usbbam@f9304000"), None)
+    if usb_bam is None:
+        errors.append("/arm-io has no qcom,usbbam@f9304000 node")
+    else:
+        compatible = usb_bam.value("compatible") or b""
+        if b"qcom,usb-bam-msm" not in compatible:
+            errors.append(f"/arm-io/{usb_bam.name}/compatible must name qcom,usb-bam-msm")
+        reg = usb_bam.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{usb_bam.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xF9304000 or size < 8:
+                errors.append(f"/arm-io/{usb_bam.name}: the window must cover the USB BAM revision at 0x4")
+        interrupts = usb_bam.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{usb_bam.name}/interrupts must be three 32-bit cells")
+        else:
+            cells = struct.unpack("<III", interrupts)
+            if cells[1] != 132 or cells[2] != 4:
+                errors.append(f"/arm-io/{usb_bam.name}/interrupts must name SPI 132 with Apple cell 4")
+        threshold = usb_bam.value("override-threshold")
+        if threshold is None or len(threshold) != 4 or struct.unpack("<I", threshold)[0] != 0x4001:
+            errors.append(f"/arm-io/{usb_bam.name}/override-threshold must be 0x4001")
+        register_map = usb_bam.value("register-map") or b""
+        if b"ndp" not in register_map:
+            errors.append(f"/arm-io/{usb_bam.name}/register-map must name ndp")
+
     # NativePrng reads PRNG_CONFIG at offset 0x104. A 0x104 window stops
     # on that word.
     rng = next((child for child in arm_io.children
@@ -1207,6 +1240,14 @@ def self_test() -> int:
                   Prop("reg", struct.pack("<QQ", 0xF9904000, 4), item.value_offset, b"")
                   for item in bam1.props]
     expect_failure(encode(tree), "BLSP1 revision at 0x4", "BLSP1 BAM window stops on the revision word")
+
+    # The USB BAM NDP revision is offset 0x4. A 4-byte window stops on that word.
+    tree = parse(good)
+    usb_bam_node = tree.child("arm-io").child("qcom,usbbam@f9304000")
+    usb_bam_node.props = [item if item.name != "reg" else
+                          Prop("reg", struct.pack("<QQ", 0xF9304000, 4), item.value_offset, b"")
+                          for item in usb_bam_node.props]
+    expect_failure(encode(tree), "USB BAM revision at 0x4", "USB BAM window stops on the revision word")
 
     # GIC_DIST_CTR is offset 0x4. A 4-byte distributor window stops on that word.
     tree = parse(good)

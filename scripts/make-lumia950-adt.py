@@ -170,6 +170,16 @@ BLSP_BAM_THRESHOLD = 10
 BLSP1_BAM_WINDOW = (0xF9904000, 0x19000)
 BLSP1_BAM_INTERRUPT = 238
 BLSP1_BAM_THRESHOLD = 10
+# The USB BAM. msm8992.dtsi qcom,usbbam@f9304000, compatible
+# qcom,usb-bam-msm. The window is 0xf9304000 / 0x9000. GIC SPI 132.
+# qcom,msm_sps selects the NDP map. The NDP revision word is offset 0x4.
+# The driver reads that word. It does not write CTRL and it does not write
+# the override threshold 0x4001 at offset 0x8. The DBM at 0xf92f8000 and
+# the DWC3 window at 0xf9200000 are not emitted. The Linux flags cell is 0.
+# This ADT uses Apple cell 4, the same cell as the other BAM nodes.
+USB_BAM_WINDOW = (0xF9304000, 0x9000)
+USB_BAM_INTERRUPT = 132
+USB_BAM_THRESHOLD = 0x4001
 # The PRNG. msm8992.dtsi qcom,msm-rng@f9bff000, compatible qcom,msm-rng.
 # The window is 0xf9bff000 / 0x200. PRNG_CONFIG is offset 0x104.
 # The driver reads that word. It does not enable the clock and it does
@@ -561,6 +571,16 @@ def build_tree(
             ("register-map", string("ndp")),
         ],
     )
+    usb_bam = node(
+        "qcom,usbbam@f9304000",
+        [
+            ("compatible", string("qcom,usb-bam-msm")),
+            ("reg", u64(USB_BAM_WINDOW[0]) + u64(USB_BAM_WINDOW[1])),
+            ("interrupts", u32(0) + u32(USB_BAM_INTERRUPT) + u32(4)),
+            ("override-threshold", u32(USB_BAM_THRESHOLD)),
+            ("register-map", string("ndp")),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -625,7 +645,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw, jpeg, cpp, cci, blsp1_bam],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw, jpeg, cpp, cci, blsp1_bam, usb_bam],
     )
 
     children = [

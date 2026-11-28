@@ -222,6 +222,15 @@ COMPONENTS = {
         "out": "native-blsp1-bam",
         "include": ["drivers/NativeBlsp1Bam"],
     },
+    "NativeUsbBam": {
+        # Rung 1 of the USB BAM: read the NDP revision at offset 0x4.
+        # CTRL and the override threshold are not written. The DBM and
+        # the DWC3 core are different windows.
+        "sources": ["drivers/NativeUsbBam/NativeUsbBam.cpp",
+                    "drivers/NativeUsbBam/UsbBamCore.cpp"],
+        "out": "native-usb-bam",
+        "include": ["drivers/NativeUsbBam"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

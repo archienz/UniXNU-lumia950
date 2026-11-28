@@ -41,7 +41,8 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>The camera block that resizes a picture. This reader only asks which version of that block is present. It does not resize a picture.</strong></mark> The camera post-processor reads the hardware version at offset 0 of the `cpp_hw` window. Host checks: 29. Kernel run [46175606494](https://github.com/archienz/UniXNU-lumia950/actions/runs/46175606494) compiled the archive. `nm` of that image shows `NativeCpp` 0. It is not on the force-load line.
 - <mark><strong>The camera's I2C block. This reader only asks which generation the block reports. It does not start a transfer.</strong></mark> The camera I2C block reads the version word at offset 0. A word at or above `0x10020000` is the newer generation. A zero word is the older generation. Host checks: 23. Kernel run [46177004746](https://github.com/archienz/UniXNU-lumia950/actions/runs/46177004746) compiled the archive. `nm` of that image shows `NativeCci` 0. It is not on the force-load line.
 - <mark><strong>The DMA engine for the chip's first serial-bus block. This reader only asks which revision that engine reports. It does not move any data.</strong></mark> The BLSP1 BAM reads the NDP revision at offset `0x4`. The low 8 bits must be in 2..`0x2f`. Host checks: 34. Kernel run [46178464937](https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937) compiled the archive. `nm` of that image shows `NativeBlsp1Bam` 0. It is not on the force-load line.
-- <mark><strong>The list of hardware handed to the kernel. The checker rejects a broken list.</strong></mark> The workflow-flag ADT is 17,776 bytes. The checker rejects 30 mutants.
+- <mark><strong>The DMA engine for the USB block. This reader only asks which revision that engine reports. It does not move any data.</strong></mark> The USB BAM reads the NDP revision at offset `0x4`. The low 8 bits must be in 2..`0x2f`. Host checks: 35. A kernel job has not compiled this reader.
+- <mark><strong>The list of hardware handed to the kernel. The checker rejects a broken list.</strong></mark> The workflow-flag ADT is 18,080 bytes. The checker rejects 31 mutants.
 
 ### In progress
 
@@ -54,15 +55,16 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>The camera-geometry build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not resize a picture.</strong></mark>
 - <mark><strong>The camera I2C build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not start a transfer.</strong></mark>
 - <mark><strong>The first serial-bus DMA build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not move any data.</strong></mark>
+- <mark><strong>The USB DMA reader is in this revision. A kernel job has not compiled it, and it does not move any data.</strong></mark>
 - <mark><strong>Wi-Fi, the loudspeaker amplifier, the battery gauge, and the camera sensor have no driver here, so this tree cannot join a network, play sound through the speaker, report the charge, or take a picture.</strong></mark>
 
 ## Difference from upstream
 
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
-- <mark><strong>This fork links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the first serial-bus DMA reader.</strong></mark>
+- <mark><strong>This fork links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the USB DMA reader.</strong></mark>
 - <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>709e196</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
-- <mark><strong>The camera I2C archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46177004746">46177004746</a> and its name count is 0. The first serial-bus DMA archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937">46178464937</a> and its name count is 0.</strong></mark>
+- <mark><strong>The camera I2C archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46177004746">46177004746</a> and its name count is 0. The first serial-bus DMA archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937">46178464937</a> and its name count is 0. The USB DMA reader is in this revision and a kernel job has not compiled it.</strong></mark>
 
 ## The boot route
 
@@ -219,7 +221,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (17776 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`, IPA `0xfd4c0000`/`0x29000`, loudspeaker bus `0xf9924000`/`0x1000`, BLSP2 BAM `0xf9944000`/`0x19000`, PRNG `0xf9bff000`/`0x200`, CoreSight ETF `0xfc325000`/`0x1000`, JTAG fuse `0xfc4be024`/`0x8`, memory timer `0xf9020000`/`0x1000`, TPDM `0xfbb90000`/`0x1000`, CCI SAW `0xf9065000`/`0x1000`, JPEG codec `0xfda1c000`/`0x400`, CPP micro `0xfda04000`/`0x100`, VBIF `0xfda80000`/`0x200`, version `0xfda18000`/`0x8`, camera I2C `0xfda0c000`/`0x1000`, BLSP1 BAM `0xf9904000`/`0x19000`); not yet handed to a kernel |
+| ADT | generated and checked on the host (18080 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`, IPA `0xfd4c0000`/`0x29000`, loudspeaker bus `0xf9924000`/`0x1000`, BLSP2 BAM `0xf9944000`/`0x19000`, PRNG `0xf9bff000`/`0x200`, CoreSight ETF `0xfc325000`/`0x1000`, JTAG fuse `0xfc4be024`/`0x8`, memory timer `0xf9020000`/`0x1000`, TPDM `0xfbb90000`/`0x1000`, CCI SAW `0xf9065000`/`0x1000`, JPEG codec `0xfda1c000`/`0x400`, CPP micro `0xfda04000`/`0x100`, VBIF `0xfda80000`/`0x200`, version `0xfda18000`/`0x8`, camera I2C `0xfda0c000`/`0x1000`, BLSP1 BAM `0xf9904000`/`0x19000`, USB BAM `0xf9304000`/`0x9000`); not yet handed to a kernel |
 | Touch, PMIC arbiter, USB, crypto, SLIMbus, CSI, IPA, loudspeaker bus | Archives compiled by run 46161438350. `nm` count in the `82f9eca` image is 0. Host checks: 31, 16, 30, 27, 37, 27, 30, 23 |
 | BLSP2 BAM | Archive compiled by run 46161438350. `nm` count is 0. Host checks: 28 |
 | GICv2 | Archive compiled by run 46163022752. `nm` count is 0. Host checks: 20 |
@@ -233,6 +235,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Camera post-processor | Archive compiled by run 46175606494. `nm` count is 0. Host checks: 29 |
 | Camera I2C | Archive compiled by run 46177004746. `nm` count is 0. Host checks: 23 |
 | BLSP1 BAM | Archive compiled by run 46178464937. `nm` count is 0. Host checks: 34 |
+| USB BAM | Local reader. Host checks: 35. A kernel job has not compiled it |
 | XNU kernel | Latest linked image is revision `709e196`, [run 46178464937](https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937). sha256 `3d91a58f…`, 56,201,216 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0, `NativeTmc` 0, `NativeJtagFuse` 0, `NativeMemTimer` 0, `NativeTpdm` 0, `NativeSaw` 0, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -270,7 +273,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Camera post-processor core logic (29 checks) | same runner: the twenty-first block compiles and runs `check-cpp-core` | all pass on the host. The validate job does not run this test |
 | Camera I2C core logic (23 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
 | BLSP1 BAM core logic (34 checks) | same runner: the twenty-third block compiles and runs `check-bam1-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 30 mutants are rejected |
+| USB BAM core logic (35 checks) | same runner: the twenty-fourth block compiles and runs `check-usb-bam-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 31 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -522,6 +526,12 @@ lumia950/
     NativeBlsp1Bam.{h,cpp}          IOKit driver: read the revision, do not write CTRL
     Info.plist                      match string `qcom,sps-dma@f9904000`; not a kernel-table row
     Test/check-bam1-core.cpp        host test for the core
+  drivers/NativeUsbBam/            the USB DMA engine, bring-up rung 1
+    BoardConstants.h                window 0xf9304000/0x9000; NDP revision at offset 0x4
+    UsbBamCore.{h,cpp}              revision 2..0x2f; all ones stops; zero is below the minimum
+    NativeUsbBam.{h,cpp}            IOKit driver: read the revision, do not write CTRL
+    Info.plist                      match string `qcom,usbbam@f9304000`; not a kernel-table row
+    Test/check-usb-bam-core.cpp     host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -1299,6 +1309,28 @@ The match string is the node name `qcom,sps-dma@f9904000`.
 The archive is listed in `board.toml`. It is not on the force-load line, and
 the kernel table has no row for it. Kernel run 46178464937 compiled the
 archive. `nm` of that image shows `NativeBlsp1Bam` 0.
+
+## The USB DMA engine
+
+`msm8992.dtsi` names the block `qcom,usbbam@f9304000`, compatible
+`qcom,usb-bam-msm`. The window is `0xf9304000` / `0x9000`. The interrupt is
+SPI 132. `qcom,msm_sps` selects the NDP map and has no window of its own.
+
+The NDP revision is offset `0x4`. The low 8 bits must be in 2..`0x2f`.
+`NativeUsbBam` reads that word only. All ones is an empty window. A zero
+field is below the minimum. The driver does not write `CTRL` at offset 0
+and does not write the override threshold `0x4001` at offset `0x8`. It does
+not read `SW_REVISION` at offset `0x80` or the legacy revision at `0xf84`.
+`qcom,disable-clk-gating` is a `CTRL` write after the revision read, and
+this rung does not do that write. The node name `ssusb` is the DWC3 BAM, so
+`qcom,ignore-core-reset-ack` is not applied here. The window ends at
+`0xf930d000`. The DBM at `0xf92f8000` and the DWC3 window at `0xf9200000`
+are outside it. BLSP1 at `0xf9904000` is a different node. The match string
+is the node name `qcom,usbbam@f9304000`.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
 
 ## The CCI power sequencer
 

@@ -162,6 +162,11 @@ IPA_HW_VER = 3
 BLSP_BAM_WINDOW = (0xF9944000, 0x19000)
 BLSP_BAM_INTERRUPT = 239
 BLSP_BAM_THRESHOLD = 10
+# The PRNG. msm8992.dtsi qcom,msm-rng@f9bff000, compatible qcom,msm-rng.
+# The window is 0xf9bff000 / 0x200. PRNG_CONFIG is offset 0x104.
+# The driver reads that word. It does not enable the clock and it does
+# not write the LFSR at offset 0x100.
+PRNG_WINDOW = (0xF9BFF000, 0x200)
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -413,6 +418,14 @@ def build_tree(
             ("register-map", string("ndp")),
         ],
     )
+    prng = node(
+        "rng@f9bff000",
+        [
+            ("compatible", string("qcom,msm-rng")),
+            ("reg", u64(PRNG_WINDOW[0]) + u64(PRNG_WINDOW[1])),
+            ("clock-name", string("iface_clk")),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -477,7 +490,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng],
     )
 
     children = [

@@ -141,6 +141,14 @@ COMPONENTS = {
         "out": "native-qgic2",
         "include": ["drivers/NativeQgic2"],
     },
+    "NativePrng": {
+        # Rung 1 of the PRNG: read PRNG_CONFIG at offset 0x104.
+        # The LFSR is not written and the data register is not read.
+        "sources": ["drivers/NativePrng/NativePrng.cpp",
+                    "drivers/NativePrng/PrngCore.cpp"],
+        "out": "native-prng",
+        "include": ["drivers/NativePrng"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

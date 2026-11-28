@@ -52,6 +52,10 @@ rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativePrng
 rem       drivers/NativePrng/Test/check-prng-core.cpp
 rem       drivers/NativePrng/PrngCore.cpp
 rem       -o build/check-prng-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeTmc
+rem       drivers/NativeTmc/Test/check-tmc-core.cpp
+rem       drivers/NativeTmc/TmcCore.cpp
+rem       -o build/check-tmc-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -134,3 +138,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativePrng ^
    drivers\NativePrng\Test\check-prng-core.cpp drivers\NativePrng\PrngCore.cpp ^
    /Fe:build\check-prng-core.exe /Fo:build\ || exit /b 1
 build\check-prng-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeTmc ^
+   drivers\NativeTmc\Test\check-tmc-core.cpp drivers\NativeTmc\TmcCore.cpp ^
+   /Fe:build\check-tmc-core.exe /Fo:build\ || exit /b 1
+build\check-tmc-core.exe || exit /b 1

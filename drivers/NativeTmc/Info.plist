@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>org.unixnu.NativeTmc</string>
+  <key>CFBundleName</key><string>NativeTmc</string>
+  <key>CFBundleExecutable</key><string>NativeTmc</string>
+  <key>CFBundlePackageType</key><string>KEXT</string>
+  <key>CFBundleVersion</key><string>0.1.0</string>
+  <key>OSBundleRequired</key><string>Root</string>
+  <key>IOKitPersonalities</key><dict><key>Lumia 950 CoreSight ETF</key><dict>
+    <key>IOClass</key><string>NativeTmc</string>
+    <key>IOProviderClass</key><string>IOPlatformDevice</string>
+    <key>IONameMatch</key><string>tmc@fc325000</string>
+    <key>IOProbeScore</key><integer>1000</integer>
+  </dict></dict>
+</dict></plist>

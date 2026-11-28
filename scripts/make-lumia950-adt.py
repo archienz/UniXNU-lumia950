@@ -167,6 +167,12 @@ BLSP_BAM_THRESHOLD = 10
 # The driver reads that word. It does not enable the clock and it does
 # not write the LFSR at offset 0x100.
 PRNG_WINDOW = (0xF9BFF000, 0x200)
+# The CoreSight ETF. msm8992-coresight.dtsi tmc@fc325000, compatible
+# arm,coresight-tmc. The window is 0xfc325000 / 0x1000. DEVID is offset
+# 0xFC8. The driver reads that word. It does not enable the clock and it
+# does not write LAR at offset 0xFB0. The ETR at 0xfc326000 shares the
+# compatible and is not emitted. Its BAM at 0xfc37c000 is not emitted.
+TMC_WINDOW = (0xFC325000, 0x1000)
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -426,6 +432,14 @@ def build_tree(
             ("clock-name", string("iface_clk")),
         ],
     )
+    tmc = node(
+        "tmc@fc325000",
+        [
+            ("compatible", string("arm,coresight-tmc")),
+            ("reg", u64(TMC_WINDOW[0]) + u64(TMC_WINDOW[1])),
+            ("clock-names", string("core_clk", "core_a_clk")),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -490,7 +504,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc],
     )
 
     children = [

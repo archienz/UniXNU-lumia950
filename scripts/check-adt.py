@@ -629,6 +629,28 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if b"iface_clk" not in clock:
             errors.append(f"/arm-io/{rng.name}/clock-name must name iface_clk")
 
+    # NativeTmc reads DEVID at offset 0xFC8 of the ETF. A 0xFC8 window
+    # stops on that word. The ETR shares the compatible and is not a node.
+    tmc = next((child for child in arm_io.children
+                if child.name == "tmc@fc325000"), None)
+    if tmc is None:
+        errors.append("/arm-io has no tmc@fc325000 node")
+    else:
+        compatible = tmc.value("compatible") or b""
+        if b"arm,coresight-tmc" not in compatible:
+            errors.append(f"/arm-io/{tmc.name}/compatible must name arm,coresight-tmc")
+        reg = tmc.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{tmc.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xFC325000 or size < 0xFCC:
+                errors.append(f"/arm-io/{tmc.name}: the window must cover TMC DEVID at 0xFC8")
+        clocks = tmc.value("clock-names") or b""
+        if b"core_clk" not in clocks or b"core_a_clk" not in clocks:
+            errors.append(f"/arm-io/{tmc.name}/clock-names must name core_clk and core_a_clk")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -998,6 +1020,14 @@ def self_test() -> int:
                  Prop("reg", struct.pack("<QQ", 0xF9BFF000, 0x104), item.value_offset, b"")
                  for item in rng.props]
     expect_failure(encode(tree), "PRNG config at 0x104", "PRNG window stops on the config word")
+
+    # DEVID is offset 0xFC8. A 0xFC8 window stops on that word.
+    tree = parse(good)
+    tmc_node = tree.child("arm-io").child("tmc@fc325000")
+    tmc_node.props = [item if item.name != "reg" else
+                      Prop("reg", struct.pack("<QQ", 0xFC325000, 0xFC8), item.value_offset, b"")
+                      for item in tmc_node.props]
+    expect_failure(encode(tree), "TMC DEVID at 0xFC8", "TMC window stops on DEVID")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

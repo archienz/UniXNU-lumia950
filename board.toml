@@ -80,6 +80,10 @@ archives = [
   # it has no KernelConfigTables personality. The driver reads PRNG_CONFIG
   # at offset 0x104. It does not write the LFSR.
   "build-arm-driver.py NativePrng",
+  # Rung 1 of the CoreSight ETF. The archive is built. It is not
+  # force-loaded and it has no KernelConfigTables personality. The driver
+  # reads DEVID at offset 0xFC8. It does not write LAR or TMC_CTL.
+  "build-arm-driver.py NativeTmc",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

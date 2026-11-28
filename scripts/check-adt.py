@@ -585,6 +585,36 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if b"high-speed" not in speed:
             errors.append(f"/arm-io/{usb.name}/maximum-speed must name high-speed")
 
+    # NativeQce reads CRYPTO_VERSION_REG at 0x1a000 through the first window.
+    # A size of 0x1a000 ends on the first byte of that word. The BAM window
+    # is the second reg entry. qcedev names the same addresses and is not a
+    # second node.
+    qce = next((child for child in arm_io.children
+                if (child.value("compatible") or b"").find(b"qcom,qcrypto") >= 0), None)
+    if qce is None:
+        errors.append("/arm-io has no node compatible with qcom,qcrypto")
+    else:
+        reg = qce.value("reg")
+        if reg is None or len(reg) != 2 * 16:
+            errors.append(f"/arm-io/{qce.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected two 16-byte windows (crypto-base, bam)")
+        else:
+            windows = [struct.unpack("<QQ", reg[at:at + 16]) for at in range(0, len(reg), 16)]
+            if windows[0][0] != 0xFD440000 or windows[0][1] < 0x1A004:
+                errors.append(f"/arm-io/{qce.name}: the window must cover CRYPTO_VERSION at 0x1a000")
+            if windows[1] != (0xFD444000, 0x9000):
+                errors.append(f"/arm-io/{qce.name}: the BAM window is 0xfd444000/0x9000")
+        interrupts = qce.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{qce.name}/interrupts must be three 32-bit cells")
+        else:
+            cells = struct.unpack("<III", interrupts)
+            if cells[1] != 236 or cells[2] != 4:
+                errors.append(f"/arm-io/{qce.name}/interrupts must name SPI 236 with Apple cell 4")
+        instance = qce.value("ce-instance")
+        if instance is None or len(instance) != 4 or struct.unpack("<I", instance)[0] != 1:
+            errors.append(f"/arm-io/{qce.name}/ce-instance must be 1")
+
 
 def dump(node: Node, depth: int = 0) -> None:
     tail = f"  [{len(node.props)} props, {len(node.children)} children]" if depth else ""
@@ -711,6 +741,18 @@ def self_test() -> int:
                  Prop("reg", struct.pack("<QQ", 0xF9200000, 0xC000), item.value_offset, b"")
                  for item in usb.props]
     expect_failure(encode(tree), "GSNPSID at 0xc120", "DWC3 window stops before GSNPSID")
+
+    # CRYPTO_VERSION_REG is 0x1a000. A 0x1a000 window stops on that word.
+    tree = parse(good)
+    qce = tree.child("arm-io").child("qcrypto@fd440000")
+    reg = qce.prop("reg")
+    windows = [struct.unpack("<QQ", reg.value[at:at + 16]) for at in range(0, len(reg.value), 16)]
+    windows[0] = (windows[0][0], 0x1A000)
+    qce.props = [item if item.name != "reg" else
+                 Prop("reg", b"".join(struct.pack("<QQ", *window) for window in windows),
+                      item.value_offset, b"")
+                 for item in qce.props]
+    expect_failure(encode(tree), "CRYPTO_VERSION at 0x1a000", "QCE window stops on the version word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

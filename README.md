@@ -169,6 +169,30 @@ The USB archive is not force-loaded.
 
 The kernel table has no USB row.
 
+The device tree has a crypto node.
+
+The crypto node name is `qcrypto@fd440000`.
+
+The crypto window is `0xfd440000` / `0x20000`.
+
+The BAM window is `0xfd444000` / `0x9000`.
+
+`CRYPTO_VERSION_REG` is at offset `0x1a000`.
+
+The crypto driver reads that register.
+
+The crypto driver reads the engines word at offset `0x1a108`.
+
+The crypto driver does not enable the clock.
+
+The crypto driver does not write `GOPROC`.
+
+The crypto driver does not program the BAM.
+
+The crypto archive is not force-loaded.
+
+The kernel table has no crypto row.
+
 ### 2. New parts
 
 The host tests give these results:
@@ -179,14 +203,17 @@ The host tests give these results:
 - The touch core: 31 checks. All checks pass.
 - The arbiter core: 16 checks. All checks pass.
 - The USB core: 30 checks. All checks pass.
+- The crypto core: 27 checks. All checks pass.
 
-The device tree checker refuses 13 mutants.
+The device tree checker refuses 14 mutants.
 
 The validate job does not run the touch host test.
 
 The validate job does not run the arbiter host test.
 
 The validate job does not run the USB host test.
+
+The validate job does not run the crypto host test.
 
 The validate job passed for revision `8881e2d`.
 
@@ -255,6 +282,10 @@ The kernel job has not compiled the arbiter driver.
 The USB driver is in this repository.
 
 The kernel job has not compiled the USB driver.
+
+The crypto driver is in this repository.
+
+The kernel job has not compiled the crypto driver.
 
 This repository has no driver for these parts:
 
@@ -418,10 +449,11 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (13664 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`); not yet handed to a kernel |
+| ADT | generated and checked on the host (13936 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`); not yet handed to a kernel |
 | Touch (`NativeRmi4`) | rung 1: reads QUP version, config, state and I2C status. Does not start a transfer and does not read the RMI4 device. The archive line is in `board.toml`. The archive is not force-loaded and the kernel table has no row for it. Host test: 31 checks. The kernel job has not compiled this driver. Never run on hardware |
 | PMIC arbiter (`NativeSpmi`) | rung 1: reads `PMIC_ARB_VERSION` at offset 0 of `0xfc4cf000`. Does not write a command and does not read the PMI8994 fuel gauge. The archive is not force-loaded and the kernel table has no row for it. Host test: 16 checks. The kernel job has not compiled this driver. Never run on hardware |
 | USB (`NativeDwc3`) | rung 1: reads `GSNPSID` at offset `0xc120` of `0xf9200000` / `0xfc000`. Does not subtract `0xc100`, does not reset the core, does not write the PHY, and does not set VBUS. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
+| Crypto (`NativeQce`) | rung 1: reads `CRYPTO_VERSION_REG` at offset `0x1a000` of `0xfd440000` / `0x20000`, then `CRYPTO_ENGINES_AVAIL` at `0x1a108`. Does not enable the clock, does not write `GOPROC`, and does not program the BAM. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
 | XNU kernel | revision `8881e2d` linked and merged ([run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761)): arm64 Mach-O, sha256 `d67bec05…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The GPU archive sha256 starts with `e98d86a9` and contains the clock-branch reads. The display archive was built from the same revision. This job did not prove those reads are inside the image. Later source force-loads NativeSdhci, NativeAdreno418 and NativeMdss. Kernel run 46152913806 failed while applying the personality patch, before the link. That link is not in this image. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -441,7 +473,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Touch core logic (31 checks) | same runner: the fourth block compiles and runs `check-rmi-core` | all pass on the host. The validate job does not run this test |
 | PMIC arbiter core logic (16 checks) | same runner: the fifth block compiles and runs `check-spmi-core` | all pass on the host. The validate job does not run this test |
 | USB core logic (30 checks) | same runner: the sixth block compiles and runs `check-dwc-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 13 mutants are rejected |
+| Crypto core logic (27 checks) | same runner: the seventh block compiles and runs `check-qce-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 14 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -591,6 +624,12 @@ lumia950/
     NativeDwc3.{h,cpp}              IOKit driver: read GSNPSID, do not reset the core
     Info.plist                      match string `synopsys,dwc3`; not a kernel-table row
     Test/check-dwc-core.cpp         host test for the core
+  drivers/NativeQce/                the crypto engine, bring-up rung 1
+    BoardConstants.h                core 0xfd440000/0x20000, BAM 0xfd444000/0x9000
+    QceCore.{h,cpp}                 version decode; all ones is not crypto 5
+    NativeQce.{h,cpp}               IOKit driver: read the version, do not write GOPROC
+    Info.plist                      match string `qcom,qcrypto`; not a kernel-table row
+    Test/check-qce-core.cpp         host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -714,7 +753,7 @@ confirmed only structurally: no driver here has consumed one yet.
 The generator emits `/chosen` (random seed, CHRP NVRAM proxy, DRAM base and size,
 `osenvironment`, and the `unique-chip-id`/`chip-id` pair), `/cpus` (six cores, boot CPU
 first), `/psci`, `/defaults`, `/options`, `/product`, and `/arm-io` with the GICv2, SDHCI,
-KGSL, MDSS, QUP, SPMI and USB windows. The NVRAM proxy follows the layout
+KGSL, MDSS, QUP, SPMI, USB and crypto windows. The NVRAM proxy follows the layout
 `iokit/Kernel/IONVRAMCHRPHandler.cpp` parses, down to the Adler-32 it panics on, and the
 checker recomputes that checksum rather than trusting the generator. `unique-chip-id` and
 `chip-id` are required because anything calling `gethostuuid()` blocks forever without them;
@@ -734,6 +773,10 @@ cnfg `0xfc4ca000`, each `0x1000` bytes. The version is at offset 0 of the core w
 The USB node is `dwc3@f9200000`. Its `compatible` value is `synopsys,dwc3`. The
 window is `0xf9200000` / `0xfc000`, which covers `GSNPSID` at `0xc120`. The
 interrupt is GIC SPI 131 with Apple cell 4. `maximum-speed` is `high-speed`.
+The crypto node is `qcrypto@fd440000`. Its `compatible` value is `qcom,qcrypto`.
+The windows are crypto-base `0xfd440000` / `0x20000` and BAM `0xfd444000` /
+`0x9000`. `CRYPTO_VERSION_REG` is at `0x1a000`. The interrupt is GIC SPI 236
+with Apple cell 4. `ce-instance` is 1.
 
 ## The GPU (Adreno 418)
 
@@ -1040,6 +1083,28 @@ The archive is listed in `board.toml`. It is not on the force-load line, and
 the kernel table has no row for it. The kernel job has not compiled this
 driver.
 
+## The crypto engine
+
+`msm8992.dtsi` names the controller `qcrypto@fd440000`, compatible
+`qcom,qcrypto`. The windows are crypto-base `0xfd440000` / `0x20000` and BAM
+`0xfd444000` / `0x9000`. The interrupt is GIC SPI 236. `qcom,ce-hw-instance`
+is 1. `qcom,bam-pipe-pair` is 2. `qcedev@fd440000` names the same two windows,
+so the device tree has one node. `qseecom` names a QSEE instance 0. That
+instance has no register window in this file.
+
+`drivers/crypto/msm/qcryptohw_50.h` puts `CRYPTO_VERSION_REG` at `0x1a000`.
+The major revision is bits 31–24 and the probe accepts major 5. The minor is
+bits 23–16. The step is bits 15–0. Those fields are a revision only when the
+major is 5. All ones is an empty window and is not crypto 5. The probe then
+reads `CRYPTO_ENGINES_AVAIL` at `0x1a108`. `qce_open` enables the clock before
+that read and programs the BAM after it. `CRYPTO_GOPROC_REG` is `0x1a120`.
+`NativeQce` reads the version and the engines word. It does not enable the
+clock, write `GOPROC`, or program the BAM.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
+
 ## iOS visual effects (blur and the rest)
 
 Blur, vibrancy and the material behind a sheet are not something UIKit draws. They are a render
@@ -1223,8 +1288,8 @@ py -3 unixnu defconfig lumia950_defconfig -D ../lumia950
 py -3 unixnu status -D ../lumia950
 py -3 unixnu build kernel --dry-run -D ../lumia950     # refuses: example = true
 
-# host test of the driver cores (84 eMMC + 244 GPU + 114 display + 31 touch + 16 arbiter + 30 USB checks)
-# The GitHub validate step runs the first three. It does not run the touch, arbiter, or USB test.
+# host test of the driver cores (84 eMMC + 244 GPU + 114 display + 31 touch + 16 arbiter + 30 USB + 27 crypto checks)
+# The GitHub validate step runs the first three. It does not run the touch, arbiter, USB, or crypto test.
 cd lumia950 && scripts\test-core.bat
 
 # the addon a rung-6 plugin would travel in: layout, bundle, iOS target

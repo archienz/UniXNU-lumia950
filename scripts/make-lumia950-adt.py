@@ -110,6 +110,16 @@ SPMI_INTERRUPT = 190
 # subtract. The parent scratch window at 0xfd4ab000 is not emitted.
 DWC3_WINDOW = (0xF9200000, 0xFC000)
 DWC3_INTERRUPT = 131
+# The crypto engine. msm8992.dtsi qcrypto@fd440000, compatible qcom,qcrypto.
+# CRYPTO_VERSION_REG is 0x1A000 in the first window, so that window has to
+# cover the word. The second window is the BAM. qcedev@fd440000 names the
+# same two addresses and is not a second node. The driver reads the version.
+# It does not enable the clock and it does not write GOPROC.
+QCE_WINDOWS = (
+    (0xFD440000, 0x20000),  # crypto-base
+    (0xFD444000, 0x9000),   # crypto-bam-base
+)
+QCE_INTERRUPT = 236
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -356,6 +366,15 @@ def build_tree(
             ("maximum-speed", string("high-speed")),
         ],
     )
+    qce = node(
+        "qcrypto@fd440000",
+        [
+            ("compatible", string("qcom,qcrypto")),
+            ("reg", b"".join(u64(address) + u64(size) for address, size in QCE_WINDOWS)),
+            ("interrupts", u32(0) + u32(QCE_INTERRUPT) + u32(4)),
+            ("ce-instance", u32(1)),
+        ],
+    )
     arm_io = node(
         "arm-io",
         [
@@ -366,7 +385,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce],
     )
 
     children = [

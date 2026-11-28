@@ -84,6 +84,15 @@ COMPONENTS = {
         "out": "native-dwc3",
         "include": ["drivers/NativeDwc3"],
     },
+    "NativeQce": {
+        # Rung 1 of the crypto engine: read CRYPTO_VERSION_REG at 0x1A000
+        # and CRYPTO_ENGINES_AVAIL. The clock stays off and GOPROC is not
+        # written.
+        "sources": ["drivers/NativeQce/NativeQce.cpp",
+                    "drivers/NativeQce/QceCore.cpp"],
+        "out": "native-qce",
+        "include": ["drivers/NativeQce"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

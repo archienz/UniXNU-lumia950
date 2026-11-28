@@ -47,6 +47,11 @@ archives = [
   # force-loaded and it has no KernelConfigTables personality. The driver
   # reads GSNPSID at offset 0xc120. It does not reset the core.
   "build-arm-driver.py NativeDwc3",
+  # Rung 1 of the crypto engine. The archive is built. It is not
+  # force-loaded and it has no KernelConfigTables personality. The driver
+  # reads CRYPTO_VERSION_REG at offset 0x1a000. It does not enable the
+  # clock and it does not write GOPROC.
+  "build-arm-driver.py NativeQce",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

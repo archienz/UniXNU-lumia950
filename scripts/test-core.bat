@@ -44,6 +44,10 @@ rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeBlspBam
 rem       drivers/NativeBlspBam/Test/check-bam-core.cpp
 rem       drivers/NativeBlspBam/BamCore.cpp
 rem       -o build/check-bam-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeQgic2
+rem       drivers/NativeQgic2/Test/check-gic-core.cpp
+rem       drivers/NativeQgic2/GicCore.cpp
+rem       -o build/check-gic-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -116,3 +120,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeBlspBam ^
    drivers\NativeBlspBam\Test\check-bam-core.cpp drivers\NativeBlspBam\BamCore.cpp ^
    /Fe:build\check-bam-core.exe /Fo:build\ || exit /b 1
 build\check-bam-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeQgic2 ^
+   drivers\NativeQgic2\Test\check-gic-core.cpp drivers\NativeQgic2\GicCore.cpp ^
+   /Fe:build\check-gic-core.exe /Fo:build\ || exit /b 1
+build\check-gic-core.exe || exit /b 1

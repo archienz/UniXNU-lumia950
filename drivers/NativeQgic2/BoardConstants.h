@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+//
+// Numbers from archienz/android_kernel_mmo_msm8994 branch lineage-18.1-talkman.
+// arch/arm/boot/dts/qcom/msm8992.dtsi:
+//
+//   intc: interrupt-controller@f9000000 {
+//       compatible = "qcom,msm-qgic2";
+//       reg = <0xf9000000 0x1000>,
+//             <0xf9002000 0x1000>;
+//   };
+//
+// include/linux/irqchip/arm-gic.h:
+//   GIC_DIST_CTRL is 0x000. GIC_DIST_CTR is 0x004.
+//   GIC_CPU_CTRL is 0x00 in the CPU-interface window.
+//
+// drivers/irqchip/irq-gic.c gic_init_bases reads GIC_DIST_CTR and keeps
+// the low 5 bits. The line count is (field + 1) * 32, and a count above
+// 1020 becomes 1020. gic_dist_init then writes 0 to GIC_DIST_CTRL.
+// A zero type word is 32 lines. It is not an empty window.
+//
+// This rung maps the distributor and reads offset 0x4. It does not map
+// the CPU interface. It does not write GIC_DIST_CTRL. It does not write
+// GIC_CPU_CTRL.
+#ifndef NATIVE_QGIC2_BOARD_H
+#define NATIVE_QGIC2_BOARD_H
+
+namespace qgic2 {
+
+// The kernel compile uses -nostdinc. A hosted <cstdint> is not on that path.
+typedef unsigned int u32;
+static_assert(sizeof(u32) == 4, "u32 must be four bytes");
+
+constexpr u32 kDistPhys = 0xF9000000u;
+constexpr u32 kDistSize = 0x1000u;
+constexpr u32 kCpuPhys = 0xF9002000u;
+constexpr u32 kCpuSize = 0x1000u;
+
+constexpr u32 kRegDistCtrl = 0x0u;
+constexpr u32 kRegTyper = 0x4u;
+constexpr u32 kRegCpuCtrl = 0x0u;
+
+constexpr u32 kItLinesMask = 0x1fu;
+constexpr u32 kLinesPerField = 32u;
+constexpr u32 kMaxIrqs = 1020u;
+constexpr u32 kDistCtrlDisable = 0u;
+constexpr u32 kEmptyRegister = 0xffffffffu;
+
+constexpr const char *kCompatible = "qcom,msm-qgic2";
+
+enum class Rung : u32 {
+    None = 0,
+    Identity = 1,
+};
+
+// The type read is the only rung this driver runs.
+constexpr Rung kWrittenRung = Rung::Identity;
+constexpr Rung kFinalRung = Rung::Identity;
+
+constexpr const char *rungName(Rung rung)
+{
+    switch (rung) {
+    case Rung::None:     return "none";
+    case Rung::Identity: return "identity";
+    }
+    return "unknown";
+}
+
+} // namespace qgic2
+
+#endif

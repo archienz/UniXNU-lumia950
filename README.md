@@ -335,8 +335,9 @@ The host tests give these results:
 - The IPA core: 30 checks. All checks pass.
 - The loudspeaker bus core: 23 checks. All checks pass.
 - The BLSP2 BAM core: 28 checks. All checks pass.
+- The GICv2 distributor core: 20 checks. All checks pass.
 
-The device tree checker refuses 19 mutants.
+The device tree checker refuses 20 mutants.
 
 The validate job does not run the touch host test.
 
@@ -355,6 +356,8 @@ The validate job does not run the IPA host test.
 The validate job does not run the loudspeaker bus host test.
 
 The validate job does not run the BLSP2 BAM host test.
+
+The validate job does not run the GICv2 distributor host test.
 
 The validate job passed for revision `8881e2d`.
 
@@ -568,6 +571,26 @@ The kernel table has no BAM row.
 
 The kernel job has not compiled the BAM driver.
 
+The distributor window is `0xf9000000` / `0x1000`.
+
+`GIC_DIST_CTR` is at offset 4.
+
+The GICv2 driver reads that word.
+
+A zero type word means 32 lines.
+
+The GICv2 driver does not write `GIC_DIST_CTRL`.
+
+The GICv2 driver does not map the CPU interface.
+
+The GICv2 archive is not force-loaded.
+
+The kernel table has no GICv2 row.
+
+The kernel job has not compiled the GICv2 driver.
+
+This driver does not change ArmCpu.
+
 The image sensor has no driver.
 
 The TAS2552 amplifier has no driver.
@@ -743,6 +766,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | IPA (`NativeIpa`) | rung 1: reads the version at offset `0x20034` of `0xfd4c0000` / `0x29000`. Device-tree `hw-ver` 3 selects that IPA 2.0 base. Zero and all ones stop the read. Does not enable the clock, does not write the soft reset, and does not write `COMP_CFG`. The BAM window is not mapped. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
 | Loudspeaker bus (`NativeSpeakerBus`) | rung 1: reads the QUP version at offset `0x30` of `0xf9924000` / `0x1000`, then config, state and I2C status at `0x404`. Does not start a transfer, does not raise PM8994 GPIO 12, and does not write PGA `0x16`. The TAS2552 at address `0x40` is not read. The archive is not force-loaded and the kernel table has no row for it. Host test: 23 checks. The kernel job has not compiled this driver. Never run on hardware |
 | BLSP2 BAM (`NativeBlspBam`) | rung 1: reads the NDP revision at offset `0x4` of `0xf9944000` / `0x19000`. The low 8 bits must be in `2..0x2f`. All ones and zero stop the read. Does not write CTRL at offset 0 and does not write the summing threshold at offset `0x8`. The match string is the node name, so BLSP1 is not claimed. The UART core is not mapped. The archive is not force-loaded and the kernel table has no row for it. Host test: 28 checks. The kernel job has not compiled this driver. Never run on hardware |
+| GICv2 distributor (`NativeQgic2`) | rung 1: reads `GIC_DIST_CTR` at offset `0x4` of `0xf9000000` / `0x1000`. The low 5 bits are `ITLinesNumber`. The line count is `(field + 1) * 32`, capped at 1020. A zero word is 32 lines. All ones stops the read. Does not write `GIC_DIST_CTRL` and does not map the CPU interface at `0xf9002000`. The archive is not force-loaded and the kernel table has no row for it. Host test: 20 checks. The kernel job has not compiled this driver. This driver does not change ArmCpu. Never run on hardware |
 | XNU kernel | revision `e81020f` linked and merged ([run 46157359142](https://github.com/archienz/UniXNU-lumia950/actions/runs/46157359142)): arm64 Mach-O, sha256 `d9a0fc0f…`, 9 components, 12882 bindings. Validate passed. `nm` of `mach.development.bcm2837.unstripped` shows `NativeAdreno418` (31) and `NativeMdss` (30). The image contains `qcom,kgsl-3d0` and `qcom,mdss_mdp`. It does not contain `NativeSdhci` or `qcom,msm8994-sdhci`. `CONFIG_XNU_NATIVE_SDHCI=n` does not force-load the storage archive. The `176d4a2` image (sha256 `457afb6a…`, [run 46156069484](https://github.com/archienz/UniXNU-lumia950/actions/runs/46156069484)) has the same symbol counts. Those two files differ in the UUID, the build time, and the prelink KCID. Revision `8881e2d` (sha256 `d67bec05…`) did not contain these two drivers. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -768,7 +792,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | IPA core logic (30 checks) | same runner: the tenth block compiles and runs `check-ipa-core` | all pass on the host. The validate job does not run this test |
 | Loudspeaker bus core logic (23 checks) | same runner: the eleventh block compiles and runs `check-speaker-core` | all pass on the host. The validate job does not run this test |
 | BLSP2 BAM core logic (28 checks) | same runner: the twelfth block compiles and runs `check-bam-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 19 mutants are rejected |
+| GICv2 distributor core logic (20 checks) | same runner: the thirteenth block compiles and runs `check-gic-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 20 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -954,6 +979,12 @@ lumia950/
     NativeBlspBam.{h,cpp}           IOKit driver: read the revision, do not write CTRL
     Info.plist                      match string `qcom,sps-dma@f9944000`; not a kernel-table row
     Test/check-bam-core.cpp         host test for the core
+  drivers/NativeQgic2/             the GICv2 distributor, bring-up rung 1
+    BoardConstants.h                distributor 0xf9000000/0x1000; GIC_DIST_CTR at offset 0x4
+    GicCore.{h,cpp}                 line count from the low 5 bits; all ones stops
+    NativeQgic2.{h,cpp}             IOKit driver: read the type word, do not write GIC_DIST_CTRL
+    Info.plist                      match string `qcom,msm-qgic2`; not a kernel-table row
+    Test/check-gic-core.cpp         host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -1550,6 +1581,26 @@ enable, and writes the summing threshold. `NativeBlspBam` reads offset
 minimum. The driver does not write `CTRL` and does not write offset
 `0x8`. It does not read `SW_REVISION`. The match string is the node name
 `qcom,sps-dma@f9944000`. The UART core at `0xf995e000` is not mapped.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
+
+## The GICv2 distributor
+
+`msm8992.dtsi` names the controller `interrupt-controller@f9000000`,
+compatible `qcom,msm-qgic2`. The distributor is `0xf9000000` / `0x1000`.
+The CPU interface is `0xf9002000` / `0x1000`.
+
+`include/linux/irqchip/arm-gic.h` puts `GIC_DIST_CTR` at offset `0x4` and
+`GIC_DIST_CTRL` at offset 0. `gic_init_bases` reads `GIC_DIST_CTR` and
+keeps the low 5 bits. The line count is `(field + 1) * 32`. A count above
+1020 becomes 1020. A zero word is 32 lines. All ones is an empty window.
+`gic_dist_init` then writes 0 to `GIC_DIST_CTRL`.
+
+`NativeQgic2` maps the distributor and reads offset `0x4`. It does not
+map the CPU interface. It does not write `GIC_DIST_CTRL` or
+`GIC_CPU_CTRL`. This driver does not change ArmCpu.
 
 The archive is listed in `board.toml`. It is not on the force-load line, and
 the kernel table has no row for it. The kernel job has not compiled this

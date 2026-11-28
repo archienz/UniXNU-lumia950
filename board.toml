@@ -72,6 +72,10 @@ archives = [
   # and it has no KernelConfigTables personality. The driver reads the
   # NDP revision at offset 0x4. It does not write CTRL.
   "build-arm-driver.py NativeBlspBam",
+  # Rung 1 of the GICv2 distributor. The archive is built. It is not
+  # force-loaded and it has no KernelConfigTables personality. The driver
+  # reads GIC_DIST_CTR at offset 0x4. It does not write GIC_DIST_CTRL.
+  "build-arm-driver.py NativeQgic2",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

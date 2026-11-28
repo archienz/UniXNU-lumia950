@@ -477,6 +477,10 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         reg = intc.value("reg")
         if reg is None or len(reg) % 16 or len(reg) < 16:
             errors.append("/arm-io/intc/reg does not describe whole address/size windows")
+        else:
+            address, size = struct.unpack("<QQ", reg[:16])
+            if address != 0xF9000000 or size < 8:
+                errors.append("/arm-io/intc: the window must cover GICD_TYPER at 0x4")
         if b"gic-2" in compatible or b"qgic2" in compatible:
             notes.append("/arm-io/intc is a GICv2; ArmCpu's interrupt path in this tree is GICv3-only (blocker 2)")
 
@@ -952,6 +956,18 @@ def self_test() -> int:
                  Prop("reg", struct.pack("<QQ", 0xF9944000, 4), item.value_offset, b"")
                  for item in bam.props]
     expect_failure(encode(tree), "BAM revision at 0x4", "BLSP BAM window stops on the revision word")
+
+    # GIC_DIST_CTR is offset 0x4. A 4-byte distributor window stops on that word.
+    tree = parse(good)
+    intc = tree.child("arm-io").child("intc")
+    reg = intc.prop("reg")
+    windows = [struct.unpack("<QQ", reg.value[at:at + 16]) for at in range(0, len(reg.value), 16)]
+    windows[0] = (windows[0][0], 4)
+    intc.props = [item if item.name != "reg" else
+                  Prop("reg", b"".join(struct.pack("<QQ", *window) for window in windows),
+                       item.value_offset, b"")
+                  for item in intc.props]
+    expect_failure(encode(tree), "GICD_TYPER at 0x4", "GIC distributor window stops on the type word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

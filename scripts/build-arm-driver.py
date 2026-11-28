@@ -133,6 +133,14 @@ COMPONENTS = {
         "out": "native-blsp-bam",
         "include": ["drivers/NativeBlspBam"],
     },
+    "NativeQgic2": {
+        # Rung 1 of the GICv2 distributor: read GIC_DIST_CTR at offset 0x4.
+        # GIC_DIST_CTRL is not written and the CPU interface is not mapped.
+        "sources": ["drivers/NativeQgic2/NativeQgic2.cpp",
+                    "drivers/NativeQgic2/GicCore.cpp"],
+        "out": "native-qgic2",
+        "include": ["drivers/NativeQgic2"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

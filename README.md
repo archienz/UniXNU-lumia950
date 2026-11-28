@@ -16,7 +16,7 @@ boot route, register maps, driver rungs, and checks.
 ### Changed
 
 - <mark><strong>Phone has not run a kernel file from this fork.</strong></mark> <code>example = true</code> remains, so the build still refuses a boot image.
-- <mark><strong>Power sequencer is selected for the next link.</strong></mark> It reads a version and does not change power. The last measured file does not contain it. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46199233321">46199233321</a> built revision <code>25006d1</code>.
+- <mark><strong>Power sequencer is in the latest measured kernel file.</strong></mark> It reads a version and does not change power. Phone has not run it. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46200701385">46200701385</a> built revision <code>e0ab259</code>.
 - <mark><strong>Trace monitor is in that measured file.</strong></mark> It reports which records a block can keep. It does not start a record.
 - <mark><strong>Readers already in that file only identify their block.</strong></mark> USB, touch, loudspeaker bus, power controller, crypto, audio bus, camera decoder, packet path, serial DMA, interrupt controller, random numbers, trace buffer, debug lock, and shared timer.
 - <mark><strong>Screen reader draws nothing. Graphics chip has no program here and offers no service.</strong></mark>
@@ -39,7 +39,7 @@ boot route, register maps, driver rungs, and checks.
 
 ### In progress
 
-- <mark><strong>Power sequencer link is waiting on a measured image.</strong></mark> It reads a version and does not change power.
+- <mark><strong>Power sequencer is in the kernel file.</strong></mark> It reads a version and does not change power.
 - <mark><strong>Linked readers stop after the identity read.</strong></mark> No USB session, touch sample, sound, battery reading, encryption, picture, packet movement, enabled interrupt, random number, trace, open debug port, or running timer.
 - <mark><strong>Wi-Fi, loudspeaker amplifier, battery gauge, and camera sensor have no driver.</strong></mark> No network, no speaker audio, no charge report, no photo.
 
@@ -48,7 +48,7 @@ boot route, register maps, driver rungs, and checks.
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
 - <mark><strong>Fork links a kernel and adds read-only identity readers past the upstream skeleton.</strong></mark>
-- <mark><strong>Storage is built and stays out of the linked image.</strong></mark> Latest measured image is revision <code>25006d1</code>. Phone has not loaded it. <code>example = true</code> remains. Power sequencer is selected and that selection is not measured yet.
+- <mark><strong>Storage is built and stays out of the linked image.</strong></mark> Latest measured image is revision <code>e0ab259</code>. Phone has not loaded it. <code>example = true</code> remains.
 - <mark><strong>Camera I2C and first serial DMA compiled and stay out of the linked image.</strong></mark>
 
 ## The boot route
@@ -220,24 +220,24 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Camera post-processor | Archive compiled by run 46175606494. `nm` count is 0. Host checks: 29 |
 | Camera I2C | Archive compiled by run 46177004746. `nm` count is 0. Host checks: 23 |
 | BLSP1 BAM | Archive compiled by run 46178464937. `nm` count is 0. Host checks: 34 |
-| USB BAM | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
-| USB controller | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `dwc3@f9200000` is present. The image is not loaded. Host checks: 30 |
-| Touch | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `i2c@f9923000` is present. The image is not loaded. Host checks: 31 |
-| Loudspeaker bus | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `i2c@f9924000` is present. The image is not loaded. Host checks: 23 |
-| PMIC arbiter | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `spmi@fc4cf000` is present. The image is not loaded. Host checks: 16 |
-| Crypto | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `qcrypto@fd440000` is present. The image is not loaded. Host checks: 27 |
-| SLIMbus | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `slim@fe12f000` is present. The image is not loaded. Host checks: 37 |
-| CSI decoder | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `csid@fda08000` is present. The image is not loaded. Host checks: 27 |
-| IPA | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `ipa@fd4c0000` is present. The image is not loaded. Host checks: 30 |
-| BLSP2 BAM | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `qcom,sps-dma@f9944000` is present. The image is not loaded. Host checks: 28 |
-| GICv2 | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. The kernel table matches `intc`. The image is not loaded. Host checks: 20 |
-| PRNG | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `rng@f9bff000` is present. The image is not loaded. Host checks: 21 |
-| CoreSight ETF | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `tmc@fc325000` is present. The image is not loaded. Host checks: 28 |
-| JTAG fuse | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `jtagfuse@fc4be024` is present. The image is not loaded. Host checks: 26 |
-| Memory timer | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `timer@f9020000` is present. The image is not loaded. Host checks: 31 |
-| CoreSight TPDM | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `tpdm@fbb90000` is present. The image is not loaded. Host checks: 31 |
-| CCI SAW | Archive compiled by run 46199233321. `nm` count is 0. This revision selects the archive for the kernel link. That selection has not been measured. Host checks: 25 |
-| XNU kernel | Latest linked image is revision `25006d1`, [run 46199233321](https://github.com/archienz/UniXNU-lumia950/actions/runs/46199233321). sha256 `0ba09ee7…`, 56,340,480 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 0, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
+| USB BAM | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
+| USB controller | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `dwc3@f9200000` is present. The image is not loaded. Host checks: 30 |
+| Touch | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `i2c@f9923000` is present. The image is not loaded. Host checks: 31 |
+| Loudspeaker bus | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `i2c@f9924000` is present. The image is not loaded. Host checks: 23 |
+| PMIC arbiter | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `spmi@fc4cf000` is present. The image is not loaded. Host checks: 16 |
+| Crypto | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `qcrypto@fd440000` is present. The image is not loaded. Host checks: 27 |
+| SLIMbus | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `slim@fe12f000` is present. The image is not loaded. Host checks: 37 |
+| CSI decoder | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `csid@fda08000` is present. The image is not loaded. Host checks: 27 |
+| IPA | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `ipa@fd4c0000` is present. The image is not loaded. Host checks: 30 |
+| BLSP2 BAM | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `qcom,sps-dma@f9944000` is present. The image is not loaded. Host checks: 28 |
+| GICv2 | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. The kernel table matches `intc`. The image is not loaded. Host checks: 20 |
+| PRNG | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `rng@f9bff000` is present. The image is not loaded. Host checks: 21 |
+| CoreSight ETF | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `tmc@fc325000` is present. The image is not loaded. Host checks: 28 |
+| JTAG fuse | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `jtagfuse@fc4be024` is present. The image is not loaded. Host checks: 26 |
+| Memory timer | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `timer@f9020000` is present. The image is not loaded. Host checks: 31 |
+| CoreSight TPDM | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `tpdm@fbb90000` is present. The image is not loaded. Host checks: 31 |
+| CCI SAW | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `qcom,spm@f9065000` is present. The image is not loaded. Host checks: 25 |
+| XNU kernel | Latest linked image is revision `e0ab259`, [run 46200701385](https://github.com/archienz/UniXNU-lumia950/actions/runs/46200701385). sha256 `acd298ce…`, 56,344,576 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 28, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -1444,11 +1444,17 @@ pair. The driver does not write `SPM_CTL` and does not map the cluster
 window or the Q2S register at `0xf900d210`. The match string is the node
 name `qcom,spm@f9065000`.
 
-The archive is listed in `board.toml`. This revision puts `libNativeSaw.a`
-on the force-load line and adds a kernel-table row whose match string is
-`qcom,spm@f9065000`. Kernel run 46199233321 compiled the archive before that
-selection. `nm` of that image shows `NativeSaw` 0. The selection has not
-been measured. Host checks: 25.
+The archive is listed in `board.toml`. The force-load line includes
+`libNativeSaw.a`, and the kernel table matches `qcom,spm@f9065000`.
+Kernel run 46200701385 built revision `e0ab259`. `nm` of that image shows
+`NativeSaw` 28. The string `qcom,spm@f9065000` is present.
+`qcom,spm-v2` is absent. `archive-23` built `libNativeSaw.a`.
+The image is not loaded. The reader does not write `SPM_CTL` and does not
+write the sequence. `NativeTpdm`, `NativeMemTimer`, `NativeJtagFuse`,
+`NativeTmc`, `NativePrng`, `NativeQgic2`, `NativeBlspBam`, `NativeIpa`,
+`NativeCsid`, `NativeSlim`, `NativeQce`, `NativeSpmi`, `NativeSpeakerBus`,
+`NativeRmi4`, `NativeDwc3`, and `NativeUsbBam` are still 28 in that file.
+The older image from run 46199233321 shows `NativeSaw` 0. Host checks: 25.
 
 ## iOS visual effects (blur and the rest)
 

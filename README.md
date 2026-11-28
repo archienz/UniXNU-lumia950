@@ -15,11 +15,17 @@ This section uses ASD-STE100 Simplified Technical English.
 
 This section records the changes, the new parts, and the current work.
 
-The kernel image revision is `e585af7`.
+The kernel image revision is `8881e2d`.
 
-This revision adds the clock reads.
+The image sha256 starts with `d67bec05`.
 
-The kernel image does not contain the clock reads.
+The GPU archive sha256 starts with `e98d86a9`.
+
+The clock reads compiled into that GPU archive.
+
+The display archive was built from this revision.
+
+This image does not contain the force-loaded drivers.
 
 ### 1. Changes
 
@@ -55,6 +61,18 @@ A set bit 31 on a command root means the root is off.
 
 Neither driver writes a clock bit.
 
+The storage archive is force-loaded.
+
+The GPU archive is force-loaded.
+
+The display archive is force-loaded.
+
+The kernel table matches `qcom,msm8994-sdhci`.
+
+The kernel table matches `qcom,kgsl-3d0`.
+
+The kernel table matches `qcom,mdss_mdp`.
+
 The display driver reads DSI controller 0 and DSI controller 1.
 
 DSI controller 1 starts at address `0xfd996000`.
@@ -79,7 +97,7 @@ The host tests give these results:
 - The GPU core: 244 checks. All checks pass.
 - The display core: 114 checks. All checks pass.
 
-The validate job passed for revision `e585af7`.
+The validate job passed for revision `8881e2d`.
 
 The device tree has seven display windows.
 
@@ -91,13 +109,13 @@ The build does not make a boot image.
 
 ### 3. Current work
 
-The kernel job for revision `e585af7` passed.
+The kernel job for revision `8881e2d` passed.
 
-The job is [run 46150504881](https://github.com/archienz/UniXNU-lumia950/actions/runs/46150504881).
+The job is [run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761).
 
 The job made an arm64 Mach-O image.
 
-The image sha256 starts with `a19ccf68`.
+The image sha256 starts with `d67bec05`.
 
 The image has 9 components and 12882 bindings.
 
@@ -107,7 +125,13 @@ The 16.x kernel defines `_arm64_platform_sleep_hook`.
 
 A null value keeps the old sleep path.
 
-The kernel job has not compiled the clock reads.
+The clock reads compiled into the GPU archive.
+
+The kernel job has not shown the clock reads inside the image.
+
+The kernel job has not linked the three force-loaded drivers.
+
+A personality in the kernel table does not mean the driver runs.
 
 A host test is not a compile test.
 
@@ -284,7 +308,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
 | ADT | generated and checked on the host (12652 B, six CPUs, NVRAM proxy, seven display windows); not yet handed to a kernel |
-| XNU kernel | revision `e585af7` linked and merged ([run 46150504881](https://github.com/archienz/UniXNU-lumia950/actions/runs/46150504881)): arm64 Mach-O, sha256 `a19ccf68…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The clock-branch reads are not in that image. Not loaded |
+| XNU kernel | revision `8881e2d` linked and merged ([run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761)): arm64 Mach-O, sha256 `d67bec05…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The GPU archive sha256 starts with `e98d86a9` and contains the clock-branch reads. The display archive was built from the same revision. This job did not prove those reads are inside the image. Later source force-loads NativeSdhci, NativeAdreno418 and NativeMdss. That link is not in this image. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -347,7 +371,7 @@ The kernel is on 16.x now. `feeds.toml` pins `xnu-8796.141.3` — a source of th
 replaces the base repository's 17.x entry — and `patches/xnu-8796/` is that line's overlay.
 Of the 59 base patches, 46 apply unchanged and five are replaced by their 8796 form (the
 non-Apple tunables guards, the external archive hook, the machine layer, the native AES
-personalities and the 64-bit physical address shift); ten overlay-only patches are added. Six answer this line's
+personalities and the 64-bit physical address shift); eleven overlay-only patches are added. Six answer this line's
 sources, the current clang or the runner's `iig`: `clang-trivial-auto-var-init`, because 16.x
 passes a clang flag the runner's clang no longer knows; `clang-uio-stackbuf`, which declares
 the uio stack buffer the way later XNU lines do, because current clang rejects an array of a
@@ -366,7 +390,7 @@ patches, which the kit publishes only for 10063 and which add the sparse-index A
 checks for and the early-initializer marker it uses when one is configured; and
 `vfs-getvfs-with-vfsops` adds the one symbol the 16.7.16 APFS imports that the published
 source lacks — the cache reports `xnu-8796.142.1.703.8`, which Apple has not published, and
-the function is 10063's, unchanged. `platform-sleep-hook` defines `arm64_platform_sleep_hook` in `osfmk/arm64/cpu.c` and calls it from `ml_arm_sleep` when a driver has set it. ArmCpu references that symbol, and this XNU line did not define it. `arm_init_cpu` here takes one argument. `skip.txt` names the eight this line has no mechanism
+the function is 10063's, unchanged. `platform-sleep-hook` defines `arm64_platform_sleep_hook` in `osfmk/arm64/cpu.c` and calls it from `ml_arm_sleep` when a driver has set it. ArmCpu references that symbol, and this XNU line did not define it. `arm_init_cpu` here takes one argument. `lumia-driver-personalities` adds the NativeSdhci, NativeAdreno418 and NativeMdss rows to `gIOKernelConfigTables`, each guarded by its `XNU_NATIVE_*` flag. The 16.x kernel script passes those three flags into `KernelConfigTables.cpo`. `skip.txt` names the eight this line has no mechanism
 for, each with its reason: no page-guard zones, no SPTM pmap, no exclave owner chain, no
 boot-progress console, and the cryptex view that continues the skipped GPU addon mount.
 The build prints every skip and refuses a skip list that names a
@@ -523,7 +547,10 @@ The kernel build needs three things this repository cannot provide on its own:
 #endif
 ```
 
-and the archive itself through `-Wl,-force_load` so the linker keeps the class.
+and the archive itself through `-Wl,-force_load` so the linker keeps the class. The defconfig
+force-loads `libNativeSdhci.a`, and `lumia-driver-personalities.patch` adds the row above.
+`IODTCompareNubName` matches `IONameMatch` against `compatible`, so `qcom,msm8994-sdhci`
+matches the ADT node. The kernel job has not compiled this link.
 
 ## The ADT node
 
@@ -550,16 +577,17 @@ confirmed only structurally: no driver here has consumed one yet.
 
 The generator emits `/chosen` (random seed, CHRP NVRAM proxy, DRAM base and size,
 `osenvironment`, and the `unique-chip-id`/`chip-id` pair), `/cpus` (six cores, boot CPU
-first), `/psci`, `/defaults`, `/options`, `/product`, and `/arm-io` with the GICv2, SDHCI and
-KGSL windows. The NVRAM proxy follows the layout
+first), `/psci`, `/defaults`, `/options`, `/product`, and `/arm-io` with the GICv2, SDHCI,
+KGSL and MDSS windows. The NVRAM proxy follows the layout
 `iokit/Kernel/IONVRAMCHRPHandler.cpp` parses, down to the Adler-32 it panics on, and the
 checker recomputes that checksum rather than trusting the generator. `unique-chip-id` and
 `chip-id` are required because anything calling `gethostuuid()` blocks forever without them;
 the checker refuses a tree that omits them unless explicitly told to allow it.
 
 What the tree does not solve: `intc` describes a real GICv2 while ArmCpu's interrupt path is
-GICv3-only (blocker 2), PSCI is the MSM8992 subset without SYSTEM_OFF/SYSTEM_RESET
-(blocker 4), and no display node is emitted because there is no MDSS driver to match it.
+GICv3-only (blocker 2), and PSCI is the MSM8992 subset without SYSTEM_OFF/SYSTEM_RESET
+(blocker 4). The MDSS node is emitted. Its `compatible` value is `qcom,mdss_mdp`. The
+display driver still publishes no framebuffer.
 
 ## The GPU (Adreno 418)
 
@@ -722,8 +750,10 @@ Three things, the same three the eMMC driver needs:
 #endif
 ```
 
-and the archive through `-Wl,-force_load`. Until that personality is in, the archive is built
-and never matched — which is the point of publishing nothing a client can bind.
+and the archive through `-Wl,-force_load`. The defconfig force-loads `libNativeAdreno418.a`,
+and `lumia-driver-personalities.patch` adds the row above. `qcom,kgsl-3d0` is the ADT
+`compatible` string. The driver still publishes no GPU service. The kernel job has not
+compiled this link.
 
 ## The display path
 
@@ -791,7 +821,9 @@ the window that carries it.
 
 ### Nothing is published
 
-`NativeMdss` does not create an `IOFramebuffer` and does not publish a service. A framebuffer
+`NativeMdss` does not create an `IOFramebuffer` and does not publish a service. The defconfig
+force-loads `libNativeMdss.a`, and the kernel personality matches `qcom,mdss_mdp`. The kernel
+job has not compiled this link. A framebuffer
 that half-drives a panel is a black screen that reads as a kernel panic to everyone who is
 not looking at the log — and this board has no serial console to look at it on. The
 `kWrittenRung` constant says rung 1; rung 5 is what changes that.

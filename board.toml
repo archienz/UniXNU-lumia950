@@ -26,13 +26,14 @@ archives = [
   "build-arm-driver.py ArmDTPlatform",
   "build-arm-driver.py ArmCpu",
   "build-arm-driver.py NativeSdhci",
-  # Rung 1 of the GPU (see README.md, "The GPU"): identity only. It is built so
-  # the archive and the personality cannot drift from the ADT node; it publishes
-  # no GPU service, so linking it changes nothing a client can find.
+  # Rung 1 of the GPU (see README.md, "The GPU"): identity only. The defconfig
+  # force-loads the archive and the personality matches qcom,kgsl-3d0. It publishes
+  # no GPU service, so a client still finds nothing.
   "build-arm-driver.py NativeAdreno418",
   # Rung 1 of the display (README.md, "The display path"): the windows map, the
-  # mdss domain is proved on, and the firmware's DSI state is logged. It publishes
-  # no framebuffer, so linking it changes nothing a client can draw into.
+  # mdss domain is proved on, and the firmware's DSI state is logged. The defconfig
+  # force-loads the archive and the personality matches qcom,mdss_mdp. It publishes
+  # no framebuffer, so a client still has nothing to draw into.
   "build-arm-driver.py NativeMdss",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,

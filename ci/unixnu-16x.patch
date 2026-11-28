@@ -2249,6 +2249,62 @@ index 394299b..d3117be 100755
  fi
  export XNU_AVAILABILITY_PL=$ROOT/.cache/fakeroot/usr/local/libexec/availability.pl
  python3 scripts/prepare-xnu-source.py
+diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh
+--- a/scripts/build-xnu-4k-baseline.sh
++++ b/scripts/build-xnu-4k-baseline.sh
+@@ -237,5 +237,14 @@ fi
+ if [ "$NATIVE_VIRTIO_CONSOLE" = 1 ]; then
+   PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_VIRTIO_CONSOLE=1"
+ fi
++if [ "${XNU_NATIVE_SDHCI:-0}" = 1 ]; then
++  PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_SDHCI=1"
++fi
++if [ "${XNU_NATIVE_ADRENO418:-0}" = 1 ]; then
++  PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_ADRENO418=1"
++fi
++if [ "${XNU_NATIVE_MDSS:-0}" = 1 ]; then
++  PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_MDSS=1"
++fi
+ EXTRA_MAKE_ARGS+=("KernelConfigTables.cpo_CFLAGS_ADD=$PERSONALITY_CFLAGS")
+ TRUST_CACHE_MODE=${XNU_TRUST_CACHE_RUNTIME:-0}
+
+diff --git a/patches/xnu-8796/lumia-driver-personalities.patch b/patches/xnu-8796/lumia-driver-personalities.patch
+new file mode 100644
+--- /dev/null
++++ b/patches/xnu-8796/lumia-driver-personalities.patch
+@@ -0,0 +1,32 @@
++diff --git a/iokit/KernelConfigTables.cpp b/iokit/KernelConfigTables.cpp
++--- a/iokit/KernelConfigTables.cpp
+++++ b/iokit/KernelConfigTables.cpp
++@@ -83,4 +83,28 @@
++     "     'IOProbeScore'    = 500:32;"
++     "   }"
++ #endif
+++#if defined(XNU_NATIVE_SDHCI) && XNU_NATIVE_SDHCI
+++    "   ,{"
+++    "     'IOClass'         = NativeSdhci;"
+++    "     'IOProviderClass' = IOPlatformDevice;"
+++    "     'IONameMatch'     = 'qcom,msm8994-sdhci';"
+++    "     'IOProbeScore'    = 1000:32;"
+++    "   }"
+++#endif
+++#if defined(XNU_NATIVE_ADRENO418) && XNU_NATIVE_ADRENO418
+++    "   ,{"
+++    "     'IOClass'         = NativeAdreno418;"
+++    "     'IOProviderClass' = IOPlatformDevice;"
+++    "     'IONameMatch'     = 'qcom,kgsl-3d0';"
+++    "     'IOProbeScore'    = 1000:32;"
+++    "   }"
+++#endif
+++#if defined(XNU_NATIVE_MDSS) && XNU_NATIVE_MDSS
+++    "   ,{"
+++    "     'IOClass'         = NativeMdss;"
+++    "     'IOProviderClass' = IOPlatformDevice;"
+++    "     'IONameMatch'     = 'qcom,mdss_mdp';"
+++    "     'IOProbeScore'    = 1000:32;"
+++    "   }"
+++#endif
++     ")";
 diff --git a/patches/xnu-8796/platform-sleep-hook.patch b/patches/xnu-8796/platform-sleep-hook.patch
 new file mode 100644
 --- /dev/null

@@ -15,7 +15,7 @@ This section uses ASD-STE100 Simplified Technical English.
 
 This section records the changes, the new parts, and the current work.
 
-The revision is `d8ebc92`.
+The driver revision is `d8ebc92`.
 
 ### 1. Changes
 
@@ -73,11 +73,23 @@ The build does not make a boot image.
 
 ### 3. Current work
 
-The kernel job for revision `d8ebc92` is not complete.
+The kernel job for revision `d8ebc92` failed at the link step.
 
 The job is [run 46148349010](https://github.com/archienz/UniXNU-lumia950/actions/runs/46148349010).
 
-That job is the compile test for the drivers.
+The validate job in that run passed.
+
+The storage driver compiled.
+
+The GPU driver compiled.
+
+The display driver compiled.
+
+The link did not find `_arm64_platform_sleep_hook`.
+
+`ArmCpu::start` calls that symbol.
+
+The kernel image was not made.
 
 A host test is not a compile test.
 
@@ -254,7 +266,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
 | ADT | generated and checked on the host (12652 B, six CPUs, NVRAM proxy, seven display windows); not yet handed to a kernel |
-| XNU kernel | compiles and links on 16.x (14,840,992 B, ARM64 `MH_EXECUTE`, sha256 `8b8c633d…`), merged with the 16.7.16 kexts; not loaded |
+| XNU kernel | revision `d8ebc92` compiles the driver archives and stops at the link: `_arm64_platform_sleep_hook` is undefined in `ArmCpu::start` ([run 46148349010](https://github.com/archienz/UniXNU-lumia950/actions/runs/46148349010)). An earlier image linked (14,840,992 B, ARM64 `MH_EXECUTE`, sha256 `8b8c633d…`) and was merged with the 16.7.16 kexts. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -342,7 +354,7 @@ boot-progress console, and the cryptex view that continues the skipped GPU addon
 The build prints every skip and refuses a skip list that names a
 patch the base tree no longer has, so an omission cannot become a silent hole.
 
-The 16.x kernel builds, links and merges. Run
+An earlier 16.x kernel built, linked and merged. Run
 [39973639606](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39973639606)
 compiled all five components, wrote the compile records, built all six archives, linked
 `mach.development.bcm2837` (14,840,992 B, sha256 `8b8c633d…`) with `NativeSdhci` and the

@@ -11,16 +11,16 @@ boot route, register maps, driver rungs, and checks.
 
 ## Progress
 
+Highlighted sentences were added on this fork.
+
 ### Changed
 
-- Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) built revision `d64060c`. The image sha256 starts `bc3a796b`. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.
-- `nm` of that unstripped image: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0. `qcom,msm-qgic2` is absent. Display and GPU are in that link. Display publishes no framebuffer. The GPU has no microcode in the tree and publishes no service.
-- The same job compiled the GICv2 archive. `archive-17` is `libNativeQgic2.a`. Its `force_load` line is the archive builder. `kernel.log` has no `force_load` line.
-- Run [46161438350](https://github.com/archienz/UniXNU-lumia950/actions/runs/46161438350) compiled the BLSP2 BAM archive and the eight earlier identity archives. Their `nm` count in both images is 0.
+- <mark>Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752">46163022752</a> built revision <code>d64060c</code>. The image sha256 starts <code>bc3a796b</code>. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.</mark>
+- <mark><code>nm</code> of that unstripped image: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeSdhci</code> 0, <code>NativeBlspBam</code> 0, <code>NativeQgic2</code> 0. <code>qcom,msm-qgic2</code> is absent. Display and GPU are in that link. Display publishes no framebuffer. The GPU has no microcode in the tree and publishes no service.</mark>
+- <mark>The same job compiled the GICv2 archive. <code>archive-17</code> is <code>libNativeQgic2.a</code>. Its <code>force_load</code> line is the archive builder. <code>kernel.log</code> has no <code>force_load</code> line.</mark>
+- <mark>Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46161438350">46161438350</a> compiled the BLSP2 BAM archive and the eight earlier identity archives. Their <code>nm</code> count in both images is 0.</mark>
 
 ### New
-
-Highlighted sentences were added on this fork.
 
 - <mark>The interrupt controller. It tells the processor which device is asking for attention. This reader only counts the lines.</mark> GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) compiled the archive. `nm` of that image shows `NativeQgic2` 0. It is not on the force-load line.
 - <mark>The hardware random-number block. This reader only checks whether the block says it is switched on. It does not take random numbers from it.</mark> PRNG reads `PRNG_CONFIG` at offset `0x104`. Bit 1 is the hardware enable. Host checks: 21. Kernel run [46164786619](https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619) is compiling this reader. It is not on the force-load line.

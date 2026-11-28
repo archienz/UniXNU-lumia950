@@ -56,26 +56,13 @@ Do not ask "should I run CI?" — run it, then read the log.
    `kernel` job pointless because the phone would never get the tree.
 4. **The archive is built, not linked, until both steps exist.** `-Wl,-force_load` and the
    `KernelConfigTables.cpp` personality are separate steps (README, "Linking it into the kernel").
-   NativeAdreno418 and NativeMdss are on the defconfig force-load line, and the replaced
-   `native-aes-personality.patch` adds their rows. NativeSdhci is not on that line.
-   `CONFIG_XNU_NATIVE_SDHCI=n` keeps the key the validate job requires. The value `n`
-   does not select the archive. Kernel run 46154583470 failed because
-   `IOBlockStorageDevice` is not in the kernel link. Kernel run 46156069484 linked the
-   GPU and display archives. Proof is `nm` of `mach.development.bcm2837.unstripped`
-   from the `lumia950-kernel` artifact: `NativeAdreno418`, `NativeMdss`, `qcom,kgsl-3d0`
-   and `qcom,mdss_mdp` are present, and `NativeSdhci` is absent. A host test cannot
-   prove that link. Kernel run 46157359142 on `e81020f` passed validate and the
-   kernel job. `nm` of that unstripped image shows the same two drivers and does
-   not show `NativeSdhci`. The image sha256 starts with `d9a0fc0f`. It differs
-   from `457afb6a` in the UUID, the build time, and the prelink KCID. The image
-   is not loaded.
-   NativeRmi4, NativeSpmi, NativeDwc3, NativeQce, NativeSlim, NativeCsid, NativeIpa, NativeSpeakerBus, NativeBlspBam and NativeQgic2 are in `[kernel] archives`.
-   Each of those archives is off the force-load line, and each has no personality row.
-   Kernel run 46158329537 on `bfa262e` passed validate and failed in the kernel job.
-   `NativeRmi4/BoardConstants.h` included `<cstdint>`. The kernel compile uses
-   `-nostdinc`, so that header is not on the include path. The same include was
-   in the other seven identity headers. Each header now defines a local `u32`.
-   That run did not compile the archives after `NativeRmi4`.
+   NativeAdreno418 and NativeMdss are on the force-load line. NativeSdhci is off that line.
+   `CONFIG_XNU_NATIVE_SDHCI=n` keeps the key the validate job requires. The value `n` does not select the archive.
+   Kernel run 46161438350 on `82f9eca` passed validate and the kernel job.
+   `nm` of `mach.development.bcm2837.unstripped`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0.
+   The BLSP2 BAM archive compiled. It is not in the image. `kernel.log` contains no `force_load` line.
+   The image sha256 starts `ab8d5dca`. It is 56,201,216 bytes, with 9 components and 12,882 bindings.
+   The image is not loaded. `NativeQgic2` is not in that image.
 5. **The `kernel` job is long (macOS + Xcode).** Dispatch it as soon as a driver change is
    ready, do not stack five changes onto one run whose failure will not name the culprit.
 6. **A core in the archive is not a rung.** `CommandStream.cpp` compiles into

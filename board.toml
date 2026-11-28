@@ -92,9 +92,9 @@ archives = [
   # the personality matches timer@f9020000. The driver reads CNTTIDR at
   # offset 0x08. It does not write CNTCR.
   "build-arm-driver.py NativeMemTimer",
-  # Rung 1 of the CoreSight TPDM. The archive is built. It is not
-  # force-loaded and it has no KernelConfigTables personality. The driver
-  # reads PIDR0 at offset 0xFE0. It does not write LAR or TPDM_CMB_CR.
+  # Rung 1 of the CoreSight TPDM. The archive is force-loaded and the
+  # personality matches tpdm@fbb90000. The driver reads PIDR0 at offset
+  # 0xFE0. It does not write LAR or TPDM_CMB_CR.
   "build-arm-driver.py NativeTpdm",
   # Rung 1 of the CCI SAW. The archive is built. It is not force-loaded
   # and it has no KernelConfigTables personality. The driver reads the

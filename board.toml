@@ -39,6 +39,10 @@ archives = [
   # it has no KernelConfigTables personality, so the kernel link does not
   # change. The driver reads the QUP and does not start a transfer.
   "build-arm-driver.py NativeRmi4",
+  # Rung 1 of the PMIC arbiter. The archive is built. It is not force-loaded
+  # and it has no KernelConfigTables personality. The driver reads the version
+  # in the core window. It does not write an SPMI command.
+  "build-arm-driver.py NativeSpmi",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

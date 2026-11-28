@@ -93,6 +93,16 @@ QUP_INTERRUPT = 95
 TOUCH_ADDRESS = 0x4B
 TOUCH_RESET_GPIO = 38
 TOUCH_IRQ_GPIO = 77
+# The PMIC arbiter. msm8992.dtsi names the node qcom,spmi@fc4c0000. The first
+# reg is the core window at 0xfc4cf000, and PMIC_ARB_VERSION is offset 0 of
+# that window. The intr and cnfg windows follow. This node does not declare
+# the obsrvr or chnls windows, so they are not emitted.
+SPMI_WINDOWS = (
+    (0xFC4CF000, 0x1000),  # core
+    (0xFC4CB000, 0x1000),  # intr
+    (0xFC4CA000, 0x1000),  # cnfg
+)
+SPMI_INTERRUPT = 190
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -322,6 +332,14 @@ def build_tree(
             ("touch-y1", u32(2559)),
         ],
     )
+    spmi = node(
+        "spmi@fc4cf000",
+        [
+            ("compatible", string("qcom,spmi-pmic-arb")),
+            ("reg", b"".join(u64(address) + u64(size) for address, size in SPMI_WINDOWS)),
+            ("interrupts", u32(0) + u32(SPMI_INTERRUPT) + u32(4)),
+        ],
+    )
     arm_io = node(
         "arm-io",
         [
@@ -332,7 +350,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup],
+        [intc, sdhci, kgsl, mdss, qup, spmi],
     )
 
     children = [

@@ -67,6 +67,14 @@ COMPONENTS = {
         "out": "native-rmi4",
         "include": ["drivers/NativeRmi4"],
     },
+    "NativeSpmi": {
+        # Rung 1 of the PMIC arbiter: read PMIC_ARB_VERSION in the core window.
+        # No command is written, and the fuel gauge is not read.
+        "sources": ["drivers/NativeSpmi/NativeSpmi.cpp",
+                    "drivers/NativeSpmi/SpmiCore.cpp"],
+        "out": "native-spmi",
+        "include": ["drivers/NativeSpmi"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

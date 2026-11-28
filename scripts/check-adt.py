@@ -532,6 +532,32 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
             if value is None or len(value) != 4 or struct.unpack("<I", value)[0] != want:
                 errors.append(f"/arm-io/{qup.name}/{name} must be {want}")
 
+    # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
+    # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
+    # core register. The reg list is core, intr, cnfg.
+    arb = next((child for child in arm_io.children
+                if (child.value("compatible") or b"").find(b"qcom,spmi-pmic-arb") >= 0), None)
+    if arb is None:
+        errors.append("/arm-io has no node compatible with qcom,spmi-pmic-arb")
+    else:
+        reg = arb.value("reg")
+        if reg is None or len(reg) != 3 * 16:
+            errors.append(f"/arm-io/{arb.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected three 16-byte windows (core, intr, cnfg)")
+        else:
+            windows = [struct.unpack("<QQ", reg[at:at + 16]) for at in range(0, len(reg), 16)]
+            if windows[0] != (0xFC4CF000, 0x1000):
+                errors.append(f"/arm-io/{arb.name}: the core window is 0xfc4cf000")
+            if windows[1] != (0xFC4CB000, 0x1000):
+                errors.append(f"/arm-io/{arb.name}: the intr window is 0xfc4cb000")
+            if windows[2] != (0xFC4CA000, 0x1000):
+                errors.append(f"/arm-io/{arb.name}: the cnfg window is 0xfc4ca000")
+        interrupts = arb.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{arb.name}/interrupts must be three 32-bit cells")
+        elif struct.unpack("<III", interrupts)[1] != 190:
+            errors.append(f"/arm-io/{arb.name}/interrupts must name SPI 190")
+
 
 def dump(node: Node, depth: int = 0) -> None:
     tail = f"  [{len(node.props)} props, {len(node.children)} children]" if depth else ""
@@ -638,6 +664,18 @@ def self_test() -> int:
                  Prop("reg", struct.pack("<QQ", 0xF9923000, 0x400), item.value_offset, b"")
                  for item in qup.props]
     expect_failure(encode(tree), "I2C status at 0x404", "QUP window stops before I2C status")
+
+    # The Linux unit address is 0xfc4c0000. The core register is 0xfc4cf000.
+    tree = parse(good)
+    arb = tree.child("arm-io").child("spmi@fc4cf000")
+    reg = arb.prop("reg")
+    windows = [struct.unpack("<QQ", reg.value[at:at + 16]) for at in range(0, len(reg.value), 16)]
+    windows[0] = (0xFC4C0000, windows[0][1])
+    arb.props = [item if item.name != "reg" else
+                 Prop("reg", b"".join(struct.pack("<QQ", *window) for window in windows),
+                      item.value_offset, b"")
+                 for item in arb.props]
+    expect_failure(encode(tree), "core window is 0xfc4cf000", "SPMI core uses the unit address")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

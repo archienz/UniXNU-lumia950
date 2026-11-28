@@ -125,6 +125,26 @@ The defconfig does not force-load the touch archive.
 
 The kernel table has no touch row.
 
+The device tree has an SPMI arbiter node.
+
+The core window is `0xfc4cf000` / `0x1000`.
+
+The version register is at offset 0 of that window.
+
+The arbiter driver reads that version.
+
+The arbiter driver does not write a command.
+
+The fuel gauge is on SPMI slave 2.
+
+The arbiter driver does not read the fuel gauge.
+
+The talkman battery profile is 3000 mAh.
+
+The arbiter archive is not force-loaded.
+
+The kernel table has no arbiter row.
+
 ### 2. New parts
 
 The host tests give these results:
@@ -133,10 +153,13 @@ The host tests give these results:
 - The GPU core: 244 checks. All checks pass.
 - The display core: 114 checks. All checks pass.
 - The touch core: 31 checks. All checks pass.
+- The arbiter core: 16 checks. All checks pass.
 
-The device tree checker refuses 11 mutants.
+The device tree checker refuses 12 mutants.
 
 The validate job does not run the touch host test.
+
+The validate job does not run the arbiter host test.
 
 The validate job passed for revision `8881e2d`.
 
@@ -197,6 +220,10 @@ The storage driver has no DMA buffer for a live ADMA read.
 The touch driver is in this repository.
 
 The kernel job has not compiled the touch driver.
+
+The PMIC arbiter driver is in this repository.
+
+The kernel job has not compiled the arbiter driver.
 
 This repository has no driver for these parts:
 
@@ -361,8 +388,9 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (13156 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`); not yet handed to a kernel |
+| ADT | generated and checked on the host (13404 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`); not yet handed to a kernel |
 | Touch (`NativeRmi4`) | rung 1: reads QUP version, config, state and I2C status. Does not start a transfer and does not read the RMI4 device. The archive line is in `board.toml`. The archive is not force-loaded and the kernel table has no row for it. Host test: 31 checks. The kernel job has not compiled this driver. Never run on hardware |
+| PMIC arbiter (`NativeSpmi`) | rung 1: reads `PMIC_ARB_VERSION` at offset 0 of `0xfc4cf000`. Does not write a command and does not read the PMI8994 fuel gauge. The archive is not force-loaded and the kernel table has no row for it. Host test: 16 checks. The kernel job has not compiled this driver. Never run on hardware |
 | XNU kernel | revision `8881e2d` linked and merged ([run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761)): arm64 Mach-O, sha256 `d67bec05…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The GPU archive sha256 starts with `e98d86a9` and contains the clock-branch reads. The display archive was built from the same revision. This job did not prove those reads are inside the image. Later source force-loads NativeSdhci, NativeAdreno418 and NativeMdss. Kernel run 46152913806 failed while applying the personality patch, before the link. That link is not in this image. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -380,7 +408,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Adreno 418 core logic (244 checks) | same runner: the second block compiles and runs `check-adreno-core` | all pass |
 | Display core logic (114 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
 | Touch core logic (31 checks) | same runner: the fourth block compiles and runs `check-rmi-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 11 mutants are rejected |
+| PMIC arbiter core logic (16 checks) | same runner: the fifth block compiles and runs `check-spmi-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 12 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -518,6 +547,12 @@ lumia950/
     NativeRmi4.{h,cpp}              IOKit driver: read the QUP, do not read the chip
     Info.plist                      match string `qcom,i2c-msm-v2`; not a kernel-table row
     Test/check-rmi-core.cpp         host test for the core
+  drivers/NativeSpmi/               the PMIC arbiter, bring-up rung 1
+    BoardConstants.h                core 0xfc4cf000, intr, cnfg; fuel gauge not read
+    SpmiCore.{h,cpp}                version decode; all ones is not v2
+    NativeSpmi.{h,cpp}              IOKit driver: read the version, do not write a command
+    Info.plist                      match string `qcom,spmi-pmic-arb`; not a kernel-table row
+    Test/check-spmi-core.cpp        host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -641,7 +676,7 @@ confirmed only structurally: no driver here has consumed one yet.
 The generator emits `/chosen` (random seed, CHRP NVRAM proxy, DRAM base and size,
 `osenvironment`, and the `unique-chip-id`/`chip-id` pair), `/cpus` (six cores, boot CPU
 first), `/psci`, `/defaults`, `/options`, `/product`, and `/arm-io` with the GICv2, SDHCI,
-KGSL, MDSS and QUP windows. The NVRAM proxy follows the layout
+KGSL, MDSS, QUP and SPMI windows. The NVRAM proxy follows the layout
 `iokit/Kernel/IONVRAMCHRPHandler.cpp` parses, down to the Adler-32 it panics on, and the
 checker recomputes that checksum rather than trusting the generator. `unique-chip-id` and
 `chip-id` are required because anything calling `gethostuuid()` blocks forever without them;
@@ -654,7 +689,10 @@ display driver still publishes no framebuffer. The QUP node is `i2c@f9923000`.
 Its `compatible` value is `qcom,i2c-msm-v2`. The window is `0xf9923000` / `0x1000`, which
 covers `QUP_I2C_STATUS` at `0x404`. The touch properties name `synaptics,rmi4` at address
 `0x4b`, reset GPIO 38 and irq GPIO 77. The coordinate pair is 1439 and 2559. The driver
-that reads this node does not start a transfer.
+that reads this node does not start a transfer. The SPMI node is `spmi@fc4cf000`.
+Its `compatible` value is `qcom,spmi-pmic-arb`. The Linux unit address `0xfc4c0000` is
+not the core register. The three windows are core `0xfc4cf000`, intr `0xfc4cb000` and
+cnfg `0xfc4ca000`, each `0x1000` bytes. The version is at offset 0 of the core window.
 
 ## The GPU (Adreno 418)
 
@@ -912,6 +950,25 @@ The driver writes no register and starts no transfer, so the RMI4 device is not 
 force-load line, and `lumia-driver-personalities.patch` has no row for it. The kernel
 job has not compiled this driver.
 
+## The PMIC arbiter
+
+`msm8992.dtsi` names the controller `qcom,spmi@fc4c0000`, compatible
+`qcom,spmi-pmic-arb`. The `reg` list is core `0xfc4cf000` / `0x1000`, intr
+`0xfc4cb000` / `0x1000`, cnfg `0xfc4ca000` / `0x1000`. The interrupt is GIC SPI 190.
+`spmi-pmic-arb.c` reads `PMIC_ARB_VERSION` at offset 0 of the core window.
+`PMIC_ARB_V2_MIN` is `0x20010000`. All ones is an empty window and is not version 2.
+This node's `reg` list does not name the `obsrvr` or `chnls` windows a command uses,
+so those windows are not in the ADT.
+
+`NativeSpmi` maps the core window and reads the version. It writes no command.
+`msm-pmi8994.dtsi` puts the fuel gauge on SPMI slave 2. The soc peripheral is
+`0x4000` and the battery peripheral is `0x4100`. Those addresses are not offsets in
+the core window, and this driver does not read them. `msm8992-chi.dtsi` selects
+`microsoft_bvt5e_3000mah` (3000 mAh). The 3340 mAh file in the same directory is
+not that include. The archive is listed in `board.toml`. It is not on the
+force-load line, and the kernel table has no row for it. The kernel job has not
+compiled this driver.
+
 ## iOS visual effects (blur and the rest)
 
 Blur, vibrancy and the material behind a sheet are not something UIKit draws. They are a render
@@ -1095,8 +1152,8 @@ py -3 unixnu defconfig lumia950_defconfig -D ../lumia950
 py -3 unixnu status -D ../lumia950
 py -3 unixnu build kernel --dry-run -D ../lumia950     # refuses: example = true
 
-# host test of the driver cores (84 eMMC + 244 GPU + 114 display + 31 touch checks)
-# The GitHub validate step runs the first three. It does not run the touch test.
+# host test of the driver cores (84 eMMC + 244 GPU + 114 display + 31 touch + 16 arbiter checks)
+# The GitHub validate step runs the first three. It does not run the touch or arbiter test.
 cd lumia950 && scripts\test-core.bat
 
 # the addon a rung-6 plugin would travel in: layout, bundle, iOS target

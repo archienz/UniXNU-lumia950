@@ -157,11 +157,19 @@ IPA_HW_VER = 3
 # qcom,msm_sps selects the NDP map and has no register window of its own.
 # The NDP revision word is offset 0x4. The driver reads that word. It does
 # not write CTRL at offset 0 and it does not write the summing threshold
-# at offset 0x8. BLSP1 at 0xf9904000 is not emitted. The UART core at
-# 0xf995e000 is not emitted.
+# at offset 0x8. The UART core at 0xf995e000 is not emitted.
 BLSP_BAM_WINDOW = (0xF9944000, 0x19000)
 BLSP_BAM_INTERRUPT = 239
 BLSP_BAM_THRESHOLD = 10
+# The BLSP1 BAM. msm8992.dtsi qcom,sps-dma@f9904000, compatible
+# qcom,sps-dma. The window is 0xf9904000 / 0x19000. GIC SPI 238.
+# The NDP revision word is offset 0x4. The driver reads that word.
+# It does not write CTRL and it does not write the summing threshold.
+# The window ends at 0xf991d000. The UART at 0xf991e000 and the touch
+# QUP at 0xf9923000 are outside it. BLSP2 remains a separate node.
+BLSP1_BAM_WINDOW = (0xF9904000, 0x19000)
+BLSP1_BAM_INTERRUPT = 238
+BLSP1_BAM_THRESHOLD = 10
 # The PRNG. msm8992.dtsi qcom,msm-rng@f9bff000, compatible qcom,msm-rng.
 # The window is 0xf9bff000 / 0x200. PRNG_CONFIG is offset 0x104.
 # The driver reads that word. It does not enable the clock and it does
@@ -543,6 +551,16 @@ def build_tree(
             ("cell-index", u32(0)),
         ],
     )
+    blsp1_bam = node(
+        "qcom,sps-dma@f9904000",
+        [
+            ("compatible", string("qcom,sps-dma")),
+            ("reg", u64(BLSP1_BAM_WINDOW[0]) + u64(BLSP1_BAM_WINDOW[1])),
+            ("interrupts", u32(0) + u32(BLSP1_BAM_INTERRUPT) + u32(4)),
+            ("summing-threshold", u32(BLSP1_BAM_THRESHOLD)),
+            ("register-map", string("ndp")),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -607,7 +625,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw, jpeg, cpp, cci],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw, jpeg, cpp, cci, blsp1_bam],
     )
 
     children = [

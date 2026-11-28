@@ -113,6 +113,10 @@ archives = [
   # force-loaded and it has no KernelConfigTables personality. The driver
   # reads the version at offset 0. It does not write CCI_RESET_CMD.
   "build-arm-driver.py NativeCci",
+  # Rung 1 of the BLSP1 BAM. The archive is built. It is not force-loaded
+  # and it has no KernelConfigTables personality. The driver reads the NDP
+  # revision at offset 0x4. It does not write CTRL or the summing threshold.
+  "build-arm-driver.py NativeBlsp1Bam",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

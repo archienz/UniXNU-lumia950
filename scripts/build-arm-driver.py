@@ -213,6 +213,15 @@ COMPONENTS = {
         "out": "native-cci",
         "include": ["drivers/NativeCci"],
     },
+    "NativeBlsp1Bam": {
+        # Rung 1 of the BLSP1 BAM: read the NDP revision at offset 0x4.
+        # CTRL and the summing threshold are not written. BLSP2 is a
+        # different window.
+        "sources": ["drivers/NativeBlsp1Bam/NativeBlsp1Bam.cpp",
+                    "drivers/NativeBlsp1Bam/Bam1Core.cpp"],
+        "out": "native-blsp1-bam",
+        "include": ["drivers/NativeBlsp1Bam"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

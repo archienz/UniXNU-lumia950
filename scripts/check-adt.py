@@ -607,6 +607,39 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if b"ndp" not in register_map:
             errors.append(f"/arm-io/{bam.name}/register-map must name ndp")
 
+    # NativeBlsp1Bam reads the NDP revision at offset 0x4 of a different
+    # window. A 4-byte window stops on that word. The node name keeps
+    # this match off the BLSP2 node.
+    bam1 = next((child for child in arm_io.children
+                 if child.name == "qcom,sps-dma@f9904000"), None)
+    if bam1 is None:
+        errors.append("/arm-io has no qcom,sps-dma@f9904000 node")
+    else:
+        compatible = bam1.value("compatible") or b""
+        if b"qcom,sps-dma" not in compatible:
+            errors.append(f"/arm-io/{bam1.name}/compatible must name qcom,sps-dma")
+        reg = bam1.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{bam1.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xF9904000 or size < 8:
+                errors.append(f"/arm-io/{bam1.name}: the window must cover the BLSP1 revision at 0x4")
+        interrupts = bam1.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{bam1.name}/interrupts must be three 32-bit cells")
+        else:
+            cells = struct.unpack("<III", interrupts)
+            if cells[1] != 238 or cells[2] != 4:
+                errors.append(f"/arm-io/{bam1.name}/interrupts must name SPI 238 with Apple cell 4")
+        threshold = bam1.value("summing-threshold")
+        if threshold is None or len(threshold) != 4 or struct.unpack("<I", threshold)[0] != 10:
+            errors.append(f"/arm-io/{bam1.name}/summing-threshold must be 10")
+        register_map = bam1.value("register-map") or b""
+        if b"ndp" not in register_map:
+            errors.append(f"/arm-io/{bam1.name}/register-map must name ndp")
+
     # NativePrng reads PRNG_CONFIG at offset 0x104. A 0x104 window stops
     # on that word.
     rng = next((child for child in arm_io.children
@@ -1166,6 +1199,14 @@ def self_test() -> int:
                  Prop("reg", struct.pack("<QQ", 0xF9944000, 4), item.value_offset, b"")
                  for item in bam.props]
     expect_failure(encode(tree), "BAM revision at 0x4", "BLSP BAM window stops on the revision word")
+
+    # The BLSP1 NDP revision is also offset 0x4. A 4-byte window stops on that word.
+    tree = parse(good)
+    bam1 = tree.child("arm-io").child("qcom,sps-dma@f9904000")
+    bam1.props = [item if item.name != "reg" else
+                  Prop("reg", struct.pack("<QQ", 0xF9904000, 4), item.value_offset, b"")
+                  for item in bam1.props]
+    expect_failure(encode(tree), "BLSP1 revision at 0x4", "BLSP1 BAM window stops on the revision word")
 
     # GIC_DIST_CTR is offset 0x4. A 4-byte distributor window stops on that word.
     tree = parse(good)

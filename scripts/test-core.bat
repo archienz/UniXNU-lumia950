@@ -84,6 +84,10 @@ rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeCci
 rem       drivers/NativeCci/Test/check-cci-core.cpp
 rem       drivers/NativeCci/CciCore.cpp
 rem       -o build/check-cci-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeBlsp1Bam
+rem       drivers/NativeBlsp1Bam/Test/check-bam1-core.cpp
+rem       drivers/NativeBlsp1Bam/Bam1Core.cpp
+rem       -o build/check-bam1-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -206,3 +210,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeCci ^
    drivers\NativeCci\Test\check-cci-core.cpp drivers\NativeCci\CciCore.cpp ^
    /Fe:build\check-cci-core.exe /Fo:build\ || exit /b 1
 build\check-cci-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeBlsp1Bam ^
+   drivers\NativeBlsp1Bam\Test\check-bam1-core.cpp drivers\NativeBlsp1Bam\Bam1Core.cpp ^
+   /Fe:build\check-bam1-core.exe /Fo:build\ || exit /b 1
+build\check-bam1-core.exe || exit /b 1

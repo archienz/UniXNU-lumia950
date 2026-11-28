@@ -71,6 +71,11 @@ Do not ask "should I run CI?" — run it, then read the log.
    is not loaded.
    NativeRmi4, NativeSpmi, NativeDwc3, NativeQce, NativeSlim, NativeCsid, NativeIpa and NativeSpeakerBus are in `[kernel] archives`.
    Each of those archives is off the force-load line, and each has no personality row.
+   Kernel run 46158329537 on `bfa262e` passed validate and failed in the kernel job.
+   `NativeRmi4/BoardConstants.h` included `<cstdint>`. The kernel compile uses
+   `-nostdinc`, so that header is not on the include path. The same include was
+   in the other seven identity headers. Each header now defines a local `u32`.
+   That run did not compile the archives after `NativeRmi4`.
 5. **The `kernel` job is long (macOS + Xcode).** Dispatch it as soon as a driver change is
    ready, do not stack five changes onto one run whose failure will not name the culprit.
 6. **A core in the archive is not a rung.** `CommandStream.cpp` compiles into

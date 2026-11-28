@@ -37,11 +37,11 @@
 #ifndef NATIVE_SLIM_BOARD_H
 #define NATIVE_SLIM_BOARD_H
 
-#include <cstdint>
-
 namespace slim {
 
-using u32 = uint32_t;
+// The kernel compile uses -nostdinc. A hosted <cstdint> is not on that path.
+typedef unsigned int u32;
+static_assert(sizeof(u32) == 4, "u32 must be four bytes");
 
 constexpr u32 kCorePhys = 0xFE12F000u;
 constexpr u32 kCoreSize = 0x2C000u;

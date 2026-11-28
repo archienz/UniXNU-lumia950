@@ -511,6 +511,30 @@ The loudspeaker bus driver is in this repository.
 
 The kernel job has not compiled the loudspeaker bus driver.
 
+Kernel job [46158329537](https://github.com/archienz/UniXNU-lumia950/actions/runs/46158329537) compiled revision `bfa262e`.
+
+The validate job passed.
+
+The kernel job stopped in the touch archive.
+
+The compiler reported `cstdint` file not found.
+
+The kernel compile uses `-nostdinc`.
+
+That header is not on the kernel include path.
+
+The same include was in the touch, arbiter, USB, crypto, SLIMbus, CSI, IPA and loudspeaker headers.
+
+Each of those headers now uses a local 32-bit type.
+
+The kernel job has not compiled those archives.
+
+Those archives stay off the force-load line.
+
+The kernel table has no row for those archives.
+
+The kernel is not loaded on the telephone.
+
 The image sensor has no driver.
 
 The TAS2552 amplifier has no driver.

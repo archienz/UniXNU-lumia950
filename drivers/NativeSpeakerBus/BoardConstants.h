@@ -28,11 +28,11 @@
 #ifndef NATIVE_SPEAKER_BUS_BOARD_H
 #define NATIVE_SPEAKER_BUS_BOARD_H
 
-#include <cstdint>
-
 namespace speaker {
 
-using u32 = uint32_t;
+// The kernel compile uses -nostdinc. A hosted <cstdint> is not on that path.
+typedef unsigned int u32;
+static_assert(sizeof(u32) == 4, "u32 must be four bytes");
 
 constexpr u32 kQupPhys = 0xF9924000u;
 constexpr u32 kQupSize = 0x1000u;

@@ -29,11 +29,11 @@
 #ifndef NATIVE_CSID_BOARD_H
 #define NATIVE_CSID_BOARD_H
 
-#include <cstdint>
-
 namespace csid {
 
-using u32 = uint32_t;
+// The kernel compile uses -nostdinc. A hosted <cstdint> is not on that path.
+typedef unsigned int u32;
+static_assert(sizeof(u32) == 4, "u32 must be four bytes");
 
 constexpr u32 kCorePhys = 0xFDA08000u;
 constexpr u32 kCoreSize = 0x400u;

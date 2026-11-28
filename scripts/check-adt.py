@@ -715,6 +715,29 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if b"core_clk" not in clocks or b"core_a_clk" not in clocks:
             errors.append(f"/arm-io/{tpdm.name}/clock-names must name core_clk and core_a_clk")
 
+    # NativeSaw reads the version word at offset 0xFD0 of the CCI SAW.
+    # A 0xFD0 window stops on that word. The cluster SAW has a second
+    # window and is not a node.
+    saw = next((child for child in arm_io.children
+                if child.name == "qcom,spm@f9065000"), None)
+    if saw is None:
+        errors.append("/arm-io has no qcom,spm@f9065000 node")
+    else:
+        compatible = saw.value("compatible") or b""
+        if b"qcom,spm-v2" not in compatible:
+            errors.append(f"/arm-io/{saw.name}/compatible must name qcom,spm-v2")
+        reg = saw.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{saw.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xF9065000 or size < 0xFD4:
+                errors.append(f"/arm-io/{saw.name}: the window must cover SAW version at 0xFD0")
+        name = saw.value("saw-name") or b""
+        if b"system-cci" not in name:
+            errors.append(f"/arm-io/{saw.name}/saw-name must name system-cci")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -1116,6 +1139,14 @@ def self_test() -> int:
                        Prop("reg", struct.pack("<QQ", 0xFBB90000, 0xFE0), item.value_offset, b"")
                        for item in tpdm_node.props]
     expect_failure(encode(tree), "TPDM PIDR0 at 0xFE0", "TPDM window stops on PIDR0")
+
+    # The SAW version word is offset 0xFD0. A 0xFD0 window stops on that word.
+    tree = parse(good)
+    saw_node = tree.child("arm-io").child("qcom,spm@f9065000")
+    saw_node.props = [item if item.name != "reg" else
+                      Prop("reg", struct.pack("<QQ", 0xF9065000, 0xFD0), item.value_offset, b"")
+                      for item in saw_node.props]
+    expect_failure(encode(tree), "SAW version at 0xFD0", "SAW window stops on the version word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

@@ -68,6 +68,10 @@ rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeTpdm
 rem       drivers/NativeTpdm/Test/check-tpdm-core.cpp
 rem       drivers/NativeTpdm/TpdmCore.cpp
 rem       -o build/check-tpdm-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeSaw
+rem       drivers/NativeSaw/Test/check-saw-core.cpp
+rem       drivers/NativeSaw/SawCore.cpp
+rem       -o build/check-saw-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -170,3 +174,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeTpdm ^
    drivers\NativeTpdm\Test\check-tpdm-core.cpp drivers\NativeTpdm\TpdmCore.cpp ^
    /Fe:build\check-tpdm-core.exe /Fo:build\ || exit /b 1
 build\check-tpdm-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeSaw ^
+   drivers\NativeSaw\Test\check-saw-core.cpp drivers\NativeSaw\SawCore.cpp ^
+   /Fe:build\check-saw-core.exe /Fo:build\ || exit /b 1
+build\check-saw-core.exe || exit /b 1

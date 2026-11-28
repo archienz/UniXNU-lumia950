@@ -181,6 +181,14 @@ COMPONENTS = {
         "out": "native-tpdm",
         "include": ["drivers/NativeTpdm"],
     },
+    "NativeSaw": {
+        # Rung 1 of the CCI SAW: read the version word at offset 0xFD0.
+        # SPM_CTL is not written and the sequence is not written.
+        "sources": ["drivers/NativeSaw/NativeSaw.cpp",
+                    "drivers/NativeSaw/SawCore.cpp"],
+        "out": "native-saw",
+        "include": ["drivers/NativeSaw"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

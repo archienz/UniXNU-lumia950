@@ -190,6 +190,12 @@ TIMER_CLOCK = 19200000
 # 0xFE0. The driver reads that word. It does not enable the clock and it
 # does not write LAR at offset 0xFB0. The TPDA at 0xfbb91000 is not emitted.
 TPDM_WINDOW = (0xFBB90000, 0x1000)
+# The CCI SAW. msm8992-pm.dtsi qcom,spm@f9065000, compatible qcom,spm-v2.
+# The window is 0xf9065000 / 0x1000. The version word is offset 0xFD0.
+# The driver reads that word. It does not write SPM_CTL. The cluster SAW
+# at 0xf9012000 has a second window and is not emitted. Its Q2S register
+# at 0xf900d210 is not emitted.
+SAW_WINDOW = (0xF9065000, 0x1000)
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -480,6 +486,15 @@ def build_tree(
             ("clock-names", string("core_clk", "core_a_clk")),
         ],
     )
+    saw = node(
+        "qcom,spm@f9065000",
+        [
+            ("compatible", string("qcom,spm-v2")),
+            ("reg", u64(SAW_WINDOW[0]) + u64(SAW_WINDOW[1])),
+            ("saw-name", string("system-cci")),
+            ("saw2-ver-reg", u32(0xFD0)),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -544,7 +559,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw],
     )
 
     children = [

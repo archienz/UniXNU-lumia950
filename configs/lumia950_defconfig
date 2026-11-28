@@ -85,6 +85,10 @@ CONFIG_XNU_NATIVE_MEM_TIMER=y
 # personality matches tpdm@fbb90000. The driver reads PIDR0 at offset
 # 0xFE0. It does not write LAR or TPDM_CMB_CR.
 CONFIG_XNU_NATIVE_TPDM=y
+# Rung 1 of the CCI SAW. The archive is force-loaded and the personality
+# matches qcom,spm@f9065000. The driver reads the version word at offset
+# 0xFD0. It does not write SPM_CTL.
+CONFIG_XNU_NATIVE_SAW=y
 
 # ArmCpu is only accepted with the real source crypto provider, and the kernel
 # link expects the namespaced corecrypto archive that the builders above make.
@@ -134,7 +138,10 @@ CONFIG_XNU_BUILD_ARCHIVES=y
 # timer@f9020000. The driver reads CNTTIDR and does not write CNTCR.
 # The CoreSight TPDM archive is on this line. Its personality matches
 # tpdm@fbb90000. The driver reads PIDR0 and does not write LAR or TPDM_CMB_CR.
-CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a -Wl,-force_load,{tree}/build/native-slim/libNativeSlim.a -Wl,-force_load,{tree}/build/native-csid/libNativeCsid.a -Wl,-force_load,{tree}/build/native-ipa/libNativeIpa.a -Wl,-force_load,{tree}/build/native-blsp-bam/libNativeBlspBam.a -Wl,-force_load,{tree}/build/native-qgic2/libNativeQgic2.a -Wl,-force_load,{tree}/build/native-prng/libNativePrng.a -Wl,-force_load,{tree}/build/native-tmc/libNativeTmc.a -Wl,-force_load,{tree}/build/native-jtag-fuse/libNativeJtagFuse.a -Wl,-force_load,{tree}/build/native-mem-timer/libNativeMemTimer.a -Wl,-force_load,{tree}/build/native-tpdm/libNativeTpdm.a"
+# The CCI SAW archive is on this line. Its personality matches
+# qcom,spm@f9065000. The driver reads the version word and does not write
+# SPM_CTL.
+CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a -Wl,-force_load,{tree}/build/native-slim/libNativeSlim.a -Wl,-force_load,{tree}/build/native-csid/libNativeCsid.a -Wl,-force_load,{tree}/build/native-ipa/libNativeIpa.a -Wl,-force_load,{tree}/build/native-blsp-bam/libNativeBlspBam.a -Wl,-force_load,{tree}/build/native-qgic2/libNativeQgic2.a -Wl,-force_load,{tree}/build/native-prng/libNativePrng.a -Wl,-force_load,{tree}/build/native-tmc/libNativeTmc.a -Wl,-force_load,{tree}/build/native-jtag-fuse/libNativeJtagFuse.a -Wl,-force_load,{tree}/build/native-mem-timer/libNativeMemTimer.a -Wl,-force_load,{tree}/build/native-tpdm/libNativeTpdm.a -Wl,-force_load,{tree}/build/native-saw/libNativeSaw.a"
 
 # The Data volume is a RAM block until the eMMC write path exists.
 # CONFIG_XNU_NATIVE_RAM_BLOCK is not set

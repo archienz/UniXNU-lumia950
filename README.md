@@ -15,17 +15,21 @@ This section uses ASD-STE100 Simplified Technical English.
 
 This section records the changes, the new parts, and the current work.
 
-The kernel image revision is `8881e2d`.
+The kernel image revision is `176d4a2`.
 
-The image sha256 starts with `d67bec05`.
+The image sha256 starts with `457afb6a`.
 
-The GPU archive sha256 starts with `e98d86a9`.
+The unstripped image contains `NativeAdreno418`.
 
-The clock reads compiled into that GPU archive.
+The unstripped image contains `NativeMdss`.
 
-The display archive was built from this revision.
+The kernel table contains `qcom,kgsl-3d0`.
 
-This image does not contain the force-loaded drivers.
+The kernel table contains `qcom,mdss_mdp`.
+
+The unstripped image does not contain `NativeSdhci`.
+
+The kernel is not loaded on the telephone.
 
 ### 1. Changes
 
@@ -339,7 +343,35 @@ The GPU archive stays force-loaded.
 
 The display archive stays force-loaded.
 
-The kernel job has not linked those two drivers.
+Kernel job [46156069484](https://github.com/archienz/UniXNU-lumia950/actions/runs/46156069484) compiled revision `176d4a2`.
+
+The kernel job passed.
+
+The validate job failed.
+
+The validate job requires the key `CONFIG_XNU_NATIVE_SDHCI`.
+
+That key was absent.
+
+`nm` of `mach.development.bcm2837.unstripped` shows `NativeAdreno418`.
+
+`nm` shows `NativeMdss`.
+
+The kernel table string `qcom,kgsl-3d0` is in that image.
+
+The kernel table string `qcom,mdss_mdp` is in that image.
+
+`nm` does not show `NativeSdhci`.
+
+The image sha256 starts with `457afb6a`.
+
+The image has 9 components and 12882 bindings.
+
+The defconfig sets `CONFIG_XNU_NATIVE_SDHCI=n`.
+
+The value `n` does not select the storage archive.
+
+The storage archive stays off the force-load line.
 
 A personality in the kernel table does not mean the driver runs.
 
@@ -547,7 +579,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Crypto (`NativeQce`) | rung 1: reads `CRYPTO_VERSION_REG` at offset `0x1a000` of `0xfd440000` / `0x20000`, then `CRYPTO_ENGINES_AVAIL` at `0x1a108`. Does not enable the clock, does not write `GOPROC`, and does not program the BAM. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
 | SLIMbus (`NativeSlim`) | rung 1: reads the version word at offset 0 of `0xfe12f000` / `0x2c000`. A non-zero high half is the generation. Does not read `NGD_STATUS`, does not write `NGD_CFG`, does not program the BAM, and does not address the TAS2552 loudspeaker. The archive is not force-loaded and the kernel table has no row for it. Host test: 37 checks. The kernel job has not compiled this driver. Never run on hardware |
 | CSI decoder (`NativeCsid`) | rung 1: reads the version at offset 0 of `0xfda08000` / `0x400`. `0x30010000` is the v3.1 table version. Does not enable the clock, does not write the reset, and does not read the `mot_imx230` sensor. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
-| XNU kernel | revision `8881e2d` linked and merged ([run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761)): arm64 Mach-O, sha256 `d67bec05…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The GPU archive sha256 starts with `e98d86a9` and contains the clock-branch reads. The display archive was built from the same revision. This job did not prove those reads are inside the image. Later source force-loads NativeAdreno418 and NativeMdss. NativeSdhci is not on that line. Kernel run 46152913806 failed while applying the personality patch, before the link. Kernel run 46154583470 reached the link and failed: `IOBlockStorageDevice` is not in the kernel. That link is not in this image. Not loaded |
+| XNU kernel | revision `176d4a2` linked and merged ([run 46156069484](https://github.com/archienz/UniXNU-lumia950/actions/runs/46156069484)): arm64 Mach-O, sha256 `457afb6a…`, 9 components, 12882 bindings. `nm` of `mach.development.bcm2837.unstripped` shows `NativeAdreno418` and `NativeMdss`. The image contains `qcom,kgsl-3d0` and `qcom,mdss_mdp`. It does not contain `NativeSdhci` or `qcom,msm8994-sdhci`. The validate job on that run failed because `CONFIG_XNU_NATIVE_SDHCI` was absent. The defconfig now sets that key to `n`. That value does not force-load the storage archive. Revision `8881e2d` (sha256 `d67bec05…`) did not contain these two drivers. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -818,8 +850,12 @@ node. Kernel run 46154583470 reached that link and stopped.
 `NativeSdhci` references `IOBlockStorageDevice`. That class is inside the kernelcache
 kext `IOStorageFamily`. It is not a symbol of the kernel link. The defconfig does not
 force-load `libNativeSdhci.a`, and `native-aes-personality.patch` has no storage row.
-`libNativeAdreno418.a` and `libNativeMdss.a` stay on the force-load line. The kernel
-job has not linked those two archives.
+`libNativeAdreno418.a` and `libNativeMdss.a` stay on the force-load line. Kernel
+run 46156069484 linked those two archives. `nm` of that run's unstripped image
+shows `NativeAdreno418`, `NativeMdss`, `qcom,kgsl-3d0` and `qcom,mdss_mdp`.
+`NativeSdhci` is absent. The validate job failed because the defconfig key
+`CONFIG_XNU_NATIVE_SDHCI` was absent. The key is now `n`. That value does not
+put the storage archive on the force-load line.
 
 ## The ADT node
 

@@ -20,14 +20,16 @@ boot route, register maps, driver rungs, and checks.
 
 ### New
 
-- GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) compiled the archive. `nm` of that image shows `NativeQgic2` 0. It is not on the force-load line.
-- PRNG reads `PRNG_CONFIG` at offset `0x104`. Bit 1 is the hardware enable. Host checks: 21. A kernel job has not compiled this reader.
-- The workflow-flag ADT is 15,656 bytes. The checker rejects 21 mutants.
+Highlighted sentences were added on this fork.
+
+- <mark>The interrupt controller. It tells the processor which device is asking for attention. This reader only counts the lines.</mark> GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) compiled the archive. `nm` of that image shows `NativeQgic2` 0. It is not on the force-load line.
+- <mark>The hardware random-number block. This reader only checks whether the block says it is switched on. It does not take random numbers from it.</mark> PRNG reads `PRNG_CONFIG` at offset `0x104`. Bit 1 is the hardware enable. Host checks: 21. Kernel run [46164786619](https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619) is compiling this reader. It is not on the force-load line.
+- <mark>The list of hardware handed to the kernel. The checker rejects a broken list.</mark> The workflow-flag ADT is 15,656 bytes. The checker rejects 21 mutants.
 
 ### In progress
 
-- The next kernel job compiles the PRNG reader. The reader is not on the force-load line.
-- Wi-Fi, the TAS2552 amplifier, the battery, and the image sensor have no driver.
+- <mark>The build that is running checks that the random-number reader compiles. It does not load the kernel on the phone, and it does not switch the block on.</mark> That build is kernel run [46164786619](https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619).
+- <mark>Wi-Fi, the loudspeaker amplifier, the battery gauge, and the camera sensor have no driver here, so this tree cannot join a network, play sound through the speaker, report the charge, or take a picture.</mark>
 
 ## Difference from upstream
 

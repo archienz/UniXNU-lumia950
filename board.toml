@@ -72,9 +72,9 @@ archives = [
   # personality matches qcom,sps-dma@f9944000. The driver reads the NDP
   # revision at offset 0x4. It does not write CTRL.
   "build-arm-driver.py NativeBlspBam",
-  # Rung 1 of the GICv2 distributor. The archive is built. It is not
-  # force-loaded and it has no KernelConfigTables personality. The driver
-  # reads GIC_DIST_CTR at offset 0x4. It does not write GIC_DIST_CTRL.
+  # Rung 1 of the GICv2 distributor. The archive is force-loaded and
+  # the personality matches intc. The driver reads GIC_DIST_CTR at offset
+  # 0x4. It does not write GIC_DIST_CTRL.
   "build-arm-driver.py NativeQgic2",
   # Rung 1 of the PRNG. The archive is built. It is not force-loaded and
   # it has no KernelConfigTables personality. The driver reads PRNG_CONFIG

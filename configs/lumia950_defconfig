@@ -57,6 +57,10 @@ CONFIG_XNU_NATIVE_CSID=y
 # matches ipa@fd4c0000. The driver reads the version at offset 0x20034.
 # It does not write the soft reset.
 CONFIG_XNU_NATIVE_IPA=y
+# Rung 1 of the BLSP2 BAM. The archive is force-loaded and the personality
+# matches qcom,sps-dma@f9944000. The driver reads the NDP revision at
+# offset 0x4. It does not write CTRL.
+CONFIG_XNU_NATIVE_BLSP_BAM=y
 
 # ArmCpu is only accepted with the real source crypto provider, and the kernel
 # link expects the namespaced corecrypto archive that the builders above make.
@@ -91,7 +95,9 @@ CONFIG_XNU_BUILD_ARCHIVES=y
 # csid@fda08000. The driver reads the version and does not write the reset.
 # The IPA archive is on this line. Its personality matches ipa@fd4c0000.
 # The driver reads the version and does not write the soft reset.
-CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a -Wl,-force_load,{tree}/build/native-slim/libNativeSlim.a -Wl,-force_load,{tree}/build/native-csid/libNativeCsid.a -Wl,-force_load,{tree}/build/native-ipa/libNativeIpa.a"
+# The BLSP2 BAM archive is on this line. Its personality matches
+# qcom,sps-dma@f9944000. The driver reads the revision and does not write CTRL.
+CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a -Wl,-force_load,{tree}/build/native-slim/libNativeSlim.a -Wl,-force_load,{tree}/build/native-csid/libNativeCsid.a -Wl,-force_load,{tree}/build/native-ipa/libNativeIpa.a -Wl,-force_load,{tree}/build/native-blsp-bam/libNativeBlspBam.a"
 
 # The Data volume is a RAM block until the eMMC write path exists.
 # CONFIG_XNU_NATIVE_RAM_BLOCK is not set

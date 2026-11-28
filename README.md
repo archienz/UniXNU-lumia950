@@ -15,6 +15,7 @@ boot route, register maps, driver rungs, and checks.
 
 ### Changed
 
+- <mark><strong>JPEG block is selected for the next link.</strong></mark> It reads a version and does not compress a picture. The last measured file does not contain it. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46200701385">46200701385</a> built revision <code>e0ab259</code>.
 - <mark><strong>Phone has not run a kernel file from this fork.</strong></mark> <code>example = true</code> remains, so the build still refuses a boot image.
 - <mark><strong>Power sequencer is in the latest measured kernel file.</strong></mark> It reads a version and does not change power. Phone has not run it. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46200701385">46200701385</a> built revision <code>e0ab259</code>.
 - <mark><strong>Trace monitor is in that measured file.</strong></mark> It reports which records a block can keep. It does not start a record.
@@ -39,6 +40,7 @@ boot route, register maps, driver rungs, and checks.
 
 ### In progress
 
+- <mark><strong>JPEG link is waiting on a measured image.</strong></mark> It reads a version and does not compress a picture.
 - <mark><strong>Power sequencer is in the kernel file.</strong></mark> It reads a version and does not change power.
 - <mark><strong>Linked readers stop after the identity read.</strong></mark> No USB session, touch sample, sound, battery reading, encryption, picture, packet movement, enabled interrupt, random number, trace, open debug port, or running timer.
 - <mark><strong>Wi-Fi, loudspeaker amplifier, battery gauge, and camera sensor have no driver.</strong></mark> No network, no speaker audio, no charge report, no photo.
@@ -48,7 +50,7 @@ boot route, register maps, driver rungs, and checks.
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
 - <mark><strong>Fork links a kernel and adds read-only identity readers past the upstream skeleton.</strong></mark>
-- <mark><strong>Storage is built and stays out of the linked image.</strong></mark> Latest measured image is revision <code>e0ab259</code>. Phone has not loaded it. <code>example = true</code> remains.
+- <mark><strong>Storage is built and stays out of the linked image.</strong></mark> Latest measured image is revision <code>e0ab259</code>. Phone has not loaded it. <code>example = true</code> remains. JPEG block is selected and that selection is not measured yet.
 - <mark><strong>Camera I2C and first serial DMA compiled and stay out of the linked image.</strong></mark>
 
 ## The boot route
@@ -237,6 +239,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Memory timer | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `timer@f9020000` is present. The image is not loaded. Host checks: 31 |
 | CoreSight TPDM | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `tpdm@fbb90000` is present. The image is not loaded. Host checks: 31 |
 | CCI SAW | Kernel run 46200701385 on revision `e0ab259`. `nm` count is 28. `qcom,spm@f9065000` is present. The image is not loaded. Host checks: 25 |
+| JPEG codec | Archive compiled by run 46200701385. `nm` count is 0. This revision selects the archive for the kernel link. That selection has not been measured. Host checks: 23 |
 | XNU kernel | Latest linked image is revision `e0ab259`, [run 46200701385](https://github.com/archienz/UniXNU-lumia950/actions/runs/46200701385). sha256 `acd298ce…`, 56,344,576 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 28, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -1344,9 +1347,11 @@ published version. The driver does not write `JPEG_RESET` at offset `0x8`.
 It does not map the VBIF window at `0xfda60000`. The match string is the
 node name `qcom,jpeg@fda1c000`.
 
-The archive is listed in `board.toml`. It is not on the force-load line, and
-the kernel table has no row for it. Kernel run 46174539316 compiled the
-archive. `nm` of that image shows `NativeJpeg` 0.
+The archive is listed in `board.toml`. This revision puts `libNativeJpeg.a`
+on the force-load line and adds a kernel-table row whose match string is
+`qcom,jpeg@fda1c000`. Kernel run 46200701385 compiled the archive before that
+selection. `nm` of that image shows `NativeJpeg` 0. The selection has not
+been measured. Host checks: 23.
 
 ## The camera post-processor
 

@@ -100,8 +100,8 @@ archives = [
   # personality matches qcom,spm@f9065000. The driver reads the version
   # word at offset 0xFD0. It does not write SPM_CTL.
   "build-arm-driver.py NativeSaw",
-  # Rung 1 of the JPEG codec. The archive is built. It is not force-loaded
-  # and it has no KernelConfigTables personality. The driver reads
+  # Rung 1 of the JPEG codec. The archive is force-loaded and the
+  # personality matches qcom,jpeg@fda1c000. The driver reads
   # JPEG_HW_VERSION at offset 0. It does not write JPEG_RESET.
   "build-arm-driver.py NativeJpeg",
   # Rung 1 of the camera post-processor. The archive is built. It is not

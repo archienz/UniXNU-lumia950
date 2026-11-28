@@ -84,6 +84,15 @@ MDSS_WINDOWS = (
     (0xFD996500, 0x280),     # dsi1 phy
 )
 MDSS_INTERRUPT = 83
+# The touch path. msm8992-chi.dtsi includes common/touch.dtsi: the BLSP QUP
+# i2c@f9923000, 0x1000 bytes, GIC SPI 95, and a synaptics,rmi4 child at 0x4b.
+# QUP_I2C_STATUS is 0x404, so the window has to cover that word. The reset and
+# irq GPIOs are properties of the child, not the QUP interrupt.
+QUP_WINDOW = (0xF9923000, 0x1000)
+QUP_INTERRUPT = 95
+TOUCH_ADDRESS = 0x4B
+TOUCH_RESET_GPIO = 38
+TOUCH_IRQ_GPIO = 77
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -298,6 +307,21 @@ def build_tree(
             ("panel-height", u32(2560)),
         ],
     )
+    qup = node(
+        "i2c@f9923000",
+        [
+            ("compatible", string("qcom,i2c-msm-v2")),
+            ("reg", u64(QUP_WINDOW[0]) + u64(QUP_WINDOW[1])),
+            ("interrupts", u32(0) + u32(QUP_INTERRUPT) + u32(4)),
+            ("clock-frequency", u32(400000)),
+            ("touch-compatible", string("synaptics,rmi4")),
+            ("touch-address", u32(TOUCH_ADDRESS)),
+            ("touch-reset-gpio", u32(TOUCH_RESET_GPIO)),
+            ("touch-irq-gpio", u32(TOUCH_IRQ_GPIO)),
+            ("touch-x1", u32(1439)),
+            ("touch-y1", u32(2559)),
+        ],
+    )
     arm_io = node(
         "arm-io",
         [
@@ -308,7 +332,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss],
+        [intc, sdhci, kgsl, mdss, qup],
     )
 
     children = [

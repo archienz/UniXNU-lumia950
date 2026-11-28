@@ -504,6 +504,34 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if f"@{address:x}" != sdhci.name[len("sdhci"):]:
             errors.append(f"/arm-io/{sdhci.name} disagrees with its own reg address {address:#x}")
 
+    # NativeRmi4 reads QUP_I2C_STATUS at 0x404 through the one QUP window. A
+    # size of 0x400 ends on the word before that register.
+    qup = next((child for child in arm_io.children
+                if (child.value("compatible") or b"").find(b"qcom,i2c-msm-v2") >= 0), None)
+    if qup is None:
+        errors.append("/arm-io has no node compatible with qcom,i2c-msm-v2")
+    else:
+        reg = qup.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{qup.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xF9923000 or size < 0x408:
+                errors.append(f"/arm-io/{qup.name}: the window must cover I2C status at 0x404")
+        interrupts = qup.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{qup.name}/interrupts must be three 32-bit cells")
+        elif struct.unpack("<III", interrupts)[1] != 95:
+            errors.append(f"/arm-io/{qup.name}/interrupts must name SPI 95")
+        touch = qup.value("touch-compatible") or b""
+        if b"synaptics,rmi4" not in touch:
+            errors.append(f"/arm-io/{qup.name}/touch-compatible must name synaptics,rmi4")
+        for name, want in (("touch-address", 0x4B), ("touch-reset-gpio", 38), ("touch-irq-gpio", 77)):
+            value = qup.value(name)
+            if value is None or len(value) != 4 or struct.unpack("<I", value)[0] != want:
+                errors.append(f"/arm-io/{qup.name}/{name} must be {want}")
+
 
 def dump(node: Node, depth: int = 0) -> None:
     tail = f"  [{len(node.props)} props, {len(node.children)} children]" if depth else ""
@@ -530,8 +558,10 @@ def self_test() -> int:
     good = module.build_tree(dram_size=0xC0000000, unique_chip_id=0x1122334455667788,
                              chip_id=0x8015, seed=b"\x5a" * 64)
     notes = validate(parse(good), allow_missing_identity=False)
+    rejected = 0
 
     def expect_failure(data: bytes, needle: str, label: str) -> None:
+        nonlocal rejected
         try:
             validate(parse(data), allow_missing_identity=False)
         except Error as error:
@@ -539,6 +569,7 @@ def self_test() -> int:
                 raise SystemExit(f"{label}: rejected, but for the wrong reason: {error}") from None
         else:
             raise SystemExit(f"{label}: was accepted")
+        rejected += 1
 
     expect_failure(good[:12], "truncated", "truncated header")
 
@@ -600,7 +631,15 @@ def self_test() -> int:
     padded[prop.value_offset + len(prop.value)] = 0xFF
     expect_failure(bytes(padded), "padding", "nonzero padding")
 
-    print(f"self-test ok: the good tree passes ({len(notes)} notes) and 9 mutants are rejected")
+    # QUP_I2C_STATUS is 0x404. A 0x400 window stops before that word.
+    tree = parse(good)
+    qup = tree.child("arm-io").child("i2c@f9923000")
+    qup.props = [item if item.name != "reg" else
+                 Prop("reg", struct.pack("<QQ", 0xF9923000, 0x400), item.value_offset, b"")
+                 for item in qup.props]
+    expect_failure(encode(tree), "I2C status at 0x404", "QUP window stops before I2C status")
+
+    print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0
 
 

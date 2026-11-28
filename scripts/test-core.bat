@@ -15,6 +15,9 @@ rem       -o build/check-adreno-core
 rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeMdss
 rem       drivers/NativeMdss/Test/check-mdss-core.cpp drivers/NativeMdss/MdssCore.cpp
 rem       -o build/check-mdss-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeRmi4
+rem       drivers/NativeRmi4/Test/check-rmi-core.cpp drivers/NativeRmi4/RmiCore.cpp
+rem       -o build/check-rmi-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -42,3 +45,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeMdss ^
    drivers\NativeMdss\Test\check-mdss-core.cpp drivers\NativeMdss\MdssCore.cpp ^
    /Fe:build\check-mdss-core.exe /Fo:build\ || exit /b 1
 build\check-mdss-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeRmi4 ^
+   drivers\NativeRmi4\Test\check-rmi-core.cpp drivers\NativeRmi4\RmiCore.cpp ^
+   /Fe:build\check-rmi-core.exe /Fo:build\ || exit /b 1
+build\check-rmi-core.exe || exit /b 1

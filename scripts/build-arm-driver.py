@@ -59,6 +59,14 @@ COMPONENTS = {
         "out": "native-mdss",
         "include": ["drivers/NativeMdss"],
     },
+    "NativeRmi4": {
+        # Rung 1 of the touch path: map the QUP the Synaptics node sits on and
+        # read its version, state and I2C status. No transfer is started.
+        "sources": ["drivers/NativeRmi4/NativeRmi4.cpp",
+                    "drivers/NativeRmi4/RmiCore.cpp"],
+        "out": "native-rmi4",
+        "include": ["drivers/NativeRmi4"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

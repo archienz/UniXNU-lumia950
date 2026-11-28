@@ -35,6 +35,10 @@ archives = [
   # force-loads the archive and the personality matches qcom,mdss_mdp. It publishes
   # no framebuffer, so a client still has nothing to draw into.
   "build-arm-driver.py NativeMdss",
+  # Rung 1 of the touch path. The archive is built. It is not force-loaded and
+  # it has no KernelConfigTables personality, so the kernel link does not
+  # change. The driver reads the QUP and does not start a transfer.
+  "build-arm-driver.py NativeRmi4",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

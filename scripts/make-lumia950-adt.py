@@ -103,6 +103,13 @@ SPMI_WINDOWS = (
     (0xFC4CA000, 0x1000),  # cnfg
 )
 SPMI_INTERRUPT = 190
+# The USB controller. msm8992.dtsi puts synopsys,dwc3 at 0xf9200000 / 0xfc000
+# with GIC SPI 131. GSNPSID is offset 0xc120 in that window, so the window
+# has to cover that word. Linux ioremaps from 0xc100 and then subtracts
+# 0xc100; this node is the device-tree window, and the driver does not
+# subtract. The parent scratch window at 0xfd4ab000 is not emitted.
+DWC3_WINDOW = (0xF9200000, 0xFC000)
+DWC3_INTERRUPT = 131
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -340,6 +347,15 @@ def build_tree(
             ("interrupts", u32(0) + u32(SPMI_INTERRUPT) + u32(4)),
         ],
     )
+    dwc3 = node(
+        "dwc3@f9200000",
+        [
+            ("compatible", string("synopsys,dwc3")),
+            ("reg", u64(DWC3_WINDOW[0]) + u64(DWC3_WINDOW[1])),
+            ("interrupts", u32(0) + u32(DWC3_INTERRUPT) + u32(4)),
+            ("maximum-speed", string("high-speed")),
+        ],
+    )
     arm_io = node(
         "arm-io",
         [
@@ -350,7 +366,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3],
     )
 
     children = [

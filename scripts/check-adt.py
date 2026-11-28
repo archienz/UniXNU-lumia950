@@ -558,6 +558,33 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         elif struct.unpack("<III", interrupts)[1] != 190:
             errors.append(f"/arm-io/{arb.name}/interrupts must name SPI 190")
 
+    # NativeDwc3 reads GSNPSID at 0xc120 through the device-tree window.
+    # A size of 0xc000 ends before that word. The third interrupt cell is
+    # Apple's encoding. The Linux helper's 0x20 addend is not this offset.
+    usb = next((child for child in arm_io.children
+                if (child.value("compatible") or b"").find(b"synopsys,dwc3") >= 0), None)
+    if usb is None:
+        errors.append("/arm-io has no node compatible with synopsys,dwc3")
+    else:
+        reg = usb.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{usb.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xF9200000 or size < 0xC124:
+                errors.append(f"/arm-io/{usb.name}: the window must cover GSNPSID at 0xc120")
+        interrupts = usb.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{usb.name}/interrupts must be three 32-bit cells")
+        else:
+            cells = struct.unpack("<III", interrupts)
+            if cells[1] != 131 or cells[2] != 4:
+                errors.append(f"/arm-io/{usb.name}/interrupts must name SPI 131 with Apple cell 4")
+        speed = usb.value("maximum-speed") or b""
+        if b"high-speed" not in speed:
+            errors.append(f"/arm-io/{usb.name}/maximum-speed must name high-speed")
+
 
 def dump(node: Node, depth: int = 0) -> None:
     tail = f"  [{len(node.props)} props, {len(node.children)} children]" if depth else ""
@@ -676,6 +703,14 @@ def self_test() -> int:
                       item.value_offset, b"")
                  for item in arb.props]
     expect_failure(encode(tree), "core window is 0xfc4cf000", "SPMI core uses the unit address")
+
+    # GSNPSID is 0xc120. A 0xc000 window stops before that word.
+    tree = parse(good)
+    usb = tree.child("arm-io").child("dwc3@f9200000")
+    usb.props = [item if item.name != "reg" else
+                 Prop("reg", struct.pack("<QQ", 0xF9200000, 0xC000), item.value_offset, b"")
+                 for item in usb.props]
+    expect_failure(encode(tree), "GSNPSID at 0xc120", "DWC3 window stops before GSNPSID")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

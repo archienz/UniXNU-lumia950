@@ -145,6 +145,30 @@ The arbiter archive is not force-loaded.
 
 The kernel table has no arbiter row.
 
+The device tree has a USB node.
+
+The USB node name is `dwc3@f9200000`.
+
+The USB window is `0xf9200000` / `0xfc000`.
+
+`GSNPSID` is at offset `0xc120`.
+
+The USB driver reads that register.
+
+The USB driver does not subtract `0xc100`.
+
+The USB driver does not reset the core.
+
+The USB driver does not write the PHY.
+
+The USB driver does not set VBUS.
+
+The talkman speed limit is high-speed.
+
+The USB archive is not force-loaded.
+
+The kernel table has no USB row.
+
 ### 2. New parts
 
 The host tests give these results:
@@ -154,12 +178,15 @@ The host tests give these results:
 - The display core: 114 checks. All checks pass.
 - The touch core: 31 checks. All checks pass.
 - The arbiter core: 16 checks. All checks pass.
+- The USB core: 30 checks. All checks pass.
 
-The device tree checker refuses 12 mutants.
+The device tree checker refuses 13 mutants.
 
 The validate job does not run the touch host test.
 
 The validate job does not run the arbiter host test.
+
+The validate job does not run the USB host test.
 
 The validate job passed for revision `8881e2d`.
 
@@ -225,13 +252,16 @@ The PMIC arbiter driver is in this repository.
 
 The kernel job has not compiled the arbiter driver.
 
+The USB driver is in this repository.
+
+The kernel job has not compiled the USB driver.
+
 This repository has no driver for these parts:
 
 - Wi-Fi
 - Speaker
 - Battery
 - Camera
-- USB
 
 The telephone is not in the current test loop.
 
@@ -388,9 +418,10 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (13404 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`); not yet handed to a kernel |
+| ADT | generated and checked on the host (13664 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`); not yet handed to a kernel |
 | Touch (`NativeRmi4`) | rung 1: reads QUP version, config, state and I2C status. Does not start a transfer and does not read the RMI4 device. The archive line is in `board.toml`. The archive is not force-loaded and the kernel table has no row for it. Host test: 31 checks. The kernel job has not compiled this driver. Never run on hardware |
 | PMIC arbiter (`NativeSpmi`) | rung 1: reads `PMIC_ARB_VERSION` at offset 0 of `0xfc4cf000`. Does not write a command and does not read the PMI8994 fuel gauge. The archive is not force-loaded and the kernel table has no row for it. Host test: 16 checks. The kernel job has not compiled this driver. Never run on hardware |
+| USB (`NativeDwc3`) | rung 1: reads `GSNPSID` at offset `0xc120` of `0xf9200000` / `0xfc000`. Does not subtract `0xc100`, does not reset the core, does not write the PHY, and does not set VBUS. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
 | XNU kernel | revision `8881e2d` linked and merged ([run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761)): arm64 Mach-O, sha256 `d67bec05…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The GPU archive sha256 starts with `e98d86a9` and contains the clock-branch reads. The display archive was built from the same revision. This job did not prove those reads are inside the image. Later source force-loads NativeSdhci, NativeAdreno418 and NativeMdss. Kernel run 46152913806 failed while applying the personality patch, before the link. That link is not in this image. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -409,7 +440,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Display core logic (114 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
 | Touch core logic (31 checks) | same runner: the fourth block compiles and runs `check-rmi-core` | all pass on the host. The validate job does not run this test |
 | PMIC arbiter core logic (16 checks) | same runner: the fifth block compiles and runs `check-spmi-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 12 mutants are rejected |
+| USB core logic (30 checks) | same runner: the sixth block compiles and runs `check-dwc-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 13 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -553,6 +585,12 @@ lumia950/
     NativeSpmi.{h,cpp}              IOKit driver: read the version, do not write a command
     Info.plist                      match string `qcom,spmi-pmic-arb`; not a kernel-table row
     Test/check-spmi-core.cpp        host test for the core
+  drivers/NativeDwc3/               the USB controller, bring-up rung 1
+    BoardConstants.h                window 0xf9200000/0xfc000; GSNPSID at 0xc120
+    DwcCore.{h,cpp}                 ID decode; all ones is not a revision
+    NativeDwc3.{h,cpp}              IOKit driver: read GSNPSID, do not reset the core
+    Info.plist                      match string `synopsys,dwc3`; not a kernel-table row
+    Test/check-dwc-core.cpp         host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -676,7 +714,7 @@ confirmed only structurally: no driver here has consumed one yet.
 The generator emits `/chosen` (random seed, CHRP NVRAM proxy, DRAM base and size,
 `osenvironment`, and the `unique-chip-id`/`chip-id` pair), `/cpus` (six cores, boot CPU
 first), `/psci`, `/defaults`, `/options`, `/product`, and `/arm-io` with the GICv2, SDHCI,
-KGSL, MDSS, QUP and SPMI windows. The NVRAM proxy follows the layout
+KGSL, MDSS, QUP, SPMI and USB windows. The NVRAM proxy follows the layout
 `iokit/Kernel/IONVRAMCHRPHandler.cpp` parses, down to the Adler-32 it panics on, and the
 checker recomputes that checksum rather than trusting the generator. `unique-chip-id` and
 `chip-id` are required because anything calling `gethostuuid()` blocks forever without them;
@@ -693,6 +731,9 @@ that reads this node does not start a transfer. The SPMI node is `spmi@fc4cf000`
 Its `compatible` value is `qcom,spmi-pmic-arb`. The Linux unit address `0xfc4c0000` is
 not the core register. The three windows are core `0xfc4cf000`, intr `0xfc4cb000` and
 cnfg `0xfc4ca000`, each `0x1000` bytes. The version is at offset 0 of the core window.
+The USB node is `dwc3@f9200000`. Its `compatible` value is `synopsys,dwc3`. The
+window is `0xf9200000` / `0xfc000`, which covers `GSNPSID` at `0xc120`. The
+interrupt is GIC SPI 131 with Apple cell 4. `maximum-speed` is `high-speed`.
 
 ## The GPU (Adreno 418)
 
@@ -969,6 +1010,36 @@ not that include. The archive is listed in `board.toml`. It is not on the
 force-load line, and the kernel table has no row for it. The kernel job has not
 compiled this driver.
 
+## The USB controller
+
+`msm8992.dtsi` names the parent `ssusb@f9200000`, compatible
+`qcom,dwc-usb3-msm`. That node starts disabled. The child is `dwc3@f9200000`,
+compatible `synopsys,dwc3`, window `0xf9200000` / `0xfc000`, interrupt GIC SPI
+131. The parent also has a 4-byte window at `0xfd4ab000` and wrapper interrupts
+133 and 180. This driver does not map that window and does not claim those
+interrupts.
+
+`msm8992-chi.dtsi` sets the parent `status` to `ok`. The child sets
+`maximum-speed` to `high-speed` and `no-set-vbus-power`. The same file gives
+`qcom,hsphy-init-host` as `0x00D191A4` and `qcom,hsphy-init` as `0x00D1D9A4`.
+Those words program the PHY. This driver does not write them and does not set
+VBUS.
+
+`drivers/usb/dwc3/core.h` puts `GSNPSID` at `0xc120`. `dwc3_core_init` reads
+that word and requires the high half to be `0x55330000`. The low half is the
+revision only when that half matches. All ones is an empty window and is not
+that ID. The next calls in that function are `dwc3_core_reset` and a `DCTL`
+soft-reset write. `NativeDwc3` stops after the read.
+
+`dwc3_readl` subtracts `0xc100` because `dwc3_probe` ioremaps from the
+device-tree base plus `0xc100`. The addend for `GSNPSID` in that mapping is
+`0x20`. This driver maps the device-tree window, so the read offset stays
+`0xc120`.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
+
 ## iOS visual effects (blur and the rest)
 
 Blur, vibrancy and the material behind a sheet are not something UIKit draws. They are a render
@@ -1152,8 +1223,8 @@ py -3 unixnu defconfig lumia950_defconfig -D ../lumia950
 py -3 unixnu status -D ../lumia950
 py -3 unixnu build kernel --dry-run -D ../lumia950     # refuses: example = true
 
-# host test of the driver cores (84 eMMC + 244 GPU + 114 display + 31 touch + 16 arbiter checks)
-# The GitHub validate step runs the first three. It does not run the touch or arbiter test.
+# host test of the driver cores (84 eMMC + 244 GPU + 114 display + 31 touch + 16 arbiter + 30 USB checks)
+# The GitHub validate step runs the first three. It does not run the touch, arbiter, or USB test.
 cd lumia950 && scripts\test-core.bat
 
 # the addon a rung-6 plugin would travel in: layout, bundle, iOS target

@@ -21,6 +21,9 @@ rem       -o build/check-rmi-core
 rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeSpmi
 rem       drivers/NativeSpmi/Test/check-spmi-core.cpp drivers/NativeSpmi/SpmiCore.cpp
 rem       -o build/check-spmi-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeDwc3
+rem       drivers/NativeDwc3/Test/check-dwc-core.cpp drivers/NativeDwc3/DwcCore.cpp
+rem       -o build/check-dwc-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -58,3 +61,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeSpmi ^
    drivers\NativeSpmi\Test\check-spmi-core.cpp drivers\NativeSpmi\SpmiCore.cpp ^
    /Fe:build\check-spmi-core.exe /Fo:build\ || exit /b 1
 build\check-spmi-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeDwc3 ^
+   drivers\NativeDwc3\Test\check-dwc-core.cpp drivers\NativeDwc3\DwcCore.cpp ^
+   /Fe:build\check-dwc-core.exe /Fo:build\ || exit /b 1
+build\check-dwc-core.exe || exit /b 1

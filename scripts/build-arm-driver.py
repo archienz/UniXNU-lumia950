@@ -75,6 +75,15 @@ COMPONENTS = {
         "out": "native-spmi",
         "include": ["drivers/NativeSpmi"],
     },
+    "NativeDwc3": {
+        # Rung 1 of the USB controller: read GSNPSID at 0xc120 in the
+        # device-tree window. No core reset is written, and the PHY is not
+        # programmed.
+        "sources": ["drivers/NativeDwc3/NativeDwc3.cpp",
+                    "drivers/NativeDwc3/DwcCore.cpp"],
+        "out": "native-dwc3",
+        "include": ["drivers/NativeDwc3"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

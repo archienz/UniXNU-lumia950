@@ -5,10 +5,100 @@ UniXNU stack: the phone's own AArch64 UEFI, the UniXNU boot manager, DarwinBoot 
 patched XNU running an iOS userland.
 
 This is a **P1 research skeleton**. `board.toml` keeps `example = true`, so the build driver
-refuses to build or boot-image it — that is the intended guard, not an oversight. What is
-here is the part that could be built and checked without the phone: the device repository
-structure, the register map with its sources, the eMMC driver's host-testable core, and now
-the chainload payload with its build and configuration checks.
+refuses to build or boot-image it — that is the intended guard, not an oversight. The
+progress record is in the next section. The sections after it are the technical record:
+boot route, register maps, driver rungs, and checks.
+
+## Progress
+
+This section uses ASD-STE100 Simplified Technical English.
+
+This section records the changes, the new parts, and the current work.
+
+The revision is `d8ebc92`.
+
+### 1. Changes
+
+The storage driver prepares a 32-bit ADMA2 program for one read.
+
+The storage driver reads blocks with programmed I/O.
+
+The storage driver records the ADMA state from the firmware.
+
+The storage driver does not start an ADMA transfer.
+
+The GPU packet header uses the KGSL type-3 layout.
+
+The GPU driver contains the Adreno 418 cold-start plan.
+
+The plan names the files `a420_pm4.fw` and `a420_pfp.fw`.
+
+Those two files are not in this repository.
+
+The GPU driver does not write the command ring.
+
+The display driver reads DSI controller 0 and DSI controller 1.
+
+DSI controller 1 starts at address `0xfd996000`.
+
+The display driver maps the two PHY windows.
+
+The display driver does not read the PHY windows.
+
+The display driver does not write a register.
+
+The 16.x patch applies on the current UniXNU main branch.
+
+The patch does not apply `zzyb-native-cryptex-os-view`.
+
+That patch needs a GPU mount that this source line does not have.
+
+### 2. New parts
+
+The host tests give these results:
+
+- The storage core: 84 checks. All checks pass.
+- The GPU core: 235 checks. All checks pass.
+- The display core: 89 checks. All checks pass.
+
+The validate job passed for revision `d8ebc92`.
+
+The device tree has seven display windows.
+
+The device tree includes DSI controller 1.
+
+`example = true` remains set.
+
+The build does not make a boot image.
+
+### 3. Current work
+
+The kernel job for revision `d8ebc92` is not complete.
+
+The job is [run 46148349010](https://github.com/archienz/UniXNU-lumia950/actions/runs/46148349010).
+
+That job is the compile test for the drivers.
+
+A host test is not a compile test.
+
+The kernel is not loaded on the telephone.
+
+The panel has no owner after `ExitBootServices`.
+
+The GPU has no microcode image in this repository.
+
+The storage driver has no DMA buffer for a live ADMA read.
+
+This repository has no driver for these parts:
+
+- Touch screen
+- Wi-Fi
+- Speaker
+- Battery
+- Camera
+- USB
+
+The telephone is not in the current test loop.
 
 ## The boot route
 
@@ -163,7 +253,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (11976 B, six CPUs, NVRAM proxy); not yet handed to a kernel |
+| ADT | generated and checked on the host (12652 B, six CPUs, NVRAM proxy, seven display windows); not yet handed to a kernel |
 | XNU kernel | compiles and links on 16.x (14,840,992 B, ARM64 `MH_EXECUTE`, sha256 `8b8c633d…`), merged with the 16.7.16 kexts; not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |

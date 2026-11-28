@@ -92,6 +92,10 @@ archives = [
   # force-loaded and it has no KernelConfigTables personality. The driver
   # reads CNTTIDR at offset 0x08. It does not write CNTCR.
   "build-arm-driver.py NativeMemTimer",
+  # Rung 1 of the CoreSight TPDM. The archive is built. It is not
+  # force-loaded and it has no KernelConfigTables personality. The driver
+  # reads PIDR0 at offset 0xFE0. It does not write LAR or TPDM_CMB_CR.
+  "build-arm-driver.py NativeTpdm",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

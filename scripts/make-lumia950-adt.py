@@ -185,6 +185,11 @@ JTAG_FUSE_WINDOW = (0xFC4BE024, 0x8)
 # 0xf9022000 are not emitted. The device-tree clock is 19200000 Hz.
 TIMER_WINDOW = (0xF9020000, 0x1000)
 TIMER_CLOCK = 19200000
+# The CoreSight TPDM. msm8992-coresight.dtsi tpdm@fbb90000, compatible
+# qcom,coresight-tpdm. The window is 0xfbb90000 / 0x1000. PIDR0 is offset
+# 0xFE0. The driver reads that word. It does not enable the clock and it
+# does not write LAR at offset 0xFB0. The TPDA at 0xfbb91000 is not emitted.
+TPDM_WINDOW = (0xFBB90000, 0x1000)
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -467,6 +472,14 @@ def build_tree(
             ("clock-frequency", u32(TIMER_CLOCK)),
         ],
     )
+    tpdm = node(
+        "tpdm@fbb90000",
+        [
+            ("compatible", string("qcom,coresight-tpdm")),
+            ("reg", u64(TPDM_WINDOW[0]) + u64(TPDM_WINDOW[1])),
+            ("clock-names", string("core_clk", "core_a_clk")),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -531,7 +544,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm],
     )
 
     children = [

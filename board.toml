@@ -68,6 +68,10 @@ archives = [
   # not force-loaded and it has no KernelConfigTables personality. The
   # driver reads the QUP version. It does not address the TAS2552.
   "build-arm-driver.py NativeSpeakerBus",
+  # Rung 1 of the BLSP2 BAM. The archive is built. It is not force-loaded
+  # and it has no KernelConfigTables personality. The driver reads the
+  # NDP revision at offset 0x4. It does not write CTRL.
+  "build-arm-driver.py NativeBlspBam",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

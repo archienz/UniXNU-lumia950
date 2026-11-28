@@ -152,6 +152,16 @@ CSID_INTERRUPT = 51
 IPA_WINDOW = (0xFD4C0000, 0x29000)
 IPA_INTERRUPT = 301
 IPA_HW_VER = 3
+# The BLSP2 BAM. msm8992.dtsi qcom,sps-dma@f9944000, compatible
+# qcom,sps-dma. The window is 0xf9944000 / 0x19000. GIC SPI 239.
+# qcom,msm_sps selects the NDP map and has no register window of its own.
+# The NDP revision word is offset 0x4. The driver reads that word. It does
+# not write CTRL at offset 0 and it does not write the summing threshold
+# at offset 0x8. BLSP1 at 0xf9904000 is not emitted. The UART core at
+# 0xf995e000 is not emitted.
+BLSP_BAM_WINDOW = (0xF9944000, 0x19000)
+BLSP_BAM_INTERRUPT = 239
+BLSP_BAM_THRESHOLD = 10
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -393,6 +403,16 @@ def build_tree(
             ("speaker-enable-gpio", u32(SPEAKER_ENABLE_GPIO)),
         ],
     )
+    blsp_bam = node(
+        "qcom,sps-dma@f9944000",
+        [
+            ("compatible", string("qcom,sps-dma")),
+            ("reg", u64(BLSP_BAM_WINDOW[0]) + u64(BLSP_BAM_WINDOW[1])),
+            ("interrupts", u32(0) + u32(BLSP_BAM_INTERRUPT) + u32(4)),
+            ("summing-threshold", u32(BLSP_BAM_THRESHOLD)),
+            ("register-map", string("ndp")),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -457,7 +477,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam],
     )
 
     children = [

@@ -125,6 +125,14 @@ COMPONENTS = {
         "out": "native-speaker-bus",
         "include": ["drivers/NativeSpeakerBus"],
     },
+    "NativeBlspBam": {
+        # Rung 1 of the BLSP2 BAM: read the NDP revision at offset 0x4.
+        # CTRL is not written and the summing threshold is not written.
+        "sources": ["drivers/NativeBlspBam/NativeBlspBam.cpp",
+                    "drivers/NativeBlspBam/BamCore.cpp"],
+        "out": "native-blsp-bam",
+        "include": ["drivers/NativeBlspBam"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

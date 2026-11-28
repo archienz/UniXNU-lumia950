@@ -40,6 +40,10 @@ rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeSpeakerBus
 rem       drivers/NativeSpeakerBus/Test/check-speaker-core.cpp
 rem       drivers/NativeSpeakerBus/SpeakerCore.cpp
 rem       -o build/check-speaker-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeBlspBam
+rem       drivers/NativeBlspBam/Test/check-bam-core.cpp
+rem       drivers/NativeBlspBam/BamCore.cpp
+rem       -o build/check-bam-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -107,3 +111,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeSpeakerBus ^
    drivers\NativeSpeakerBus\Test\check-speaker-core.cpp drivers\NativeSpeakerBus\SpeakerCore.cpp ^
    /Fe:build\check-speaker-core.exe /Fo:build\ || exit /b 1
 build\check-speaker-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeBlspBam ^
+   drivers\NativeBlspBam\Test\check-bam-core.cpp drivers\NativeBlspBam\BamCore.cpp ^
+   /Fe:build\check-bam-core.exe /Fo:build\ || exit /b 1
+build\check-bam-core.exe || exit /b 1

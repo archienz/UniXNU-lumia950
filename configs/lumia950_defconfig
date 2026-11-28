@@ -45,6 +45,10 @@ CONFIG_XNU_NATIVE_SPMI=y
 # matches qcrypto@fd440000. The driver reads the version at offset 0x1a000.
 # It does not enable the clock and it does not write GOPROC.
 CONFIG_XNU_NATIVE_QCE=y
+# Rung 1 of the SLIMbus controller. The archive is force-loaded and the
+# personality matches slim@fe12f000. The driver reads the version at
+# offset 0. It does not write NGD_CFG.
+CONFIG_XNU_NATIVE_SLIM=y
 
 # ArmCpu is only accepted with the real source crypto provider, and the kernel
 # link expects the namespaced corecrypto archive that the builders above make.
@@ -73,7 +77,9 @@ CONFIG_XNU_BUILD_ARCHIVES=y
 # spmi@fc4cf000. The driver reads the version and does not write a command.
 # The crypto engine archive is on this line. Its personality matches
 # qcrypto@fd440000. The driver reads the version and does not write GOPROC.
-CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a"
+# The SLIMbus archive is on this line. Its personality matches slim@fe12f000.
+# The driver reads the version and does not write NGD_CFG.
+CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a -Wl,-force_load,{tree}/build/native-slim/libNativeSlim.a"
 
 # The Data volume is a RAM block until the eMMC write path exists.
 # CONFIG_XNU_NATIVE_RAM_BLOCK is not set

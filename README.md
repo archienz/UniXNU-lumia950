@@ -15,47 +15,33 @@ boot route, register maps, driver rungs, and checks.
 
 ### Changed
 
-- <mark><strong>Camera I2C is selected for the next link.</strong></mark> It reads a generation and does not start a transfer. The last measured file does not contain it. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46202910547">46202910547</a> built revision <code>86ed518</code>.
-- <mark><strong>Camera resize block is in the latest measured kernel file.</strong></mark> It reads a version and does not resize a picture. Phone has not run it. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46202910547">46202910547</a> built revision <code>86ed518</code>.
-- <mark><strong>JPEG block is in the latest measured kernel file.</strong></mark> It reads a version and does not compress a picture. Phone has not run it. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46201928360">46201928360</a> built revision <code>9f6cb86</code>.
-- <mark><strong>Phone has not run a kernel file from this fork.</strong></mark> <code>example = true</code> remains, so the build still refuses a boot image.
-- <mark><strong>Power sequencer is in the latest measured kernel file.</strong></mark> It reads a version and does not change power. Phone has not run it. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46200701385">46200701385</a> built revision <code>e0ab259</code>.
-- <mark><strong>Trace monitor is in the latest measured file.</strong></mark> It reports which records a block can keep. It does not start a record.
-- <mark><strong>Readers already in the latest file only identify their block.</strong></mark> USB, touch, loudspeaker bus, power controller, crypto, audio bus, camera decoder, packet path, serial DMA, interrupt controller, random numbers, trace buffer, debug lock, and shared timer.
-- <mark><strong>Screen reader draws nothing. Graphics chip has no program here and offers no service.</strong></mark>
+- <mark><strong>Phone has not booted a kernel from this fork.</strong></mark> <code>example = true</code> remains, so the build driver still refuses a boot image.
+- <mark><strong>Measured kernel now includes the camera resize block and the JPEG encoder.</strong></mark> Resize (<code>qcom,cpp@fda04000</code>) scales and reformats a frame after the sensor. JPEG (<code>qcom,jpeg@fda1c000</code>) compresses that frame. Both drivers only check which revision of the block is present, so a picture still does not move. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46202910547">46202910547</a> built revision <code>86ed518</code>.
+- <mark><strong>Camera I2C is the next piece of that path.</strong></mark> <code>qcom,cci@fda0c000</code> is the controller that writes exposure, gain, and mode to the image sensor. It is absent from the measured file above.
+- <mark><strong>Same kernel carries the blocks that move data and talk to the other chips.</strong></mark> USB and its DMA, the touch controller's bus, the loudspeaker codec's control bus, the PMIC arbiter for rails and the battery, the crypto engine, the SLIMbus audio link, the CSI decoder for raw frames, and the packet accelerator. Each of those drivers stops once it has identified the block.
+- <mark><strong>Screen driver is linked and draws nothing. GPU has no program in this tree and offers no service.</strong></mark>
 
 ### New
 
-- <mark><strong>Interrupt controller counts lines.</strong></mark> It tells the processor which device is asking for attention. It does not turn interrupts on.
-- <mark><strong>Random-number block reports whether it is switched on.</strong></mark> It does not produce numbers.
-- <mark><strong>Trace buffer reports what kind of buffer it is.</strong></mark> It does not start a recording.
-- <mark><strong>Debug lock reports whether the debug port is locked.</strong></mark> It does not open the lock.
-- <mark><strong>Shared timer reports which frames exist.</strong></mark> It does not start the clock.
-- <mark><strong>Trace monitor reports which records a block can keep.</strong></mark> It does not start a record.
-- <mark><strong>Power sequencer reports its version.</strong></mark> It does not change power.
-- <mark><strong>JPEG block reports its version.</strong></mark> It does not compress a picture.
-- <mark><strong>Camera resize block reports its version.</strong></mark> It does not resize a picture.
-- <mark><strong>Camera I2C reports its generation.</strong></mark> It does not start a transfer.
-- <mark><strong>First serial DMA reports its revision.</strong></mark> It does not move data.
-- <mark><strong>USB DMA reports its revision.</strong></mark> It does not move data.
-- <mark><strong>Hardware list checker rejects a broken list.</strong></mark>
+- <mark><strong>Camera I2C (<code>qcom,cci@fda0c000</code>) programs the image sensor.</strong></mark> Exposure, gain, and mode go out on this bus.
+- <mark><strong>Camera resize (<code>qcom,cpp@fda04000</code>) scales and reformats a frame</strong></mark> between the sensor and the rest of the camera pipeline.
+- <mark><strong>JPEG (<code>qcom,jpeg@fda1c000</code>) compresses a frame</strong></mark> into a JPEG.
+- <mark><strong>Power sequencer (<code>qcom,spm@f9065000</code>) changes power state on the cache interconnect.</strong></mark>
+- <mark><strong>USB, touch, audio, crypto, and the CSI decoder were linked the same way.</strong></mark> Register maps for those, and for the on-chip debug blocks, are in the sections below.
 
 ### In progress
 
-- <mark><strong>Camera I2C link is waiting on a measured image.</strong></mark> It reads a generation and does not start a transfer.
-- <mark><strong>Camera resize block is in the kernel file.</strong></mark> It reads a version and does not resize a picture.
-- <mark><strong>JPEG block is in the kernel file.</strong></mark> It reads a version and does not compress a picture.
-- <mark><strong>Power sequencer is in the kernel file.</strong></mark> It reads a version and does not change power.
-- <mark><strong>Linked readers stop after the identity read.</strong></mark> No USB session, touch sample, sound, battery reading, encryption, picture, packet movement, enabled interrupt, random number, trace, open debug port, or running timer.
-- <mark><strong>Wi-Fi, loudspeaker amplifier, battery gauge, and camera sensor have no driver.</strong></mark> No network, no speaker audio, no charge report, no photo.
+- <mark><strong>Camera I2C is the build under way.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46203766144">46203766144</a> is compiling revision <code>fefedf3</code>. That image is not measured yet, so the sensor-configuration controller is not in a recorded kernel file.
+- <mark><strong>Usable-phone gaps are Wi-Fi, the loudspeaker amplifier, a battery reading, and a sensor driver.</strong></mark> No network, no sound from the speaker, no charge level, and no photo.
+- <mark><strong>Linked drivers identify the chip and stop.</strong></mark> USB is not up, the touch chip is not read, the screen is not drawn, and no frame is scaled or compressed.
 
 ## Difference from upstream
 
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
-- <mark><strong>Fork links a kernel and adds read-only identity readers past the upstream skeleton.</strong></mark>
-- <mark><strong>Storage is built and stays out of the linked image.</strong></mark> Latest measured image is revision <code>86ed518</code>. Phone has not loaded it. <code>example = true</code> remains. Camera I2C is selected and that selection is not measured yet.
-- <mark><strong>Camera I2C and first serial DMA compiled and stay out of the linked image.</strong></mark>
+- <mark><strong>Fork links a kernel and the drivers above. Upstream stops at the skeleton.</strong></mark>
+- <mark><strong>Storage driver is built and is not in the kernel link.</strong></mark> This kernel has no block-storage class for it. Latest measured image is revision <code>86ed518</code>. The phone has not loaded it. <code>example = true</code> remains.
+- <mark><strong>BLSP1, the other serial DMA (<code>qcom,sps-dma@f9904000</code>), is built and not linked.</strong></mark> BLSP2 is already in the kernel. BLSP1 is the one still waiting.
 
 ## The boot route
 

@@ -149,6 +149,14 @@ COMPONENTS = {
         "out": "native-prng",
         "include": ["drivers/NativePrng"],
     },
+    "NativeTmc": {
+        # Rung 1 of the CoreSight ETF: read DEVID at offset 0xFC8.
+        # LAR is not written and TMC_CTL is not written.
+        "sources": ["drivers/NativeTmc/NativeTmc.cpp",
+                    "drivers/NativeTmc/TmcCore.cpp"],
+        "out": "native-tmc",
+        "include": ["drivers/NativeTmc"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

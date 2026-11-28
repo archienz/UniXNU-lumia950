@@ -24,11 +24,13 @@ boot route, register maps, driver rungs, and checks.
 
 - <mark><strong>The interrupt controller. It tells the processor which device is asking for attention. This reader only counts the lines.</strong></mark> GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) compiled the archive. `nm` of that image shows `NativeQgic2` 0. It is not on the force-load line.
 - <mark><strong>The hardware random-number block. This reader only checks whether the block says it is switched on. It does not take random numbers from it.</strong></mark> PRNG reads `PRNG_CONFIG` at offset `0x104`. Bit 1 is the hardware enable. Host checks: 21. Kernel run [46164786619](https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619) compiled the archive. `nm` of that image shows `NativePrng` 0. It is not on the force-load line.
-- <mark><strong>The list of hardware handed to the kernel. The checker rejects a broken list.</strong></mark> The workflow-flag ADT is 15,656 bytes. The checker rejects 21 mutants.
+- <mark><strong>A debug buffer that can record what the processor did. This reader only asks what kind of buffer it is. It does not start a recording.</strong></mark> CoreSight ETF reads `DEVID` at offset `0xFC8`. Bits 6–7 are the config type. Host checks: 28. A kernel job has not compiled this reader.
+- <mark><strong>The list of hardware handed to the kernel. The checker rejects a broken list.</strong></mark> The workflow-flag ADT is 15,880 bytes. The checker rejects 22 mutants.
 
 ### In progress
 
 - <mark><strong>The random-number build has finished. It checked that the reader compiles. It did not load the kernel on the phone, and it did not switch the block on.</strong></mark>
+- <mark><strong>The trace buffer is in this revision. A kernel job has not compiled it, and it does not start a recording.</strong></mark>
 - <mark><strong>Wi-Fi, the loudspeaker amplifier, the battery gauge, and the camera sensor have no driver here, so this tree cannot join a network, play sound through the speaker, report the charge, or take a picture.</strong></mark>
 
 ## Difference from upstream
@@ -37,7 +39,7 @@ Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/Uni
 
 - <mark><strong>This fork links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the random-number block.</strong></mark>
 - <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>ca8cd6e</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
-- <mark><strong>The random-number archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619">46164786619</a> and its name count is 0. The trace buffer, the debug-lock setting, the timer, and the measurement block are still ahead of this page.</strong></mark>
+- <mark><strong>The random-number archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619">46164786619</a> and its name count is 0. The trace buffer is in this revision and a kernel job has not compiled it. The debug-lock setting, the timer, and the measurement block are still ahead of this page.</strong></mark>
 
 ## The boot route
 
@@ -194,11 +196,13 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (15656 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`, IPA `0xfd4c0000`/`0x29000`, loudspeaker bus `0xf9924000`/`0x1000`, BLSP2 BAM `0xf9944000`/`0x19000`, PRNG `0xf9bff000`/`0x200`); not yet handed to a kernel |
+| ADT | generated and checked on the host (15880 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`, IPA `0xfd4c0000`/`0x29000`, loudspeaker bus `0xf9924000`/`0x1000`, BLSP2 BAM `0xf9944000`/`0x19000`, PRNG `0xf9bff000`/`0x200`, CoreSight ETF `0xfc325000`/`0x1000`); not yet handed to a kernel |
 | Touch, PMIC arbiter, USB, crypto, SLIMbus, CSI, IPA, loudspeaker bus | Archives compiled by run 46161438350. `nm` count in the `82f9eca` image is 0. Host checks: 31, 16, 30, 27, 37, 27, 30, 23 |
 | BLSP2 BAM | Archive compiled by run 46161438350. `nm` count is 0. Host checks: 28 |
-| GICv2, PRNG | Local readers. Host checks: 20, 21. A kernel job has not compiled them |
-| XNU kernel | Latest linked image is revision `82f9eca`, [run 46161438350](https://github.com/archienz/UniXNU-lumia950/actions/runs/46161438350). sha256 `ab8d5dca…`, 56,201,216 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0. The image is not loaded |
+| GICv2 | Archive compiled by run 46163022752. `nm` count is 0. Host checks: 20 |
+| PRNG | Archive compiled by run 46164786619. `nm` count is 0. Host checks: 21 |
+| CoreSight ETF | Local reader. Host checks: 28. A kernel job has not compiled it |
+| XNU kernel | Latest linked image is revision `ca8cd6e`, [run 46164786619](https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619). sha256 `1fc7205c…`, 56,201,216 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -226,7 +230,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | BLSP2 BAM core logic (28 checks) | same runner: the twelfth block compiles and runs `check-bam-core` | all pass on the host. The validate job does not run this test |
 | GICv2 distributor core logic (20 checks) | same runner: the thirteenth block compiles and runs `check-gic-core` | all pass on the host. The validate job does not run this test |
 | PRNG core logic (21 checks) | same runner: the fourteenth block compiles and runs `check-prng-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 21 mutants are rejected |
+| CoreSight ETF core logic (28 checks) | same runner: the fifteenth block compiles and runs `check-tmc-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 22 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -424,6 +429,12 @@ lumia950/
     NativePrng.{h,cpp}              IOKit driver: read the config, do not write the LFSR
     Info.plist                      match string `qcom,msm-rng`; not a kernel-table row
     Test/check-prng-core.cpp        host test for the core
+  drivers/NativeTmc/               the CoreSight ETF, bring-up rung 1
+    BoardConstants.h                window 0xfc325000/0x1000; DEVID at offset 0xFC8
+    TmcCore.{h,cpp}                 config type in bits 6-7; all ones stops
+    NativeTmc.{h,cpp}               IOKit driver: read DEVID, do not write TMC_CTL
+    Info.plist                      match string `tmc@fc325000`; not a kernel-table row
+    Test/check-tmc-core.cpp         host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -1054,6 +1065,21 @@ driver.
 `PRNG_LFSR_CFG` is offset `0x100`. `NativePrng` reads offset `0x104`
 only. All ones is an empty window. A zero word has bit 1 clear. The
 driver does not enable the clock and does not write the LFSR.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
+
+## The CoreSight ETF
+
+`msm8992-coresight.dtsi` names the block `tmc@fc325000`, compatible
+`arm,coresight-tmc`. The window is `0xfc325000` / `0x1000`. The ETR at
+`0xfc326000` shares that compatible and is not a second node.
+
+`DEVID` is offset `0xFC8`. Bits 6–7 are the config type. 0 is ETB, 1 is
+ETR, and 2 is ETF. `NativeTmc` reads offset `0xFC8` only. All ones is an
+empty window. A zero word is ETB. The driver does not write `LAR` or
+`TMC_CTL`. The match string is the node name `tmc@fc325000`.
 
 The archive is listed in `board.toml`. It is not on the force-load line, and
 the kernel table has no row for it. The kernel job has not compiled this

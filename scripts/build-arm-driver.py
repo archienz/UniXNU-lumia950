@@ -165,6 +165,14 @@ COMPONENTS = {
         "out": "native-jtag-fuse",
         "include": ["drivers/NativeJtagFuse"],
     },
+    "NativeMemTimer": {
+        # Rung 1 of the memory-mapped timer: read CNTTIDR at offset 0x08.
+        # CNTCR is not written and the timer frames are not mapped.
+        "sources": ["drivers/NativeMemTimer/NativeMemTimer.cpp",
+                    "drivers/NativeMemTimer/TimerCore.cpp"],
+        "out": "native-mem-timer",
+        "include": ["drivers/NativeMemTimer"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

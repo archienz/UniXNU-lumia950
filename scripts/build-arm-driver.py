@@ -157,6 +157,14 @@ COMPONENTS = {
         "out": "native-tmc",
         "include": ["drivers/NativeTmc"],
     },
+    "NativeJtagFuse": {
+        # Rung 1 of the JTAG fuse: read OEM_CONFIG0 and OEM_CONFIG1.
+        # The fuse is not written and JTAG is not enabled.
+        "sources": ["drivers/NativeJtagFuse/NativeJtagFuse.cpp",
+                    "drivers/NativeJtagFuse/FuseCore.cpp"],
+        "out": "native-jtag-fuse",
+        "include": ["drivers/NativeJtagFuse"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

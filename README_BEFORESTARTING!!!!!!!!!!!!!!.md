@@ -29,7 +29,7 @@ explicitly** or you get the EFI build and no driver compile at all.
 
 | Job | Runs when | What it is the only proof of | Artifact |
 | --- | --- | --- | --- |
-| `validate` | every push to `main`, every PR, **and every dispatch** | `board.toml` and defconfig parse, all three core host tests pass (84 eMMC + 244 GPU + 114 display checks; the touch core's 31 checks, the arbiter core's 16 checks, the USB core's 30 checks, the crypto core's 27 checks, the SLIMbus core's 37 checks, the CSI decoder core's 27 checks, the IPA core's 30 checks, the loudspeaker bus core's 23 checks, the BLSP2 BAM core's 28 checks, the GICv2 distributor core's 20 checks, the PRNG core's 21 checks, the CoreSight ETF core's 28 checks, and the JTAG fuse core's 26 checks are not in this job), the GPU addon checker refuses all 15 deliberate defects, ADT generates and passes `check-adt.py` (23 mutants refused), `unixnu` accepts the board, `example` is still refused | none |
+| `validate` | every push to `main`, every PR, **and every dispatch** | `board.toml` and defconfig parse, all three core host tests pass (84 eMMC + 244 GPU + 114 display checks; the touch core's 31 checks, the arbiter core's 16 checks, the USB core's 30 checks, the crypto core's 27 checks, the SLIMbus core's 37 checks, the CSI decoder core's 27 checks, the IPA core's 30 checks, the loudspeaker bus core's 23 checks, the BLSP2 BAM core's 28 checks, the GICv2 distributor core's 20 checks, the PRNG core's 21 checks, the CoreSight ETF core's 28 checks, the JTAG fuse core's 26 checks, and the memory timer core's 31 checks are not in this job), the GPU addon checker refuses all 15 deliberate defects, ADT generates and passes `check-adt.py` (24 mutants refused), `unixnu` accepts the board, `example` is still refused | none |
 | `payload` | dispatch with `target=payload` or `both` | `UniXNU.efi`, `DarwinBoot.efi` and the staged `out/payload` tree | `lumia950-payload` |
 | `kernel` | dispatch with `target=kernel` or `both` | **every driver compiles against the recorded XNU ABI with `-Werror`**, the kernel links, and the pinned 16.7.16 kernelcache merges | `lumia950-kernel` |
 
@@ -62,7 +62,7 @@ Do not ask "should I run CI?" — run it, then read the log.
    `nm` of `mach.development.bcm2837.unstripped`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0.
    The BLSP2 BAM archive compiled. It is not in the image. `kernel.log` contains no `force_load` line.
    The image sha256 starts `ab8d5dca`. It is 56,201,216 bytes, with 9 components and 12,882 bindings.
-   The image is not loaded. `NativeQgic2` is not in that image.
+   The image is not loaded. `NativeQgic2` and the memory timer are not in that image.
 5. **The `kernel` job is long (macOS + Xcode).** Dispatch it as soon as a driver change is
    ready, do not stack five changes onto one run whose failure will not name the culprit.
 6. **A core in the archive is not a rung.** `CommandStream.cpp` compiles into

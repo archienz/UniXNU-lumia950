@@ -671,6 +671,28 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
             if address != 0xFC4BE024 or size < 8:
                 errors.append(f"/arm-io/{fuse.name}: the window must cover JTAG fuse config1 at 0x4")
 
+    # NativeMemTimer reads CNTTIDR at offset 0x08. An 8-byte window stops
+    # on that word. The timer frames are not nodes.
+    timer = next((child for child in arm_io.children
+                  if child.name == "timer@f9020000"), None)
+    if timer is None:
+        errors.append("/arm-io has no timer@f9020000 node")
+    else:
+        compatible = timer.value("compatible") or b""
+        if b"arm,armv7-timer-mem" not in compatible:
+            errors.append(f"/arm-io/{timer.name}/compatible must name arm,armv7-timer-mem")
+        reg = timer.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{timer.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xF9020000 or size < 0x0C:
+                errors.append(f"/arm-io/{timer.name}: the window must cover CNTTIDR at 0x08")
+        clock = timer.value("clock-frequency")
+        if clock is None or len(clock) != 4 or struct.unpack("<I", clock)[0] != 19200000:
+            errors.append(f"/arm-io/{timer.name}/clock-frequency must be 19200000")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -1056,6 +1078,14 @@ def self_test() -> int:
                        Prop("reg", struct.pack("<QQ", 0xFC4BE024, 4), item.value_offset, b"")
                        for item in fuse_node.props]
     expect_failure(encode(tree), "JTAG fuse config1 at 0x4", "JTAG fuse window stops on config 1")
+
+    # CNTTIDR is offset 0x08. An 8-byte window stops on that word.
+    tree = parse(good)
+    timer_node = tree.child("arm-io").child("timer@f9020000")
+    timer_node.props = [item if item.name != "reg" else
+                        Prop("reg", struct.pack("<QQ", 0xF9020000, 8), item.value_offset, b"")
+                        for item in timer_node.props]
+    expect_failure(encode(tree), "CNTTIDR at 0x08", "timer window stops on CNTTIDR")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

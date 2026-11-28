@@ -178,6 +178,13 @@ TMC_WINDOW = (0xFC325000, 0x1000)
 # 4. The driver reads that word and OEM_CONFIG0. It does not write the
 # fuse. arm,coresight-fuse names the same address and is not emitted.
 JTAG_FUSE_WINDOW = (0xFC4BE024, 0x8)
+# The memory-mapped timer. msm8992.dtsi timer@f9020000, compatible
+# arm,armv7-timer-mem. The control frame is 0xf9020000 / 0x1000.
+# CNTTIDR is offset 0x08. The driver reads that word. It does not write
+# CNTCR at offset 0. Frame 0 at 0xf9021000 and its second view at
+# 0xf9022000 are not emitted. The device-tree clock is 19200000 Hz.
+TIMER_WINDOW = (0xF9020000, 0x1000)
+TIMER_CLOCK = 19200000
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -452,6 +459,14 @@ def build_tree(
             ("reg", u64(JTAG_FUSE_WINDOW[0]) + u64(JTAG_FUSE_WINDOW[1])),
         ],
     )
+    mem_timer = node(
+        "timer@f9020000",
+        [
+            ("compatible", string("arm,armv7-timer-mem")),
+            ("reg", u64(TIMER_WINDOW[0]) + u64(TIMER_WINDOW[1])),
+            ("clock-frequency", u32(TIMER_CLOCK)),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -516,7 +531,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer],
     )
 
     children = [

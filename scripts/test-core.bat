@@ -60,6 +60,10 @@ rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeJtagFuse
 rem       drivers/NativeJtagFuse/Test/check-fuse-core.cpp
 rem       drivers/NativeJtagFuse/FuseCore.cpp
 rem       -o build/check-fuse-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeMemTimer
+rem       drivers/NativeMemTimer/Test/check-timer-core.cpp
+rem       drivers/NativeMemTimer/TimerCore.cpp
+rem       -o build/check-timer-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -152,3 +156,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeJtagFuse ^
    drivers\NativeJtagFuse\Test\check-fuse-core.cpp drivers\NativeJtagFuse\FuseCore.cpp ^
    /Fe:build\check-fuse-core.exe /Fo:build\ || exit /b 1
 build\check-fuse-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeMemTimer ^
+   drivers\NativeMemTimer\Test\check-timer-core.cpp drivers\NativeMemTimer\TimerCore.cpp ^
+   /Fe:build\check-timer-core.exe /Fo:build\ || exit /b 1
+build\check-timer-core.exe || exit /b 1

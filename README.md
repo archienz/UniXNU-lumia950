@@ -15,8 +15,9 @@ boot route, register maps, driver rungs, and checks.
 
 ### Changed
 
-- <mark><strong>The USB controller reader is now selected to be part of the kernel file. The last measured file does not contain it. That reader only asks which revision the controller reports. It does not start USB.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> built revision <code>69653a9</code>. The image sha256 starts <code>1ff2296b</code>. <code>NativeDwc3</code> is 0 in that file. <code>NativeUsbBam</code> is 28. This selection has not been measured.
-- <mark><strong>The USB DMA reader is now inside the kernel file. The phone has not loaded that file, and the reader still does not move any data.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> built revision <code>69653a9</code>. The image sha256 starts <code>1ff2296b</code>. It is 56,209,408 bytes, with 9 components and 12,882 bindings. <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeUsbBam</code> 28. The other identity readers are 0. <code>qcom,usbbam@f9304000</code> is present. The image is not loaded.
+- <mark><strong>The USB controller reader is now inside the kernel file. The phone has not loaded that file, and the reader still does not start USB.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a> built revision <code>b0ad7ee</code>. The image sha256 starts <code>72429617</code>. It is 56,213,504 bytes, with 9 components and 12,882 bindings. <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeUsbBam</code> 28, <code>NativeDwc3</code> 28. <code>dwc3@f9200000</code> is present. <code>qcom,usbbam@f9304000</code> is still present. The image is not loaded.
+- <mark><strong>The file before that one contains the USB DMA reader and does not contain the USB controller reader.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> built revision <code>69653a9</code>. The image sha256 starts <code>1ff2296b</code>. <code>NativeDwc3</code> is 0 in that file. <code>NativeUsbBam</code> is 28.
+- <mark><strong>The USB DMA reader is now inside the kernel file. The phone has not loaded that file, and the reader still does not move any data.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> built revision <code>69653a9</code>. The image sha256 starts <code>1ff2296b</code>. It is 56,209,408 bytes, with 9 components and 12,882 bindings. <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeUsbBam</code> 28. In that file the other identity readers, including <code>NativeDwc3</code>, are 0. <code>qcom,usbbam@f9304000</code> is present. The image is not loaded.
 - <mark><strong>The file before that one does not contain the USB DMA reader.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46179988690">46179988690</a> built revision <code>9269bb1</code>. The image sha256 starts <code>1f847f59</code>. <code>NativeUsbBam</code> is 0 in that file.
 - <mark><strong>That older build made a kernel file and did not start it on the phone.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46179988690">46179988690</a> built revision <code>9269bb1</code>. The image sha256 starts <code>1f847f59</code>. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.
 - <mark><strong>A name count of revision <code>9269bb1</code> finds the graphics reader and the screen reader. The USB DMA reader is absent from that older file. The screen reader draws nothing. The graphics chip has no program in this tree and offers no service.</strong></mark> <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeSdhci</code> 0, <code>NativeBlspBam</code> 0, <code>NativeQgic2</code> 0, <code>NativePrng</code> 0, <code>NativeTmc</code> 0, <code>NativeJtagFuse</code> 0, <code>NativeMemTimer</code> 0, <code>NativeTpdm</code> 0, <code>NativeSaw</code> 0, <code>NativeJpeg</code> 0, <code>NativeCpp</code> 0, <code>NativeCci</code> 0, <code>NativeBlsp1Bam</code> 0, <code>NativeUsbBam</code> 0. <code>qcom,usbbam@f9304000</code> is absent.
@@ -45,7 +46,7 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>The camera block that resizes a picture. This reader only asks which version of that block is present. It does not resize a picture.</strong></mark> The camera post-processor reads the hardware version at offset 0 of the `cpp_hw` window. Host checks: 29. Kernel run [46175606494](https://github.com/archienz/UniXNU-lumia950/actions/runs/46175606494) compiled the archive. `nm` of that image shows `NativeCpp` 0. It is not on the force-load line.
 - <mark><strong>The camera's I2C block. This reader only asks which generation the block reports. It does not start a transfer.</strong></mark> The camera I2C block reads the version word at offset 0. A word at or above `0x10020000` is the newer generation. A zero word is the older generation. Host checks: 23. Kernel run [46177004746](https://github.com/archienz/UniXNU-lumia950/actions/runs/46177004746) compiled the archive. `nm` of that image shows `NativeCci` 0. It is not on the force-load line.
 - <mark><strong>The DMA engine for the chip's first serial-bus block. This reader only asks which revision that engine reports. It does not move any data.</strong></mark> The BLSP1 BAM reads the NDP revision at offset `0x4`. The low 8 bits must be in 2..`0x2f`. Host checks: 34. Kernel run [46178464937](https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937) compiled the archive. `nm` of that image shows `NativeBlsp1Bam` 0. It is not on the force-load line.
-- <mark><strong>The DMA engine for the USB block. This reader only asks which revision that engine reports. It does not move any data.</strong></mark> The USB BAM reads the NDP revision at offset `0x4`. The low 8 bits must be in 2..`0x2f`. Host checks: 35. Kernel run [46181713871](https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871) built revision `69653a9`. `nm` of that image shows `NativeUsbBam` 28. The match string `qcom,usbbam@f9304000` is in the file. The image is not loaded. The reader does not move any data.
+- <mark><strong>The DMA engine for the USB block. This reader only asks which revision that engine reports. It does not move any data.</strong></mark> The USB BAM reads the NDP revision at offset `0x4`. The low 8 bits must be in 2..`0x2f`. Host checks: 35. Kernel run [46181713871](https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871) built revision `69653a9`. `nm` of that image shows `NativeUsbBam` 28. The match string `qcom,usbbam@f9304000` is in the file. The image is not loaded. The reader does not move any data. The newer kernel run [46183213574](https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574) also shows `NativeUsbBam` 28.
 - <mark><strong>The list of hardware handed to the kernel. The checker rejects a broken list.</strong></mark> The workflow-flag ADT is 18,080 bytes. The checker rejects 31 mutants.
 
 ### In progress
@@ -60,7 +61,7 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>The camera I2C build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not start a transfer.</strong></mark>
 - <mark><strong>The first serial-bus DMA build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not move any data.</strong></mark>
 - <mark><strong>The older USB DMA build checked that the reader compiles. That file's name count is 0. It did not load the kernel on the phone, and it did not move any data.</strong></mark>
-- <mark><strong>The USB controller reader is selected for the kernel file. The last measured name count is 0. A new build has not measured this selection, and the reader still does not start USB.</strong></mark>
+- <mark><strong>The USB controller reader is in the kernel file. The name count is 28. The kernel was not loaded on the phone, and the reader still does not start USB.</strong></mark>
 - <mark><strong>The USB DMA reader is in the kernel file. The name count is 28. The kernel was not loaded on the phone, and the reader still does not move any data.</strong></mark>
 - <mark><strong>Wi-Fi, the loudspeaker amplifier, the battery gauge, and the camera sensor have no driver here, so this tree cannot join a network, play sound through the speaker, report the charge, or take a picture.</strong></mark>
 
@@ -69,8 +70,8 @@ boot route, register maps, driver rungs, and checks.
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
 - <mark><strong>This fork links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the USB DMA reader.</strong></mark>
-- <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>69653a9</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
-- <mark><strong>The camera I2C archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46177004746">46177004746</a> and its name count is 0. The first serial-bus DMA archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937">46178464937</a> and its name count is 0. The USB DMA reader is in the kernel file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a>. Its name count is 28. The older file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46179988690">46179988690</a> has a name count of 0. This revision selects the USB controller reader for the kernel link. The last measured name count for that reader is 0. The selection has not been measured.</strong></mark>
+- <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>b0ad7ee</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
+- <mark><strong>The camera I2C archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46177004746">46177004746</a> and its name count is 0. The first serial-bus DMA archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937">46178464937</a> and its name count is 0. The USB DMA reader is in the kernel file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a>. Its name count is 28. The older file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46179988690">46179988690</a> has a name count of 0. The USB controller reader is in that same newer file. Its name count is 28. The file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> has a controller name count of 0.</strong></mark>
 
 ## The boot route
 
@@ -241,8 +242,9 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Camera post-processor | Archive compiled by run 46175606494. `nm` count is 0. Host checks: 29 |
 | Camera I2C | Archive compiled by run 46177004746. `nm` count is 0. Host checks: 23 |
 | BLSP1 BAM | Archive compiled by run 46178464937. `nm` count is 0. Host checks: 34 |
-| USB BAM | Kernel run 46181713871 on revision `69653a9`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
-| XNU kernel | Latest linked image is revision `69653a9`, [run 46181713871](https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871). sha256 `1ff2296b…`, 56,209,408 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0, `NativeTmc` 0, `NativeJtagFuse` 0, `NativeMemTimer` 0, `NativeTpdm` 0, `NativeSaw` 0, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 0. The image is not loaded |
+| USB BAM | Kernel run 46183213574 on revision `b0ad7ee`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
+| USB controller | Kernel run 46183213574 on revision `b0ad7ee`. `nm` count is 28. `dwc3@f9200000` is present. The image is not loaded. Host checks: 30 |
+| XNU kernel | Latest linked image is revision `b0ad7ee`, [run 46183213574](https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574). sha256 `72429617…`, 56,213,504 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0, `NativeTmc` 0, `NativeJtagFuse` 0, `NativeMemTimer` 0, `NativeTpdm` 0, `NativeSaw` 0, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -982,11 +984,13 @@ device-tree base plus `0xc100`. The addend for `GSNPSID` in that mapping is
 `0x20`. This driver maps the device-tree window, so the read offset stays
 `0xc120`.
 
-The archive is listed in `board.toml`. This revision puts `libNativeDwc3.a`
-on the force-load line and adds a kernel-table row whose match string is
-`dwc3@f9200000`. Kernel run 46181713871 compiled the archive before that
-selection. `nm` of that image shows `NativeDwc3` 0. The selection has not
-been measured. Host checks: 30.
+The archive is listed in `board.toml`. The force-load line includes
+`libNativeDwc3.a`, and the kernel table matches `dwc3@f9200000`.
+Kernel run 46183213574 built revision `b0ad7ee`. `nm` of that image shows
+`NativeDwc3` 28. The string `dwc3@f9200000` is present. `archive-10` built
+`libNativeDwc3.a`. The image is not loaded. The reader does not reset the
+controller and does not start USB. `NativeUsbBam` is still 28 in that file.
+The older image from run 46181713871 shows `NativeDwc3` 0. Host checks: 30.
 
 ## The crypto engine
 
@@ -1341,8 +1345,9 @@ The archive is listed in `board.toml`. The force-load line includes
 Kernel run 46181713871 built revision `69653a9`. `nm` of that image shows
 `NativeUsbBam` 28. The string `qcom,usbbam@f9304000` is present.
 `archive-28` built `libNativeUsbBam.a`. The image is not loaded. The
-reader does not move any data. The older image from run 46179988690
-shows `NativeUsbBam` 0.
+reader does not move any data. Kernel run 46183213574 also shows
+`NativeUsbBam` 28. The older image from run 46179988690 shows
+`NativeUsbBam` 0.
 
 ## The CCI power sequencer
 

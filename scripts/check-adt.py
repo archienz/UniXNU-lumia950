@@ -693,6 +693,28 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if clock is None or len(clock) != 4 or struct.unpack("<I", clock)[0] != 19200000:
             errors.append(f"/arm-io/{timer.name}/clock-frequency must be 19200000")
 
+    # NativeTpdm reads PIDR0 at offset 0xFE0. A 0xFE0 window stops on that
+    # word. The TPDA shares no compatible with this node and is not a node.
+    tpdm = next((child for child in arm_io.children
+                 if child.name == "tpdm@fbb90000"), None)
+    if tpdm is None:
+        errors.append("/arm-io has no tpdm@fbb90000 node")
+    else:
+        compatible = tpdm.value("compatible") or b""
+        if b"qcom,coresight-tpdm" not in compatible:
+            errors.append(f"/arm-io/{tpdm.name}/compatible must name qcom,coresight-tpdm")
+        reg = tpdm.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{tpdm.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xFBB90000 or size < 0xFE4:
+                errors.append(f"/arm-io/{tpdm.name}: the window must cover TPDM PIDR0 at 0xFE0")
+        clocks = tpdm.value("clock-names") or b""
+        if b"core_clk" not in clocks or b"core_a_clk" not in clocks:
+            errors.append(f"/arm-io/{tpdm.name}/clock-names must name core_clk and core_a_clk")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -1086,6 +1108,14 @@ def self_test() -> int:
                         Prop("reg", struct.pack("<QQ", 0xF9020000, 8), item.value_offset, b"")
                         for item in timer_node.props]
     expect_failure(encode(tree), "CNTTIDR at 0x08", "timer window stops on CNTTIDR")
+
+    # PIDR0 is offset 0xFE0. A 0xFE0 window stops on that word.
+    tree = parse(good)
+    tpdm_node = tree.child("arm-io").child("tpdm@fbb90000")
+    tpdm_node.props = [item if item.name != "reg" else
+                       Prop("reg", struct.pack("<QQ", 0xFBB90000, 0xFE0), item.value_offset, b"")
+                       for item in tpdm_node.props]
+    expect_failure(encode(tree), "TPDM PIDR0 at 0xFE0", "TPDM window stops on PIDR0")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

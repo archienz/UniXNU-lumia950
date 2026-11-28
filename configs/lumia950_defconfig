@@ -37,6 +37,10 @@ CONFIG_XNU_NATIVE_RMI4=y
 # the personality matches i2c@f9924000. The driver reads the QUP version.
 # It does not address the amplifier and it does not start a transfer.
 CONFIG_XNU_NATIVE_SPEAKER_BUS=y
+# Rung 1 of the PMIC arbiter. The archive is force-loaded and the personality
+# matches spmi@fc4cf000. The driver reads the version at offset 0. It does
+# not write an SPMI command.
+CONFIG_XNU_NATIVE_SPMI=y
 
 # ArmCpu is only accepted with the real source crypto provider, and the kernel
 # link expects the namespaced corecrypto archive that the builders above make.
@@ -61,7 +65,9 @@ CONFIG_XNU_BUILD_ARCHIVES=y
 # The loudspeaker serial block is on this line. Its personality matches
 # i2c@f9924000. The driver reads the QUP version and does not address the
 # amplifier.
-CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a"
+# The PMIC arbiter archive is on this line. Its personality matches
+# spmi@fc4cf000. The driver reads the version and does not write a command.
+CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a"
 
 # The Data volume is a RAM block until the eMMC write path exists.
 # CONFIG_XNU_NATIVE_RAM_BLOCK is not set

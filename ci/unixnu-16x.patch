@@ -2249,3 +2249,45 @@ index 394299b..d3117be 100755
  fi
  export XNU_AVAILABILITY_PL=$ROOT/.cache/fakeroot/usr/local/libexec/availability.pl
  python3 scripts/prepare-xnu-source.py
+diff --git a/patches/xnu-8796/platform-sleep-hook.patch b/patches/xnu-8796/platform-sleep-hook.patch
+new file mode 100644
+--- /dev/null
++++ b/patches/xnu-8796/platform-sleep-hook.patch
+@@ -0,0 +1,37 @@
++diff --git a/osfmk/arm64/cpu.c b/osfmk/arm64/cpu.c
++index 94e9130..eebcd52 100644
++--- a/osfmk/arm64/cpu.c
+++++ b/osfmk/arm64/cpu.c
++@@ -100,6 +100,11 @@ extern void __attribute__((noreturn)) arm64_prepare_for_sleep(boolean_t deep_sle
++ #else
++ extern void __attribute__((noreturn)) arm64_prepare_for_sleep(boolean_t deep_sleep);
++ #endif
+++/*
+++ * ArmCpu installs this when platform-sleep=1. A null hook leaves ml_arm_sleep
+++ * on arm64_prepare_for_sleep. The symbol is the one ArmCpu's start() references.
+++ */
+++void (*arm64_platform_sleep_hook)(boolean_t boot_cpu) = NULL;
++ extern void arm64_force_wfi_clock_gate(void);
++ #if defined(APPLETYPHOON)
++ // <rdar://problem/15827409>
++@@ -1082,6 +1087,10 @@ ml_arm_sleep(void)
++ #if MONOTONIC
++ 		mt_sleep();
++ #endif /* MONOTONIC */
+++		if (arm64_platform_sleep_hook != NULL) {
+++			arm64_platform_sleep_hook(TRUE);
+++			arm_init_cpu(cpu_data_ptr);
+++		}
++ 		/* ARM64-specific preparation */
++ #if APPLEVIRTUALPLATFORM
++ 		arm64_prepare_for_sleep(true, cpu_data_ptr->cpu_number, ml_vtophys((vm_offset_t)&LowResetVectorBase));
++@@ -1116,6 +1125,9 @@ ml_arm_sleep(void)
++ 			*(volatile uint32_t *)(cpu_data_ptr->coresight_base[CORESIGHT_ED] + ARM_DEBUG_OFFSET_DBGPRCR) = 0;
++ 		}
++ 
+++		if (arm64_platform_sleep_hook != NULL) {
+++			arm64_platform_sleep_hook(FALSE);
+++		}
++ 		/* ARM64-specific preparation */
++ #if APPLEVIRTUALPLATFORM
++ 		arm64_prepare_for_sleep(true, cpu_data_ptr->cpu_number, ml_vtophys((vm_offset_t)&LowResetVectorBase));

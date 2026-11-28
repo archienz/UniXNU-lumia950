@@ -17,6 +17,8 @@ This section records the changes, the new parts, and the current work.
 
 The driver revision is `d8ebc92`.
 
+The link fix is in this revision of `ci/unixnu-16x.patch`.
+
 ### 1. Changes
 
 The storage driver prepares a 32-bit ADMA2 program for one read.
@@ -77,19 +79,19 @@ The kernel job for revision `d8ebc92` failed at the link step.
 
 The job is [run 46148349010](https://github.com/archienz/UniXNU-lumia950/actions/runs/46148349010).
 
-The validate job in that run passed.
-
-The storage driver compiled.
-
-The GPU driver compiled.
-
-The display driver compiled.
-
 The link did not find `_arm64_platform_sleep_hook`.
 
 `ArmCpu::start` calls that symbol.
 
-The kernel image was not made.
+The 16.x kernel now defines that symbol.
+
+`ml_arm_sleep` calls the symbol when a driver sets it.
+
+A null value keeps the old sleep path.
+
+The kernel job has not run on this link fix.
+
+The kernel image is not made yet.
 
 A host test is not a compile test.
 
@@ -266,7 +268,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
 | ADT | generated and checked on the host (12652 B, six CPUs, NVRAM proxy, seven display windows); not yet handed to a kernel |
-| XNU kernel | revision `d8ebc92` compiles the driver archives and stops at the link: `_arm64_platform_sleep_hook` is undefined in `ArmCpu::start` ([run 46148349010](https://github.com/archienz/UniXNU-lumia950/actions/runs/46148349010)). An earlier image linked (14,840,992 B, ARM64 `MH_EXECUTE`, sha256 `8b8c633d…`) and was merged with the 16.7.16 kexts. Not loaded |
+| XNU kernel | revision `d8ebc92` compiled the driver archives and stopped at the link: `_arm64_platform_sleep_hook` was undefined in `ArmCpu::start` ([run 46148349010](https://github.com/archienz/UniXNU-lumia950/actions/runs/46148349010)). The 16.x overlay now defines that symbol and `ml_arm_sleep` calls it when it is set. The kernel job has not run on that fix. An earlier image linked (14,840,992 B, ARM64 `MH_EXECUTE`, sha256 `8b8c633d…`) and was merged with the 16.7.16 kexts. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -329,7 +331,7 @@ The kernel is on 16.x now. `feeds.toml` pins `xnu-8796.141.3` — a source of th
 replaces the base repository's 17.x entry — and `patches/xnu-8796/` is that line's overlay.
 Of the 59 base patches, 46 apply unchanged and five are replaced by their 8796 form (the
 non-Apple tunables guards, the external archive hook, the machine layer, the native AES
-personalities and the 64-bit physical address shift); nine overlay-only patches are added. Six answer this line's
+personalities and the 64-bit physical address shift); ten overlay-only patches are added. Six answer this line's
 sources, the current clang or the runner's `iig`: `clang-trivial-auto-var-init`, because 16.x
 passes a clang flag the runner's clang no longer knows; `clang-uio-stackbuf`, which declares
 the uio stack buffer the way later XNU lines do, because current clang rejects an array of a
@@ -348,7 +350,7 @@ patches, which the kit publishes only for 10063 and which add the sparse-index A
 checks for and the early-initializer marker it uses when one is configured; and
 `vfs-getvfs-with-vfsops` adds the one symbol the 16.7.16 APFS imports that the published
 source lacks — the cache reports `xnu-8796.142.1.703.8`, which Apple has not published, and
-the function is 10063's, unchanged. `skip.txt` names the eight this line has no mechanism
+the function is 10063's, unchanged. `platform-sleep-hook` defines `arm64_platform_sleep_hook` in `osfmk/arm64/cpu.c` and calls it from `ml_arm_sleep` when a driver has set it. ArmCpu references that symbol, and this XNU line did not define it. `arm_init_cpu` here takes one argument. `skip.txt` names the eight this line has no mechanism
 for, each with its reason: no page-guard zones, no SPTM pmap, no exclave owner chain, no
 boot-progress console, and the cryptex view that continues the skipped GPU addon mount.
 The build prints every skip and refuses a skip list that names a

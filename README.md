@@ -32,6 +32,14 @@ boot route, register maps, driver rungs, and checks.
 - The next kernel job compiles the GICv2 reader. The reader is not on the force-load line.
 - Wi-Fi, the TAS2552 amplifier, the battery, and the image sensor have no driver.
 
+## Difference from upstream
+
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is `d64060c`: 30 commits ahead, and not behind.
+
+- `main` links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers for touch, the PMIC arbiter, USB, crypto, SLIMbus, CSI, IPA, the loudspeaker bus, the BLSP2 BAM, and GICv2.
+- Storage is built and is not in the linked image. The latest linked image is revision `82f9eca`. It is not loaded. `example = true` remains.
+- Branch `readers` is 5 commits ahead of `main`. Those commits are the PRNG, the CoreSight ETF, the JTAG fuse, the memory-mapped timer, and the CoreSight TPDM. Each one reads an identity register and writes nothing. A kernel job has not compiled them.
+
 ## The boot route
 
 The phone boots through its **own** UEFI, not through a firmware this repository builds.

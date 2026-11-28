@@ -57,11 +57,14 @@ Do not ask "should I run CI?" — run it, then read the log.
 4. **The archive is built, not linked, until both steps exist.** `-Wl,-force_load` and the
    `KernelConfigTables.cpp` personality are separate steps (README, "Linking it into the kernel").
    NativeAdreno418 and NativeMdss are on the defconfig force-load line, and the replaced
-   `native-aes-personality.patch` adds their rows. NativeSdhci is not on that line. Kernel
-   run 46154583470 failed because `IOBlockStorageDevice` is not in the kernel link. The
-   workflow file does not check the unstripped image. Proof is `nm` of
-   `mach.development.bcm2837.unstripped` from the `lumia950-kernel` artifact: `NativeAdreno418`,
-   `NativeMdss`, `qcom,kgsl-3d0` and `qcom,mdss_mdp`. A host test cannot prove that link.
+   `native-aes-personality.patch` adds their rows. NativeSdhci is not on that line.
+   `CONFIG_XNU_NATIVE_SDHCI=n` keeps the key the validate job requires. The value `n`
+   does not select the archive. Kernel run 46154583470 failed because
+   `IOBlockStorageDevice` is not in the kernel link. Kernel run 46156069484 linked the
+   GPU and display archives. Proof is `nm` of `mach.development.bcm2837.unstripped`
+   from the `lumia950-kernel` artifact: `NativeAdreno418`, `NativeMdss`, `qcom,kgsl-3d0`
+   and `qcom,mdss_mdp` are present, and `NativeSdhci` is absent. A host test cannot
+   prove that link. The image is not loaded.
 5. **The `kernel` job is long (macOS + Xcode).** Dispatch it as soon as a driver change is
    ready, do not stack five changes onto one run whose failure will not name the culprit.
 6. **A core in the archive is not a rung.** `CommandStream.cpp` compiles into

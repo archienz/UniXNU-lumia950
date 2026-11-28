@@ -120,6 +120,16 @@ QCE_WINDOWS = (
     (0xFD444000, 0x9000),   # crypto-bam-base
 )
 QCE_INTERRUPT = 236
+# The SLIMbus satellite controller. msm8992.dtsi slim@fe12f000, compatible
+# qcom,slim-ngd. The version word is offset 0 of the first window. The
+# second window is the BAM. The driver reads the version word. It does not
+# read NGD_STATUS and it does not write NGD_CFG. The codec child and the
+# TAS2552 loudspeaker are not nodes in this tree.
+SLIM_WINDOWS = (
+    (0xFE12F000, 0x2C000),  # slimbus_physical
+    (0xFE104000, 0x20000),  # slimbus_bam_physical
+)
+SLIM_INTERRUPT = 163
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -375,6 +385,15 @@ def build_tree(
             ("ce-instance", u32(1)),
         ],
     )
+    slim = node(
+        "slim@fe12f000",
+        [
+            ("compatible", string("qcom,slim-ngd")),
+            ("reg", b"".join(u64(address) + u64(size) for address, size in SLIM_WINDOWS)),
+            ("interrupts", u32(0) + u32(SLIM_INTERRUPT) + u32(4)),
+            ("cell-index", u32(1)),
+        ],
+    )
     arm_io = node(
         "arm-io",
         [
@@ -385,7 +404,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim],
     )
 
     children = [

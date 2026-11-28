@@ -27,6 +27,9 @@ rem       -o build/check-dwc-core
 rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeQce
 rem       drivers/NativeQce/Test/check-qce-core.cpp drivers/NativeQce/QceCore.cpp
 rem       -o build/check-qce-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeSlim
+rem       drivers/NativeSlim/Test/check-slim-core.cpp drivers/NativeSlim/SlimCore.cpp
+rem       -o build/check-slim-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -74,3 +77,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeQce ^
    drivers\NativeQce\Test\check-qce-core.cpp drivers\NativeQce\QceCore.cpp ^
    /Fe:build\check-qce-core.exe /Fo:build\ || exit /b 1
 build\check-qce-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeSlim ^
+   drivers\NativeSlim\Test\check-slim-core.cpp drivers\NativeSlim\SlimCore.cpp ^
+   /Fe:build\check-slim-core.exe /Fo:build\ || exit /b 1
+build\check-slim-core.exe || exit /b 1

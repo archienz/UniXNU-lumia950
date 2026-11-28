@@ -52,6 +52,10 @@ archives = [
   # reads CRYPTO_VERSION_REG at offset 0x1a000. It does not enable the
   # clock and it does not write GOPROC.
   "build-arm-driver.py NativeQce",
+  # Rung 1 of the SLIMbus controller. The archive is built. It is not
+  # force-loaded and it has no KernelConfigTables personality. The driver
+  # reads the version word at offset 0. It does not write NGD_CFG.
+  "build-arm-driver.py NativeSlim",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

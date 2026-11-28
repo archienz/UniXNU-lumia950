@@ -615,6 +615,35 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if instance is None or len(instance) != 4 or struct.unpack("<I", instance)[0] != 1:
             errors.append(f"/arm-io/{qce.name}/ce-instance must be 1")
 
+    # NativeSlim reads the version word at offset 0 of slimbus_physical.
+    # A zero-length window does not cover that word. The BAM window is the
+    # second reg entry. The codec child is not a second node.
+    slim = next((child for child in arm_io.children
+                 if (child.value("compatible") or b"").find(b"qcom,slim-ngd") >= 0), None)
+    if slim is None:
+        errors.append("/arm-io has no node compatible with qcom,slim-ngd")
+    else:
+        reg = slim.value("reg")
+        if reg is None or len(reg) != 2 * 16:
+            errors.append(f"/arm-io/{slim.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected two 16-byte windows (slimbus, bam)")
+        else:
+            windows = [struct.unpack("<QQ", reg[at:at + 16]) for at in range(0, len(reg), 16)]
+            if windows[0][0] != 0xFE12F000 or windows[0][1] < 4:
+                errors.append(f"/arm-io/{slim.name}: the window must cover the version word at offset 0")
+            if windows[1] != (0xFE104000, 0x20000):
+                errors.append(f"/arm-io/{slim.name}: the BAM window is 0xfe104000/0x20000")
+        interrupts = slim.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{slim.name}/interrupts must be three 32-bit cells")
+        else:
+            cells = struct.unpack("<III", interrupts)
+            if cells[1] != 163 or cells[2] != 4:
+                errors.append(f"/arm-io/{slim.name}/interrupts must name SPI 163 with Apple cell 4")
+        cell = slim.value("cell-index")
+        if cell is None or len(cell) != 4 or struct.unpack("<I", cell)[0] != 1:
+            errors.append(f"/arm-io/{slim.name}/cell-index must be 1")
+
 
 def dump(node: Node, depth: int = 0) -> None:
     tail = f"  [{len(node.props)} props, {len(node.children)} children]" if depth else ""
@@ -753,6 +782,18 @@ def self_test() -> int:
                       item.value_offset, b"")
                  for item in qce.props]
     expect_failure(encode(tree), "CRYPTO_VERSION at 0x1a000", "QCE window stops on the version word")
+
+    # The version word is offset 0. A zero-length window does not cover it.
+    tree = parse(good)
+    slim = tree.child("arm-io").child("slim@fe12f000")
+    reg = slim.prop("reg")
+    windows = [struct.unpack("<QQ", reg.value[at:at + 16]) for at in range(0, len(reg.value), 16)]
+    windows[0] = (windows[0][0], 0)
+    slim.props = [item if item.name != "reg" else
+                  Prop("reg", b"".join(struct.pack("<QQ", *window) for window in windows),
+                       item.value_offset, b"")
+                  for item in slim.props]
+    expect_failure(encode(tree), "version word at offset 0", "SLIM window has no version word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

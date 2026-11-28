@@ -93,6 +93,14 @@ COMPONENTS = {
         "out": "native-qce",
         "include": ["drivers/NativeQce"],
     },
+    "NativeSlim": {
+        # Rung 1 of the SLIMbus controller: read the version word at offset 0.
+        # NGD_STATUS is not read and NGD_CFG is not written.
+        "sources": ["drivers/NativeSlim/NativeSlim.cpp",
+                    "drivers/NativeSlim/SlimCore.cpp"],
+        "out": "native-slim",
+        "include": ["drivers/NativeSlim"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

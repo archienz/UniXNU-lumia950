@@ -195,6 +195,38 @@ The crypto archive is not force-loaded.
 
 The kernel table has no crypto row.
 
+The device tree has a SLIMbus node.
+
+The SLIMbus node name is `slim@fe12f000`.
+
+The SLIMbus window is `0xfe12f000` / `0x2c000`.
+
+The BAM window is `0xfe104000` / `0x20000`.
+
+The version word is at offset 0.
+
+The high 16 bits of that word are the generation.
+
+The SLIMbus driver reads that register.
+
+All ones is an empty window.
+
+A zero high half is not a generation.
+
+The SLIMbus driver does not read `NGD_STATUS`.
+
+The SLIMbus driver does not write `NGD_CFG`.
+
+The SLIMbus driver does not program the BAM.
+
+The SLIMbus archive is not force-loaded.
+
+The kernel table has no SLIMbus row.
+
+The loudspeaker is a TAS2552 at I2C address `0x40`.
+
+The SLIMbus driver does not address the loudspeaker.
+
 ### 2. New parts
 
 The host tests give these results:
@@ -206,8 +238,9 @@ The host tests give these results:
 - The arbiter core: 16 checks. All checks pass.
 - The USB core: 30 checks. All checks pass.
 - The crypto core: 27 checks. All checks pass.
+- The SLIMbus core: 37 checks. All checks pass.
 
-The device tree checker refuses 14 mutants.
+The device tree checker refuses 15 mutants.
 
 The validate job does not run the touch host test.
 
@@ -216,6 +249,8 @@ The validate job does not run the arbiter host test.
 The validate job does not run the USB host test.
 
 The validate job does not run the crypto host test.
+
+The validate job does not run the SLIMbus host test.
 
 The validate job passed for revision `8881e2d`.
 
@@ -304,6 +339,10 @@ The kernel job has not compiled the USB driver.
 The crypto driver is in this repository.
 
 The kernel job has not compiled the crypto driver.
+
+The SLIMbus driver is in this repository.
+
+The kernel job has not compiled the SLIMbus driver.
 
 This repository has no driver for these parts:
 
@@ -467,11 +506,12 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (13936 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`); not yet handed to a kernel |
+| ADT | generated and checked on the host (14204 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`); not yet handed to a kernel |
 | Touch (`NativeRmi4`) | rung 1: reads QUP version, config, state and I2C status. Does not start a transfer and does not read the RMI4 device. The archive line is in `board.toml`. The archive is not force-loaded and the kernel table has no row for it. Host test: 31 checks. The kernel job has not compiled this driver. Never run on hardware |
 | PMIC arbiter (`NativeSpmi`) | rung 1: reads `PMIC_ARB_VERSION` at offset 0 of `0xfc4cf000`. Does not write a command and does not read the PMI8994 fuel gauge. The archive is not force-loaded and the kernel table has no row for it. Host test: 16 checks. The kernel job has not compiled this driver. Never run on hardware |
 | USB (`NativeDwc3`) | rung 1: reads `GSNPSID` at offset `0xc120` of `0xf9200000` / `0xfc000`. Does not subtract `0xc100`, does not reset the core, does not write the PHY, and does not set VBUS. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
 | Crypto (`NativeQce`) | rung 1: reads `CRYPTO_VERSION_REG` at offset `0x1a000` of `0xfd440000` / `0x20000`, then `CRYPTO_ENGINES_AVAIL` at `0x1a108`. Does not enable the clock, does not write `GOPROC`, and does not program the BAM. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
+| SLIMbus (`NativeSlim`) | rung 1: reads the version word at offset 0 of `0xfe12f000` / `0x2c000`. A non-zero high half is the generation. Does not read `NGD_STATUS`, does not write `NGD_CFG`, does not program the BAM, and does not address the TAS2552 loudspeaker. The archive is not force-loaded and the kernel table has no row for it. Host test: 37 checks. The kernel job has not compiled this driver. Never run on hardware |
 | XNU kernel | revision `8881e2d` linked and merged ([run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761)): arm64 Mach-O, sha256 `d67bec05…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The GPU archive sha256 starts with `e98d86a9` and contains the clock-branch reads. The display archive was built from the same revision. This job did not prove those reads are inside the image. Later source force-loads NativeAdreno418 and NativeMdss. NativeSdhci is not on that line. Kernel run 46152913806 failed while applying the personality patch, before the link. Kernel run 46154583470 reached the link and failed: `IOBlockStorageDevice` is not in the kernel. That link is not in this image. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -492,7 +532,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | PMIC arbiter core logic (16 checks) | same runner: the fifth block compiles and runs `check-spmi-core` | all pass on the host. The validate job does not run this test |
 | USB core logic (30 checks) | same runner: the sixth block compiles and runs `check-dwc-core` | all pass on the host. The validate job does not run this test |
 | Crypto core logic (27 checks) | same runner: the seventh block compiles and runs `check-qce-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 14 mutants are rejected |
+| SLIMbus core logic (37 checks) | same runner: the eighth block compiles and runs `check-slim-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 15 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -648,6 +689,12 @@ lumia950/
     NativeQce.{h,cpp}               IOKit driver: read the version, do not write GOPROC
     Info.plist                      match string `qcom,qcrypto`; not a kernel-table row
     Test/check-qce-core.cpp         host test for the core
+  drivers/NativeSlim/              the SLIMbus controller, bring-up rung 1
+    BoardConstants.h                core 0xfe12f000/0x2c000, BAM 0xfe104000/0x20000
+    SlimCore.{h,cpp}                version decode; all ones is not a generation
+    NativeSlim.{h,cpp}              IOKit driver: read the version, do not write NGD_CFG
+    Info.plist                      match string `qcom,slim-ngd`; not a kernel-table row
+    Test/check-slim-core.cpp        host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -1105,6 +1152,35 @@ reads `CRYPTO_ENGINES_AVAIL` at `0x1a108`. `qce_open` enables the clock before
 that read and programs the BAM after it. `CRYPTO_GOPROC_REG` is `0x1a120`.
 `NativeQce` reads the version and the engines word. It does not enable the
 clock, write `GOPROC`, or program the BAM.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
+
+## The SLIMbus controller
+
+`msm8992.dtsi` names the controller `slim@fe12f000`, compatible
+`qcom,slim-ngd`. The windows are `slimbus_physical` `0xfe12f000` / `0x2c000`
+and BAM `0xfe104000` / `0x20000`. The core interrupt is GIC SPI 163. The BAM
+interrupt is GIC SPI 164. `cell-index` is 1. `qcom,apps-ch-pipes` is
+`0x60000000`. `qcom,ea-pc` is `0x110`. The child `tomtom_codec` is compatible
+`qcom,tomtom-slim-pgd`, variant `WCD9330`, and its reset is TLMM GPIO 68.
+This tree has one node for the controller. The codec is not a second node.
+
+`drivers/slimbus/slim-msm-ngd.c` `ngd_slim_power_up` reads one word at the
+base of `slimbus_physical`. The version is the high 16 bits. `COMP_CFG_V1`
+is offset 0. `COMP_CFG_V2` is offset 4, and the read is not that register.
+All ones is an empty window. A zero high half is not a generation. A
+non-zero high half selects the V2 NGD block. For cell 1 that block is
+`0x1000`, and the V1 block is `0x800`. The same function then reads
+`NGD_STATUS` and writes `NGD_CFG`. `NativeSlim` stops after the version
+word. It does not vote QMI power, read `NGD_STATUS`, write `NGD_CFG`, or
+program the BAM. It does not toggle GPIO 68.
+
+`common/audio.dtsi` on the talkman branch puts the loudspeaker on
+`i2c@f9924000`. The compatible string is `ti,tas2552`. The address is
+`0x40`. PM8994 GPIO 12 enables that amplifier. This driver does not open
+that bus.
 
 The archive is listed in `board.toml`. It is not on the force-load line, and
 the kernel table has no row for it. The kernel job has not compiled this

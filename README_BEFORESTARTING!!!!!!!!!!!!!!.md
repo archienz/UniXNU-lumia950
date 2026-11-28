@@ -29,7 +29,7 @@ explicitly** or you get the EFI build and no driver compile at all.
 
 | Job | Runs when | What it is the only proof of | Artifact |
 | --- | --- | --- | --- |
-| `validate` | every push to `main`, every PR, **and every dispatch** | `board.toml` and defconfig parse, all three core host tests pass (84 eMMC + 244 GPU + 114 display checks; the touch core's 31 checks, the arbiter core's 16 checks, the USB core's 30 checks, and the crypto core's 27 checks are not in this job), the GPU addon checker refuses all 15 deliberate defects, ADT generates and passes `check-adt.py` (14 mutants refused), `unixnu` accepts the board, `example` is still refused | none |
+| `validate` | every push to `main`, every PR, **and every dispatch** | `board.toml` and defconfig parse, all three core host tests pass (84 eMMC + 244 GPU + 114 display checks; the touch core's 31 checks, the arbiter core's 16 checks, the USB core's 30 checks, the crypto core's 27 checks, and the SLIMbus core's 37 checks are not in this job), the GPU addon checker refuses all 15 deliberate defects, ADT generates and passes `check-adt.py` (15 mutants refused), `unixnu` accepts the board, `example` is still refused | none |
 | `payload` | dispatch with `target=payload` or `both` | `UniXNU.efi`, `DarwinBoot.efi` and the staged `out/payload` tree | `lumia950-payload` |
 | `kernel` | dispatch with `target=kernel` or `both` | **every driver compiles against the recorded XNU ABI with `-Werror`**, the kernel links, and the pinned 16.7.16 kernelcache merges | `lumia950-kernel` |
 
@@ -62,7 +62,7 @@ Do not ask "should I run CI?" — run it, then read the log.
    workflow file does not check the unstripped image. Proof is `nm` of
    `mach.development.bcm2837.unstripped` from the `lumia950-kernel` artifact: `NativeAdreno418`,
    `NativeMdss`, `qcom,kgsl-3d0` and `qcom,mdss_mdp`. A host test cannot prove that link.
-   NativeRmi4, NativeSpmi, NativeDwc3 and NativeQce are in `[kernel] archives`.
+   NativeRmi4, NativeSpmi, NativeDwc3, NativeQce and NativeSlim are in `[kernel] archives`.
    Each of those archives is off the force-load line, and each has no personality row.
 5. **The `kernel` job is long (macOS + Xcode).** Dispatch it as soon as a driver change is
    ready, do not stack five changes onto one run whose failure will not name the culprit.

@@ -35,9 +35,9 @@ archives = [
   # force-loads the archive and the personality matches qcom,mdss_mdp. It publishes
   # no framebuffer, so a client still has nothing to draw into.
   "build-arm-driver.py NativeMdss",
-  # Rung 1 of the touch path. The archive is built. It is not force-loaded and
-  # it has no KernelConfigTables personality, so the kernel link does not
-  # change. The driver reads the QUP and does not start a transfer.
+  # Rung 1 of the touch path. The archive is force-loaded and the personality
+  # matches i2c@f9923000. The driver reads the QUP version. It does not
+  # start a transfer.
   "build-arm-driver.py NativeRmi4",
   # Rung 1 of the PMIC arbiter. The archive is built. It is not force-loaded
   # and it has no KernelConfigTables personality. The driver reads the version

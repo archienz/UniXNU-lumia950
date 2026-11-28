@@ -26,6 +26,9 @@ CONFIG_XNU_NATIVE_MDSS=y
 # matches qcom,usbbam@f9304000. The driver reads the NDP revision. It does
 # not write CTRL or the override threshold.
 CONFIG_XNU_NATIVE_USB_BAM=y
+# Rung 1 of the USB controller. The archive is force-loaded and the personality
+# matches dwc3@f9200000. The driver reads GSNPSID. It does not reset the core.
+CONFIG_XNU_NATIVE_DWC3=y
 
 # ArmCpu is only accepted with the real source crypto provider, and the kernel
 # link expects the namespaced corecrypto archive that the builders above make.
@@ -43,7 +46,9 @@ CONFIG_XNU_BUILD_ARCHIVES=y
 # those flags into KernelConfigTables.cpo, and the replaced native-aes-personality.patch
 # adds the match strings. The USB BAM archive is on this line. Its personality
 # matches qcom,usbbam@f9304000. The driver reads the revision and does not write CTRL.
-CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a"
+# The USB controller archive is on this line. Its personality matches
+# dwc3@f9200000. The driver reads GSNPSID and does not reset the core.
+CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a"
 
 # The Data volume is a RAM block until the eMMC write path exists.
 # CONFIG_XNU_NATIVE_RAM_BLOCK is not set

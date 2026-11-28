@@ -43,9 +43,9 @@ archives = [
   # and it has no KernelConfigTables personality. The driver reads the version
   # in the core window. It does not write an SPMI command.
   "build-arm-driver.py NativeSpmi",
-  # Rung 1 of the USB controller. The archive is built. It is not
-  # force-loaded and it has no KernelConfigTables personality. The driver
-  # reads GSNPSID at offset 0xc120. It does not reset the core.
+  # Rung 1 of the USB controller. The archive is force-loaded and the
+  # personality matches dwc3@f9200000. The driver reads GSNPSID at offset
+  # 0xc120. It does not reset the core.
   "build-arm-driver.py NativeDwc3",
   # Rung 1 of the crypto engine. The archive is built. It is not
   # force-loaded and it has no KernelConfigTables personality. The driver

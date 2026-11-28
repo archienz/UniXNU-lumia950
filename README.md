@@ -15,9 +15,10 @@ boot route, register maps, driver rungs, and checks.
 
 ### Changed
 
-- <mark><strong>The latest build made a kernel file and did not start it on the phone.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46167475203">46167475203</a> built revision <code>530eb2d</code>. The image sha256 starts <code>af0a01fc</code>. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.
-- <mark><strong>A name count of that file finds the graphics reader and the screen reader. The trace-buffer reader is absent. The screen reader draws nothing. The graphics chip has no program in this tree and offers no service.</strong></mark> <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeSdhci</code> 0, <code>NativeBlspBam</code> 0, <code>NativeQgic2</code> 0, <code>NativePrng</code> 0, <code>NativeTmc</code> 0. <code>tmc@fc325000</code> is absent.
-- <mark><strong>That build compiled the trace-buffer reader as its own library. The kernel log does not pull that library into the file.</strong></mark> <code>archive-19</code> is <code>libNativeTmc.a</code>. Its <code>force_load</code> line is the archive builder. <code>kernel.log</code> has no <code>force_load</code> line and no <code>NativeTmc</code> line.
+- <mark><strong>The latest build made a kernel file and did not start it on the phone.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46168943470">46168943470</a> built revision <code>e14997e</code>. The image sha256 starts <code>ca3e8497</code>. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.
+- <mark><strong>A name count of that file finds the graphics reader and the screen reader. The debug-lock reader is absent. The screen reader draws nothing. The graphics chip has no program in this tree and offers no service.</strong></mark> <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeSdhci</code> 0, <code>NativeBlspBam</code> 0, <code>NativeQgic2</code> 0, <code>NativePrng</code> 0, <code>NativeTmc</code> 0, <code>NativeJtagFuse</code> 0. <code>qcom,jtag-fuse</code> is absent.
+- <mark><strong>That build compiled the debug-lock reader as its own library. The kernel log does not pull that library into the file.</strong></mark> <code>archive-20</code> is <code>libNativeJtagFuse.a</code>. Its <code>force_load</code> line is the archive builder. <code>kernel.log</code> has no <code>force_load</code> line and no <code>NativeJtagFuse</code> line.
+- <mark><strong>The build before that compiled the trace-buffer reader the same way, and that reader is also absent.</strong></mark> Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46167475203">46167475203</a> built revision <code>530eb2d</code>. The image sha256 starts <code>af0a01fc</code>. <code>NativeTmc</code> is 0. <code>archive-19</code> is <code>libNativeTmc.a</code>.
 - <mark><strong>The build before that compiled the random-number reader the same way, and that reader is also absent.</strong></mark> Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619">46164786619</a> built revision <code>ca8cd6e</code>. The image sha256 starts <code>1fc7205c</code>. <code>NativePrng</code> is 0. <code>archive-18</code> is <code>libNativePrng.a</code>.
 - <mark><strong>The build before that compiled the interrupt reader the same way, and that reader is also absent.</strong></mark> Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752">46163022752</a> built revision <code>d64060c</code>. The image sha256 starts <code>bc3a796b</code>. <code>NativeQgic2</code> is 0.
 
@@ -26,13 +27,13 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>The interrupt controller. It tells the processor which device is asking for attention. This reader only counts the lines.</strong></mark> GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) compiled the archive. `nm` of that image shows `NativeQgic2` 0. It is not on the force-load line.
 - <mark><strong>The hardware random-number block. This reader only checks whether the block says it is switched on. It does not take random numbers from it.</strong></mark> PRNG reads `PRNG_CONFIG` at offset `0x104`. Bit 1 is the hardware enable. Host checks: 21. Kernel run [46164786619](https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619) compiled the archive. `nm` of that image shows `NativePrng` 0. It is not on the force-load line.
 - <mark><strong>A debug buffer that can record what the processor did. This reader only asks what kind of buffer it is. It does not start a recording.</strong></mark> CoreSight ETF reads `DEVID` at offset `0xFC8`. Bits 6–7 are the config type. Host checks: 28. Kernel run [46167475203](https://github.com/archienz/UniXNU-lumia950/actions/runs/46167475203) compiled the archive. `nm` of that image shows `NativeTmc` 0. It is not on the force-load line.
-- <mark><strong>A lock on the chip's debug port. This reader only reads whether that lock is set. It does not open the lock.</strong></mark> The JTAG fuse reads `OEM_CONFIG0` and `OEM_CONFIG1`. Host checks: 26. A kernel job has not compiled this reader.
+- <mark><strong>A lock on the chip's debug port. This reader only reads whether that lock is set. It does not open the lock.</strong></mark> The JTAG fuse reads `OEM_CONFIG0` and `OEM_CONFIG1`. Host checks: 26. Kernel run [46168943470](https://github.com/archienz/UniXNU-lumia950/actions/runs/46168943470) compiled the archive. `nm` of that image shows `NativeJtagFuse` 0. It is not on the force-load line.
 - <mark><strong>The list of hardware handed to the kernel. The checker rejects a broken list.</strong></mark> The workflow-flag ADT is 16,048 bytes. The checker rejects 23 mutants.
 
 ### In progress
 
 - <mark><strong>The trace-buffer build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not start a recording.</strong></mark>
-- <mark><strong>The debug-lock reader is in this revision. A kernel job has not compiled it, and it does not open the lock.</strong></mark>
+- <mark><strong>The debug-lock build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not open the lock.</strong></mark>
 - <mark><strong>Wi-Fi, the loudspeaker amplifier, the battery gauge, and the camera sensor have no driver here, so this tree cannot join a network, play sound through the speaker, report the charge, or take a picture.</strong></mark>
 
 ## Difference from upstream
@@ -40,8 +41,8 @@ boot route, register maps, driver rungs, and checks.
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
 - <mark><strong>This fork links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the debug-lock setting.</strong></mark>
-- <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>530eb2d</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
-- <mark><strong>The trace-buffer archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46167475203">46167475203</a> and its name count is 0. The debug-lock reader is in this revision and a kernel job has not compiled it. The timer and the measurement block are still ahead of this page.</strong></mark>
+- <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>e14997e</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
+- <mark><strong>The debug-lock archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46168943470">46168943470</a> and its name count is 0. The trace-buffer name count on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46167475203">46167475203</a> is 0. The timer and the measurement block are still ahead of this page.</strong></mark>
 
 ## The boot route
 
@@ -204,8 +205,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | GICv2 | Archive compiled by run 46163022752. `nm` count is 0. Host checks: 20 |
 | PRNG | Archive compiled by run 46164786619. `nm` count is 0. Host checks: 21 |
 | CoreSight ETF | Archive compiled by run 46167475203. `nm` count is 0. Host checks: 28 |
-| JTAG fuse | Local reader. Host checks: 26. A kernel job has not compiled it |
-| XNU kernel | Latest linked image is revision `530eb2d`, [run 46167475203](https://github.com/archienz/UniXNU-lumia950/actions/runs/46167475203). sha256 `af0a01fc…`, 56,201,216 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0, `NativeTmc` 0. The image is not loaded |
+| JTAG fuse | Archive compiled by run 46168943470. `nm` count is 0. Host checks: 26 |
+| XNU kernel | Latest linked image is revision `e14997e`, [run 46168943470](https://github.com/archienz/UniXNU-lumia950/actions/runs/46168943470). sha256 `ca3e8497…`, 56,201,216 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0, `NativeTmc` 0, `NativeJtagFuse` 0. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -1108,8 +1109,8 @@ clear. The driver does not write the fuse. `arm,coresight-fuse` names the
 same address and is not a second node.
 
 The archive is listed in `board.toml`. It is not on the force-load line, and
-the kernel table has no row for it. The kernel job has not compiled this
-driver.
+the kernel table has no row for it. Kernel run 46168943470 compiled the
+archive. `nm` of that image shows `NativeJtagFuse` 0.
 
 ## iOS visual effects (blur and the rest)
 

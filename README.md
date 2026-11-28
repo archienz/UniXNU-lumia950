@@ -15,7 +15,8 @@ boot route, register maps, driver rungs, and checks.
 
 ### Changed
 
-- <mark><strong>The touch reader is now selected to be part of the kernel file. The last measured file does not contain it. That reader only asks which version the touch serial block reports. It does not read the touch chip and it does not start a transfer.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a> built revision <code>b0ad7ee</code>. The image sha256 starts <code>72429617</code>. <code>NativeRmi4</code> is 0 in that file. <code>NativeDwc3</code> is 28. <code>NativeUsbBam</code> is 28. This selection has not been measured.
+- <mark><strong>The touch reader is now inside the kernel file. The phone has not loaded that file. The reader still does not read the touch chip and it does not start a transfer.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46184420378">46184420378</a> built revision <code>0b88612</code>. The image sha256 starts <code>e141ad69</code>. It is 56,217,600 bytes, with 9 components and 12,882 bindings. <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeUsbBam</code> 28, <code>NativeDwc3</code> 28, <code>NativeRmi4</code> 28. <code>i2c@f9923000</code> is present. The image is not loaded.
+- <mark><strong>The file before that one contains the USB readers and does not contain the touch reader.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a> built revision <code>b0ad7ee</code>. The image sha256 starts <code>72429617</code>. <code>NativeRmi4</code> is 0 in that file. <code>NativeDwc3</code> is 28. <code>NativeUsbBam</code> is 28.
 - <mark><strong>The USB controller reader is now inside the kernel file. The phone has not loaded that file, and the reader still does not start USB.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a> built revision <code>b0ad7ee</code>. The image sha256 starts <code>72429617</code>. It is 56,213,504 bytes, with 9 components and 12,882 bindings. <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeUsbBam</code> 28, <code>NativeDwc3</code> 28. <code>dwc3@f9200000</code> is present. <code>qcom,usbbam@f9304000</code> is still present. The image is not loaded.
 - <mark><strong>The file before that one contains the USB DMA reader and does not contain the USB controller reader.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> built revision <code>69653a9</code>. The image sha256 starts <code>1ff2296b</code>. <code>NativeDwc3</code> is 0 in that file. <code>NativeUsbBam</code> is 28.
 - <mark><strong>The USB DMA reader is now inside the kernel file. The phone has not loaded that file, and the reader still does not move any data.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> built revision <code>69653a9</code>. The image sha256 starts <code>1ff2296b</code>. It is 56,209,408 bytes, with 9 components and 12,882 bindings. <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeUsbBam</code> 28. In that file the other identity readers, including <code>NativeDwc3</code>, are 0. <code>qcom,usbbam@f9304000</code> is present. The image is not loaded.
@@ -62,7 +63,7 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>The camera I2C build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not start a transfer.</strong></mark>
 - <mark><strong>The first serial-bus DMA build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not move any data.</strong></mark>
 - <mark><strong>The older USB DMA build checked that the reader compiles. That file's name count is 0. It did not load the kernel on the phone, and it did not move any data.</strong></mark>
-- <mark><strong>The touch reader is selected for the kernel file. The last measured name count is 0. A new build has not measured this selection, and the reader still does not start a transfer.</strong></mark>
+- <mark><strong>The touch reader is in the kernel file. The name count is 28. The kernel was not loaded on the phone, and the reader still does not start a transfer.</strong></mark>
 - <mark><strong>The USB controller reader is in the kernel file. The name count is 28. The kernel was not loaded on the phone, and the reader still does not start USB.</strong></mark>
 - <mark><strong>The USB DMA reader is in the kernel file. The name count is 28. The kernel was not loaded on the phone, and the reader still does not move any data.</strong></mark>
 - <mark><strong>Wi-Fi, the loudspeaker amplifier, the battery gauge, and the camera sensor have no driver here, so this tree cannot join a network, play sound through the speaker, report the charge, or take a picture.</strong></mark>
@@ -72,8 +73,8 @@ boot route, register maps, driver rungs, and checks.
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
 - <mark><strong>This fork links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the USB DMA reader.</strong></mark>
-- <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>b0ad7ee</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
-- <mark><strong>The camera I2C archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46177004746">46177004746</a> and its name count is 0. The first serial-bus DMA archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937">46178464937</a> and its name count is 0. The USB DMA reader is in the kernel file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a>. Its name count is 28. The older file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46179988690">46179988690</a> has a name count of 0. The USB controller reader is in that same newer file. Its name count is 28. The file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> has a controller name count of 0. This revision selects the touch reader for the kernel link. The last measured name count for that reader is 0. The selection has not been measured.</strong></mark>
+- <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>0b88612</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
+- <mark><strong>The camera I2C archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46177004746">46177004746</a> and its name count is 0. The first serial-bus DMA archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937">46178464937</a> and its name count is 0. The USB DMA reader is in the kernel file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a>. Its name count is 28. The older file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46179988690">46179988690</a> has a name count of 0. The USB controller reader is in that same newer file. Its name count is 28. The file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> has a controller name count of 0. The touch reader is in the kernel file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46184420378">46184420378</a>. Its name count is 28. The file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a> has a touch name count of 0.</strong></mark>
 
 ## The boot route
 
@@ -244,10 +245,10 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Camera post-processor | Archive compiled by run 46175606494. `nm` count is 0. Host checks: 29 |
 | Camera I2C | Archive compiled by run 46177004746. `nm` count is 0. Host checks: 23 |
 | BLSP1 BAM | Archive compiled by run 46178464937. `nm` count is 0. Host checks: 34 |
-| USB BAM | Kernel run 46183213574 on revision `b0ad7ee`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
-| USB controller | Kernel run 46183213574 on revision `b0ad7ee`. `nm` count is 28. `dwc3@f9200000` is present. The image is not loaded. Host checks: 30 |
-| Touch | Archive compiled by run 46183213574. `nm` count is 0. This revision selects the archive for the kernel link. That selection has not been measured. Host checks: 31 |
-| XNU kernel | Latest linked image is revision `b0ad7ee`, [run 46183213574](https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574). sha256 `72429617…`, 56,213,504 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0, `NativeTmc` 0, `NativeJtagFuse` 0, `NativeMemTimer` 0, `NativeTpdm` 0, `NativeSaw` 0, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 0. The image is not loaded |
+| USB BAM | Kernel run 46184420378 on revision `0b88612`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
+| USB controller | Kernel run 46184420378 on revision `0b88612`. `nm` count is 28. `dwc3@f9200000` is present. The image is not loaded. Host checks: 30 |
+| Touch | Kernel run 46184420378 on revision `0b88612`. `nm` count is 28. `i2c@f9923000` is present. The image is not loaded. Host checks: 31 |
+| XNU kernel | Latest linked image is revision `0b88612`, [run 46184420378](https://github.com/archienz/UniXNU-lumia950/actions/runs/46184420378). sha256 `e141ad69…`, 56,217,600 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0, `NativeTmc` 0, `NativeJtagFuse` 0, `NativeMemTimer` 0, `NativeTpdm` 0, `NativeSaw` 0, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -938,11 +939,14 @@ node, so this driver names no pin pair.
 `NativeRmi4` maps that window and reads `QUP_HW_VERSION` (`0x30`), `QUP_CONFIG` (`0x0`),
 `QUP_STATE` (`0x4`) and `QUP_I2C_STATUS` (`0x404`). An all-ones version stops the read.
 The driver writes no register and starts no transfer, so the RMI4 device is not read.
-`kWrittenRung` is Identity. The archive is listed in `board.toml`. This revision
-puts `libNativeRmi4.a` on the force-load line and adds a kernel-table row whose
-match string is `i2c@f9923000`. Kernel run 46183213574 compiled the archive before
-that selection. `nm` of that image shows `NativeRmi4` 0. The selection has not
-been measured. Host checks: 31.
+`kWrittenRung` is Identity. The archive is listed in `board.toml`. The force-load
+line includes `libNativeRmi4.a`, and the kernel table matches `i2c@f9923000`.
+Kernel run 46184420378 built revision `0b88612`. `nm` of that image shows
+`NativeRmi4` 28. The string `i2c@f9923000` is present. `archive-08` built
+`libNativeRmi4.a`. The image is not loaded. The reader does not read the touch
+chip and does not start a transfer. `NativeUsbBam` and `NativeDwc3` are still
+28 in that file. The older image from run 46183213574 shows `NativeRmi4` 0.
+Host checks: 31.
 
 ## The PMIC arbiter
 

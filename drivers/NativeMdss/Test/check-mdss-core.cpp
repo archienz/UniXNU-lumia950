@@ -231,6 +231,8 @@ int main()
     expect(mdss::cbcrBranchOff(0x80000000u), "CBCR bit 31 is the branch-off handoff");
     expect(mdss::cbcrBranchOff(0x80000001u), "the enable bit does not clear branch-off");
     expect(!mdss::cbcrBranchOff(0x00000001u), "bit 0 alone is not branch-off");
+    expect(mdss::rcgRootOff(0x80000000u), "CMD_RCGR bit 31 is the root-off status");
+    expect(!mdss::rcgRootOff(0x00000003u), "update and root-enable are not root-off");
     expect(mdss::kCbcrMdssAhb + 4 <= mdss::kMmssSize, "mdss_ahb CBCR is inside the MMSS window");
     expect(mdss::kCbcrMdssAxi + 4 <= mdss::kMmssSize, "mdss_axi CBCR is inside the MMSS window");
     expect(mdss::kCbcrMdssMdp + 4 <= mdss::kMmssSize, "mdss_mdp CBCR is inside the MMSS window");
@@ -242,6 +244,15 @@ int main()
     expect(mdss::kCbcrMdssEsc0 + 4 <= mdss::kMmssSize, "mdss_esc0 CBCR is inside the MMSS window");
     expect(mdss::kCbcrMdssEsc1 + 4 <= mdss::kMmssSize, "mdss_esc1 CBCR is inside the MMSS window");
     expect(mdss::kCbcrMmssMiscAhb + 4 <= mdss::kMmssSize, "mmss_misc_ahb CBCR is inside the MMSS window");
+    expect(mdss::kCmdRcgrMdp + 4 <= mdss::kMmssSize, "mdp CMD_RCGR is inside the MMSS window");
+    expect(mdss::kCmdRcgrAxi + 4 <= mdss::kMmssSize, "axi CMD_RCGR is inside the MMSS window");
+    expect(mdss::kCmdRcgrVsync + 4 <= mdss::kMmssSize, "vsync CMD_RCGR is inside the MMSS window");
+    expect(mdss::kCmdRcgrPclk0 + 4 <= mdss::kMmssSize, "pclk0 CMD_RCGR is inside the MMSS window");
+    expect(mdss::kCmdRcgrPclk1 + 4 <= mdss::kMmssSize, "pclk1 CMD_RCGR is inside the MMSS window");
+    expect(mdss::kCmdRcgrByte0 + 4 <= mdss::kMmssSize, "byte0 CMD_RCGR is inside the MMSS window");
+    expect(mdss::kCmdRcgrByte1 + 4 <= mdss::kMmssSize, "byte1 CMD_RCGR is inside the MMSS window");
+    expect(mdss::kCmdRcgrEsc0 + 4 <= mdss::kMmssSize, "esc0 CMD_RCGR is inside the MMSS window");
+    expect(mdss::kCmdRcgrEsc1 + 4 <= mdss::kMmssSize, "esc1 CMD_RCGR is inside the MMSS window");
     expect(mdss::kMdpRegisterOffset + mdss::kRegMdpDispIntfSel + 4 <= mdss::kMdpSize,
            "the MDP register block is inside the MDP window");
     expect(mdss::kRegDsiVersion + 4 <= mdss::kDsi0Size,

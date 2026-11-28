@@ -43,6 +43,10 @@ bool gdscrCollapseRequested(u32 gdscr);
 // is set. Bit 0 is not this test, and the function does not write the register.
 bool cbcrBranchOff(u32 cbcr);
 
+// clock-local2.c: true when CMD_RCGR bit 31 (root status) is set.
+// Bits 0 and 1 are the update and root-enable writes, not this test.
+bool rcgRootOff(u32 cmd);
+
 // ---------------------------------------------------------------------------
 // Powering a domain on (rung 2, core only)
 //

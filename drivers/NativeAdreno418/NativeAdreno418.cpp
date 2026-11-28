@@ -179,6 +179,9 @@ bool NativeAdreno418::identify()
           gfx3dCbcr, cbcrBranchOff(gfx3dCbcr) ? "off" : "not off",
           ahbCbcr, cbcrBranchOff(ahbCbcr) ? "off" : "not off",
           timerCbcr, cbcrBranchOff(timerCbcr) ? "off" : "not off");
+    const uint32_t timerRoot = readMmss(lumia950::kCmdRcgrRbbmtimer);
+    IOLog("NativeAdreno418: rbbmtimer root 0x%08x (%s)\n",
+          timerRoot, rcgRootOff(timerRoot) ? "off" : "not off");
 
     if (gx != PowerState::On) {
         IOLog("NativeAdreno418: the graphics domain is collapsed, so the block is not "

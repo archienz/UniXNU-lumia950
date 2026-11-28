@@ -37,6 +37,11 @@ bool cbcrBranchOff(u32 cbcr)
     return (cbcr & lumia950::kCbcrBranchOff) != 0;
 }
 
+bool rcgRootOff(u32 cmd)
+{
+    return (cmd & lumia950::kCmdRcgrRootStatus) != 0;
+}
+
 u32 gdscrEnableValue(u32 current)
 {
     return current & ~kGdscrSwCollapse;

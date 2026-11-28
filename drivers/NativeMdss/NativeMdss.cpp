@@ -273,6 +273,25 @@ bool NativeMdss::observe()
         IOLog("NativeMdss: cbcr %s 0x%08x (%s)\n", branches[index].name, value,
               cbcrBranchOff(value) ? "off" : "not off");
     }
+    static const struct {
+        uint32_t offset;
+        const char *name;
+    } roots[] = {
+        { kCmdRcgrMdp, "mdss_mdp" },
+        { kCmdRcgrAxi, "mdss_axi" },
+        { kCmdRcgrVsync, "mdss_vsync" },
+        { kCmdRcgrPclk0, "mdss_pclk0" },
+        { kCmdRcgrPclk1, "mdss_pclk1" },
+        { kCmdRcgrByte0, "mdss_byte0" },
+        { kCmdRcgrByte1, "mdss_byte1" },
+        { kCmdRcgrEsc0, "mdss_esc0" },
+        { kCmdRcgrEsc1, "mdss_esc1" },
+    };
+    for (unsigned index = 0; index < sizeof(roots) / sizeof(roots[0]); ++index) {
+        const uint32_t value = readWindow(mmss, roots[index].offset);
+        IOLog("NativeMdss: root %s 0x%08x (%s)\n", roots[index].name, value,
+              rcgRootOff(value) ? "off" : "not off");
+    }
 
     if (state != GdscState::On) {
         IOLog("NativeMdss: the display domain is collapsed, so no register in the MDSS "

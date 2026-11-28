@@ -499,6 +499,10 @@ int main()
     expect(adreno::cbcrBranchOff(0x80000000u), "CBCR bit 31 is the branch-off handoff");
     expect(adreno::cbcrBranchOff(0x80000001u), "the enable bit does not clear branch-off");
     expect(!adreno::cbcrBranchOff(0x00000001u), "bit 0 alone is not branch-off");
+    expect(adreno::rcgRootOff(0x80000000u), "CMD_RCGR bit 31 is the root-off status");
+    expect(!adreno::rcgRootOff(0x00000003u), "update and root-enable are not root-off");
+    expect(lumia950::kCmdRcgrRbbmtimer + 4 <= lumia950::kMmssSize,
+           "rbbmtimer CMD_RCGR is inside the MMSS window");
     expect(lumia950::kCbcrOxiliGfx3d + 4 <= lumia950::kMmssSize,
            "oxili_gfx3d CBCR is inside the MMSS window");
     expect(lumia950::kCbcrOxilicxAhb + 4 <= lumia950::kMmssSize,

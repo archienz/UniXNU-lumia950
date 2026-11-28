@@ -93,6 +93,12 @@ constexpr adreno::u32 kCbcrOxilicxAhb = 0x403C;
 constexpr adreno::u32 kCbcrOxiliRbbmtimer = 0x40B0;
 constexpr adreno::u32 kCbcrBranchOff = 1u << 31;
 
+// clock-mmss-8992.c RBBMTIMER_CMD_RCGR. clock-local2.c CMD_RCGR_ROOT_STATUS_BIT
+// is bit 31: a set bit means the root is off. Bit 0 updates the config and bit 1
+// enables the root. This rung reads bit 31 and writes neither.
+constexpr adreno::u32 kCmdRcgrRbbmtimer = 0x4090;
+constexpr adreno::u32 kCmdRcgrRootStatus = 1u << 31;
+
 // drivers/clk/qcom/gdsc.c: the domain is on when this bit reads 1.
 constexpr adreno::u32 kGdscrPowerOn = 1u << 31;
 

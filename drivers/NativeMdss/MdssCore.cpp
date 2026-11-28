@@ -24,6 +24,11 @@ bool cbcrBranchOff(u32 cbcr)
     return (cbcr & kCbcrBranchOff) != 0;
 }
 
+bool rcgRootOff(u32 cmd)
+{
+    return (cmd & kCmdRcgrRootStatus) != 0;
+}
+
 bool gdscrUnderHardwareControl(u32 gdscr)
 {
     return (gdscr & kGdscrHwControl) != 0;

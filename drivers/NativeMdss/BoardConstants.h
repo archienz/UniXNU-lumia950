@@ -124,6 +124,20 @@ constexpr u32 kCbcrMdssEsc1 = 0x2348;
 constexpr u32 kCbcrMmssMiscAhb = 0x502C;
 constexpr u32 kCbcrBranchOff = 1u << 31;
 
+// clock-mmss-8992.c command roots for the same display clocks. clock-local2.c
+// CMD_RCGR_ROOT_STATUS_BIT is bit 31 and means the root is off. AHB has no
+// command root in that file. Bit 0 and bit 1 are writes. This rung only reads.
+constexpr u32 kCmdRcgrMdp = 0x2040;
+constexpr u32 kCmdRcgrPclk0 = 0x2000;
+constexpr u32 kCmdRcgrPclk1 = 0x2020;
+constexpr u32 kCmdRcgrVsync = 0x2080;
+constexpr u32 kCmdRcgrByte0 = 0x2120;
+constexpr u32 kCmdRcgrByte1 = 0x2140;
+constexpr u32 kCmdRcgrEsc0 = 0x2160;
+constexpr u32 kCmdRcgrEsc1 = 0x2180;
+constexpr u32 kCmdRcgrAxi = 0x5040;
+constexpr u32 kCmdRcgrRootStatus = 1u << 31;
+
 // drivers/clk/qcom/gdsc.c: the domain is on when this bit reads 1.
 constexpr u32 kGdscrPowerOn = 1u << 31;
 constexpr u32 kGdscrSwCollapse = 1u << 0;

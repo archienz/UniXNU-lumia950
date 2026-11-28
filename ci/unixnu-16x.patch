@@ -616,12 +616,12 @@ new file mode 100644
 index 0000000..f20de43
 --- /dev/null
 +++ b/patches/xnu-8796/native-aes-personality.patch
-@@ -0,0 +1,213 @@
+@@ -0,0 +1,221 @@
 +diff --git a/iokit/KernelConfigTables.cpp b/iokit/KernelConfigTables.cpp
 +index 0dc07de..a556094 100644
 +--- a/iokit/KernelConfigTables.cpp
 ++++ b/iokit/KernelConfigTables.cpp
-+@@ -56,4 +56,208 @@ const char * gIOKernelConfigTables =
++@@ -56,4 +56,216 @@ const char * gIOKernelConfigTables =
 +     "     'IOProviderClass' = IOPlatformExpertDevice;"
 +     "     'IOProbeScore'    = 0:32;"
 +     "   }"
@@ -826,6 +826,14 @@ index 0000000..f20de43
 ++    "     'IOClass'         = NativeJpeg;"
 ++    "     'IOProviderClass' = IOPlatformDevice;"
 ++    "     'IONameMatch'     = 'qcom,jpeg@fda1c000';"
+++    "     'IOProbeScore'    = 1000:32;"
+++    "   }"
+++#endif
+++#if defined(XNU_NATIVE_CPP) && XNU_NATIVE_CPP
+++    "   ,{"
+++    "     'IOClass'         = NativeCpp;"
+++    "     'IOProviderClass' = IOPlatformDevice;"
+++    "     'IONameMatch'     = 'qcom,cpp@fda04000';"
 ++    "     'IOProbeScore'    = 1000:32;"
 ++    "   }"
 ++#endif
@@ -2412,7 +2420,7 @@ index 394299b..d3117be 100755
 diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh
 --- a/scripts/build-xnu-4k-baseline.sh
 +++ b/scripts/build-xnu-4k-baseline.sh
-@@ -237,5 +237,65 @@ fi
+@@ -237,5 +237,68 @@ fi
  if [ "$NATIVE_VIRTIO_CONSOLE" = 1 ]; then
    PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_VIRTIO_CONSOLE=1"
  fi
@@ -2475,6 +2483,9 @@ diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh
 +fi
 +if [ "${XNU_NATIVE_JPEG:-0}" = 1 ]; then
 +  PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_JPEG=1"
++fi
++if [ "${XNU_NATIVE_CPP:-0}" = 1 ]; then
++  PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_CPP=1"
 +fi
  EXTRA_MAKE_ARGS+=("KernelConfigTables.cpo_CFLAGS_ADD=$PERSONALITY_CFLAGS")
  TRUST_CACHE_MODE=${XNU_TRUST_CACHE_RUNTIME:-0}

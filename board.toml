@@ -104,10 +104,10 @@ archives = [
   # personality matches qcom,jpeg@fda1c000. The driver reads
   # JPEG_HW_VERSION at offset 0. It does not write JPEG_RESET.
   "build-arm-driver.py NativeJpeg",
-  # Rung 1 of the camera post-processor. The archive is built. It is not
-  # force-loaded and it has no KernelConfigTables personality. The driver
-  # reads the version at offset 0 of the cpp_hw window. It does not write
-  # the VBIF window or the micro window.
+  # Rung 1 of the camera post-processor. The archive is force-loaded and
+  # the personality matches qcom,cpp@fda04000. The driver reads the version
+  # at offset 0 of the cpp_hw window. It does not write the VBIF window or
+  # the micro window.
   "build-arm-driver.py NativeCpp",
   # Rung 1 of the camera I2C block. The archive is built. It is not
   # force-loaded and it has no KernelConfigTables personality. The driver

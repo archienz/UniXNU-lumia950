@@ -93,6 +93,10 @@ CONFIG_XNU_NATIVE_SAW=y
 # matches qcom,jpeg@fda1c000. The driver reads JPEG_HW_VERSION at offset 0.
 # It does not write JPEG_RESET.
 CONFIG_XNU_NATIVE_JPEG=y
+# Rung 1 of the camera post-processor. The archive is force-loaded and the
+# personality matches qcom,cpp@fda04000. The driver reads the version at
+# offset 0 of the cpp_hw window. It does not write the VBIF or micro window.
+CONFIG_XNU_NATIVE_CPP=y
 
 # ArmCpu is only accepted with the real source crypto provider, and the kernel
 # link expects the namespaced corecrypto archive that the builders above make.
@@ -148,7 +152,10 @@ CONFIG_XNU_BUILD_ARCHIVES=y
 # The JPEG archive is on this line. Its personality matches
 # qcom,jpeg@fda1c000. The driver reads JPEG_HW_VERSION and does not write
 # JPEG_RESET.
-CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a -Wl,-force_load,{tree}/build/native-slim/libNativeSlim.a -Wl,-force_load,{tree}/build/native-csid/libNativeCsid.a -Wl,-force_load,{tree}/build/native-ipa/libNativeIpa.a -Wl,-force_load,{tree}/build/native-blsp-bam/libNativeBlspBam.a -Wl,-force_load,{tree}/build/native-qgic2/libNativeQgic2.a -Wl,-force_load,{tree}/build/native-prng/libNativePrng.a -Wl,-force_load,{tree}/build/native-tmc/libNativeTmc.a -Wl,-force_load,{tree}/build/native-jtag-fuse/libNativeJtagFuse.a -Wl,-force_load,{tree}/build/native-mem-timer/libNativeMemTimer.a -Wl,-force_load,{tree}/build/native-tpdm/libNativeTpdm.a -Wl,-force_load,{tree}/build/native-saw/libNativeSaw.a -Wl,-force_load,{tree}/build/native-jpeg/libNativeJpeg.a"
+# The camera post-processor archive is on this line. Its personality matches
+# qcom,cpp@fda04000. The driver reads the version word and does not write
+# the VBIF window or the micro window.
+CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a -Wl,-force_load,{tree}/build/native-slim/libNativeSlim.a -Wl,-force_load,{tree}/build/native-csid/libNativeCsid.a -Wl,-force_load,{tree}/build/native-ipa/libNativeIpa.a -Wl,-force_load,{tree}/build/native-blsp-bam/libNativeBlspBam.a -Wl,-force_load,{tree}/build/native-qgic2/libNativeQgic2.a -Wl,-force_load,{tree}/build/native-prng/libNativePrng.a -Wl,-force_load,{tree}/build/native-tmc/libNativeTmc.a -Wl,-force_load,{tree}/build/native-jtag-fuse/libNativeJtagFuse.a -Wl,-force_load,{tree}/build/native-mem-timer/libNativeMemTimer.a -Wl,-force_load,{tree}/build/native-tpdm/libNativeTpdm.a -Wl,-force_load,{tree}/build/native-saw/libNativeSaw.a -Wl,-force_load,{tree}/build/native-jpeg/libNativeJpeg.a -Wl,-force_load,{tree}/build/native-cpp/libNativeCpp.a"
 
 # The Data volume is a RAM block until the eMMC write path exists.
 # CONFIG_XNU_NATIVE_RAM_BLOCK is not set

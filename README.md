@@ -227,6 +227,32 @@ The loudspeaker is a TAS2552 at I2C address `0x40`.
 
 The SLIMbus driver does not address the loudspeaker.
 
+The device tree has a CSI decoder node.
+
+The CSI decoder node name is `csid@fda08000`.
+
+The CSI decoder window is `0xfda08000` / `0x400`.
+
+The version word is at offset 0.
+
+The v3.1 table version is `0x30010000`.
+
+The CSI decoder driver reads that register.
+
+All ones is an empty window.
+
+The CSI decoder driver does not enable the clock.
+
+The CSI decoder driver does not write the reset.
+
+The CSI decoder driver does not read the sensor.
+
+The rear sensor name is `mot_imx230`.
+
+The CSI decoder archive is not force-loaded.
+
+The kernel table has no CSI decoder row.
+
 ### 2. New parts
 
 The host tests give these results:
@@ -239,8 +265,9 @@ The host tests give these results:
 - The USB core: 30 checks. All checks pass.
 - The crypto core: 27 checks. All checks pass.
 - The SLIMbus core: 37 checks. All checks pass.
+- The CSI decoder core: 27 checks. All checks pass.
 
-The device tree checker refuses 15 mutants.
+The device tree checker refuses 16 mutants.
 
 The validate job does not run the touch host test.
 
@@ -251,6 +278,8 @@ The validate job does not run the USB host test.
 The validate job does not run the crypto host test.
 
 The validate job does not run the SLIMbus host test.
+
+The validate job does not run the CSI decoder host test.
 
 The validate job passed for revision `8881e2d`.
 
@@ -344,12 +373,17 @@ The SLIMbus driver is in this repository.
 
 The kernel job has not compiled the SLIMbus driver.
 
+The CSI decoder driver is in this repository.
+
+The kernel job has not compiled the CSI decoder driver.
+
+The image sensor has no driver.
+
 This repository has no driver for these parts:
 
 - Wi-Fi
 - Speaker
 - Battery
-- Camera
 
 The telephone is not in the current test loop.
 
@@ -506,12 +540,13 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (14204 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`); not yet handed to a kernel |
+| ADT | generated and checked on the host (14516 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`); not yet handed to a kernel |
 | Touch (`NativeRmi4`) | rung 1: reads QUP version, config, state and I2C status. Does not start a transfer and does not read the RMI4 device. The archive line is in `board.toml`. The archive is not force-loaded and the kernel table has no row for it. Host test: 31 checks. The kernel job has not compiled this driver. Never run on hardware |
 | PMIC arbiter (`NativeSpmi`) | rung 1: reads `PMIC_ARB_VERSION` at offset 0 of `0xfc4cf000`. Does not write a command and does not read the PMI8994 fuel gauge. The archive is not force-loaded and the kernel table has no row for it. Host test: 16 checks. The kernel job has not compiled this driver. Never run on hardware |
 | USB (`NativeDwc3`) | rung 1: reads `GSNPSID` at offset `0xc120` of `0xf9200000` / `0xfc000`. Does not subtract `0xc100`, does not reset the core, does not write the PHY, and does not set VBUS. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
 | Crypto (`NativeQce`) | rung 1: reads `CRYPTO_VERSION_REG` at offset `0x1a000` of `0xfd440000` / `0x20000`, then `CRYPTO_ENGINES_AVAIL` at `0x1a108`. Does not enable the clock, does not write `GOPROC`, and does not program the BAM. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
 | SLIMbus (`NativeSlim`) | rung 1: reads the version word at offset 0 of `0xfe12f000` / `0x2c000`. A non-zero high half is the generation. Does not read `NGD_STATUS`, does not write `NGD_CFG`, does not program the BAM, and does not address the TAS2552 loudspeaker. The archive is not force-loaded and the kernel table has no row for it. Host test: 37 checks. The kernel job has not compiled this driver. Never run on hardware |
+| CSI decoder (`NativeCsid`) | rung 1: reads the version at offset 0 of `0xfda08000` / `0x400`. `0x30010000` is the v3.1 table version. Does not enable the clock, does not write the reset, and does not read the `mot_imx230` sensor. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
 | XNU kernel | revision `8881e2d` linked and merged ([run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761)): arm64 Mach-O, sha256 `d67bec05…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The GPU archive sha256 starts with `e98d86a9` and contains the clock-branch reads. The display archive was built from the same revision. This job did not prove those reads are inside the image. Later source force-loads NativeAdreno418 and NativeMdss. NativeSdhci is not on that line. Kernel run 46152913806 failed while applying the personality patch, before the link. Kernel run 46154583470 reached the link and failed: `IOBlockStorageDevice` is not in the kernel. That link is not in this image. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -533,7 +568,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | USB core logic (30 checks) | same runner: the sixth block compiles and runs `check-dwc-core` | all pass on the host. The validate job does not run this test |
 | Crypto core logic (27 checks) | same runner: the seventh block compiles and runs `check-qce-core` | all pass on the host. The validate job does not run this test |
 | SLIMbus core logic (37 checks) | same runner: the eighth block compiles and runs `check-slim-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 15 mutants are rejected |
+| CSI decoder core logic (27 checks) | same runner: the ninth block compiles and runs `check-csid-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 16 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -695,6 +731,12 @@ lumia950/
     NativeSlim.{h,cpp}              IOKit driver: read the version, do not write NGD_CFG
     Info.plist                      match string `qcom,slim-ngd`; not a kernel-table row
     Test/check-slim-core.cpp        host test for the core
+  drivers/NativeCsid/              the CSI decoder, bring-up rung 1
+    BoardConstants.h                CSID0 0xfda08000/0x400; version at offset 0
+    CsidCore.{h,cpp}                version decode; all ones is not CSID 3.1
+    NativeCsid.{h,cpp}              IOKit driver: read the version, do not write the reset
+    Info.plist                      match string `qcom,csid-v3.1`; not a kernel-table row
+    Test/check-csid-core.cpp        host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -1181,6 +1223,33 @@ program the BAM. It does not toggle GPIO 68.
 `i2c@f9924000`. The compatible string is `ti,tas2552`. The address is
 `0x40`. PM8994 GPIO 12 enables that amplifier. This driver does not open
 that bus.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
+
+## The CSI decoder
+
+`msm8992-camera.dtsi` names CSID0 `qcom,csid@fda08000`, compatible
+`qcom,csid-v3.1`. The window is `0xfda08000` / `0x400`. The interrupt is
+GIC SPI 51. `cell-index` is 0. CSID1 is `0xfda08400` / `0x400`, CSID2 is
+`0xfda08800` / `0x400`, and CSID3 is `0xfda08c00` / `0x100`. This tree has
+one node, for CSID0.
+
+`msm_csid_3_1_hwreg.h` puts the hardware version at offset 0. The reset
+command is offset `0xc` and the table's reset value is `0x7fff`. The same
+table's `csid_version` is `0x30010000`. `msm_csid.c` names that constant
+`CSID_VERSION_V31` and selects it for `qcom,csid-v3.1`. All ones is an
+empty window. `msm_csid_init` enables the regulator, the GDSC and the
+clocks, reads the version, and then `msm_csid_reset` writes offset `0xc`.
+`NativeCsid` reads the version. It does not enable those supplies and it
+does not write the reset.
+
+`talkman-camera.dtsi` names the rear sensor `mot_imx230`. Its CSIPHY index
+is 0 and its CSID index is 0. `qcom,csi-lane-assign` on that sensor and on
+CSID0 is `0x0423`. The front camera node and the iris camera node are
+`status = "disabled"`. This driver does not write the lane assign and it
+does not read the sensor.
 
 The archive is listed in `board.toml`. It is not on the force-load line, and
 the kernel table has no row for it. The kernel job has not compiled this

@@ -101,6 +101,14 @@ COMPONENTS = {
         "out": "native-slim",
         "include": ["drivers/NativeSlim"],
     },
+    "NativeCsid": {
+        # Rung 1 of the CSI decoder: read the version at offset 0 of CSID0.
+        # The reset command is not written and the sensor is not read.
+        "sources": ["drivers/NativeCsid/NativeCsid.cpp",
+                    "drivers/NativeCsid/CsidCore.cpp"],
+        "out": "native-csid",
+        "include": ["drivers/NativeCsid"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

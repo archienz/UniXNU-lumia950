@@ -644,6 +644,35 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if cell is None or len(cell) != 4 or struct.unpack("<I", cell)[0] != 1:
             errors.append(f"/arm-io/{slim.name}/cell-index must be 1")
 
+    # NativeCsid reads the hardware version at offset 0 of CSID0.
+    # A zero-length window does not cover that word. CSID1 is not a node.
+    csid = next((child for child in arm_io.children
+                 if (child.value("compatible") or b"").find(b"qcom,csid-v3.1") >= 0), None)
+    if csid is None:
+        errors.append("/arm-io has no node compatible with qcom,csid-v3.1")
+    else:
+        reg = csid.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{csid.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xFDA08000 or size < 4:
+                errors.append(f"/arm-io/{csid.name}: the window must cover the CSID version at offset 0")
+        interrupts = csid.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{csid.name}/interrupts must be three 32-bit cells")
+        else:
+            cells = struct.unpack("<III", interrupts)
+            if cells[1] != 51 or cells[2] != 4:
+                errors.append(f"/arm-io/{csid.name}/interrupts must name SPI 51 with Apple cell 4")
+        cell = csid.value("cell-index")
+        if cell is None or len(cell) != 4 or struct.unpack("<I", cell)[0] != 0:
+            errors.append(f"/arm-io/{csid.name}/cell-index must be 0")
+        sensor = csid.value("sensor-name") or b""
+        if b"mot_imx230" not in sensor:
+            errors.append(f"/arm-io/{csid.name}/sensor-name must name mot_imx230")
+
 
 def dump(node: Node, depth: int = 0) -> None:
     tail = f"  [{len(node.props)} props, {len(node.children)} children]" if depth else ""
@@ -794,6 +823,14 @@ def self_test() -> int:
                        item.value_offset, b"")
                   for item in slim.props]
     expect_failure(encode(tree), "version word at offset 0", "SLIM window has no version word")
+
+    # The CSID version is offset 0. A zero-length window does not cover it.
+    tree = parse(good)
+    csid = tree.child("arm-io").child("csid@fda08000")
+    csid.props = [item if item.name != "reg" else
+                  Prop("reg", struct.pack("<QQ", 0xFDA08000, 0), item.value_offset, b"")
+                  for item in csid.props]
+    expect_failure(encode(tree), "CSID version at offset 0", "CSID window has no version word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

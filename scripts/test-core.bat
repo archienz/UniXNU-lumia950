@@ -30,6 +30,9 @@ rem       -o build/check-qce-core
 rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeSlim
 rem       drivers/NativeSlim/Test/check-slim-core.cpp drivers/NativeSlim/SlimCore.cpp
 rem       -o build/check-slim-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeCsid
+rem       drivers/NativeCsid/Test/check-csid-core.cpp drivers/NativeCsid/CsidCore.cpp
+rem       -o build/check-csid-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -82,3 +85,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeSlim ^
    drivers\NativeSlim\Test\check-slim-core.cpp drivers\NativeSlim\SlimCore.cpp ^
    /Fe:build\check-slim-core.exe /Fo:build\ || exit /b 1
 build\check-slim-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeCsid ^
+   drivers\NativeCsid\Test\check-csid-core.cpp drivers\NativeCsid\CsidCore.cpp ^
+   /Fe:build\check-csid-core.exe /Fo:build\ || exit /b 1
+build\check-csid-core.exe || exit /b 1

@@ -130,6 +130,12 @@ SLIM_WINDOWS = (
     (0xFE104000, 0x20000),  # slimbus_bam_physical
 )
 SLIM_INTERRUPT = 163
+# The CSI decoder. msm8992-camera.dtsi qcom,csid@fda08000, compatible
+# qcom,csid-v3.1. The hardware version is offset 0. The driver reads that
+# word. It does not write the reset at offset 0xC. CSID1, CSID2 and CSID3
+# are not emitted. The rear sensor is not a node.
+CSID_WINDOW = (0xFDA08000, 0x400)
+CSID_INTERRUPT = 51
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -394,6 +400,16 @@ def build_tree(
             ("cell-index", u32(1)),
         ],
     )
+    csid = node(
+        "csid@fda08000",
+        [
+            ("compatible", string("qcom,csid-v3.1", "qcom,csid")),
+            ("reg", u64(CSID_WINDOW[0]) + u64(CSID_WINDOW[1])),
+            ("interrupts", u32(0) + u32(CSID_INTERRUPT) + u32(4)),
+            ("cell-index", u32(0)),
+            ("sensor-name", string("mot_imx230")),
+        ],
+    )
     arm_io = node(
         "arm-io",
         [
@@ -404,7 +420,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid],
     )
 
     children = [

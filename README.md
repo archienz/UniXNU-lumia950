@@ -13,19 +13,28 @@ boot route, register maps, driver rungs, and checks.
 
 ### Changed
 
-- Kernel run [46161438350](https://github.com/archienz/UniXNU-lumia950/actions/runs/46161438350) built revision `82f9eca`. The image sha256 starts `ab8d5dca`. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.
-- `nm` of the unstripped image: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0. Display and GPU are in that link. Display publishes no framebuffer. The GPU has no microcode in the tree and publishes no service.
-- The same job compiled the BLSP2 BAM archive and eight identity archives: touch, PMIC arbiter, USB, crypto, SLIMbus, CSI, IPA, and the loudspeaker bus. The `nm` count for each of those names is 0. An archive log line that says `force_load` is the archive builder. `kernel.log` has no `force_load` line.
+- Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) built revision `d64060c`. The image sha256 starts `bc3a796b`. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.
+- `nm` of that unstripped image: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0. `qcom,msm-qgic2` is absent. Display and GPU are in that link. Display publishes no framebuffer. The GPU has no microcode in the tree and publishes no service.
+- The same job compiled the GICv2 archive. `archive-17` is `libNativeQgic2.a`. Its `force_load` line is the archive builder. `kernel.log` has no `force_load` line.
+- Run [46161438350](https://github.com/archienz/UniXNU-lumia950/actions/runs/46161438350) compiled the BLSP2 BAM archive and the eight earlier identity archives. Their `nm` count in both images is 0.
 
 ### New
 
-- GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. A kernel job has not compiled this reader.
+- GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) compiled the archive. `nm` of that image shows `NativeQgic2` 0. It is not on the force-load line.
 - The workflow-flag ADT is 15,444 bytes. The checker rejects 20 mutants.
 
 ### In progress
 
-- The next kernel job compiles the GICv2 reader. The reader is not on the force-load line.
+- PRNG, the CoreSight ETF, the JTAG fuse, the memory-mapped timer, and the CoreSight TPDM are written and host-tested. They are not on `main`. A kernel job has not compiled them.
 - Wi-Fi, the TAS2552 amplifier, the battery, and the image sensor have no driver.
+
+## Difference from upstream
+
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
+
+- `main` links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the BLSP2 BAM and GICv2.
+- Storage is built and is not in the linked image. The latest linked image is revision `d64060c`. It is not loaded. `example = true` remains.
+- Five more readers are local and are not on `main`: the PRNG, the CoreSight ETF, the JTAG fuse, the memory-mapped timer, and the CoreSight TPDM.
 
 ## The boot route
 
@@ -42,9 +51,11 @@ therefore plain files on that partition, launched from that menu:
 | `\EFI\UniXNU\Payloads\kernel.macho` | the kernel, from the kernel job's artifact | `scripts/stage-kernel.py` |
 | `\EFI\UniXNU\Payloads\kernel.macho.adt` | the device tree DarwinBoot hands the kernel | `scripts/make-lumia950-adt.py`, through the same script |
 
-Mu-Silicium is not the base: it has no MSM8992 target, and its installation model is an
-Android boot image that an Android bootloader loads with `fastboot`, which a Lumia does not
-have. Chainloading also keeps the experiment reversible — nothing is flashed.
+The stock Lumia UEFI does not speak fastboot. The Android install for this phone puts
+BootShim on EFIESP and chainloads LK2ND (`emmc_appsboot.mbn`). LK2ND then speaks Android
+fastboot. That mode is not EDL. EDL is the Qualcomm 9008 programmer. LK2ND is a second
+stage and does not replace the UEFI. This tree's menu is that UEFI launching
+`BOOTAA64.EFI`. Mu-Silicium has no MSM8992 target, so it is not this boot path.
 
 Two firmware services decide whether the menu can work. Both were measured on the 950 on
 2026-10-23:

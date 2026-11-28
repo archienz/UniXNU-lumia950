@@ -109,6 +109,14 @@ COMPONENTS = {
         "out": "native-csid",
         "include": ["drivers/NativeCsid"],
     },
+    "NativeIpa": {
+        # Rung 1 of the IPA: read the version at offset 0x20034 of ipa-base.
+        # The soft reset is not written and the clock is not enabled.
+        "sources": ["drivers/NativeIpa/NativeIpa.cpp",
+                    "drivers/NativeIpa/IpaCore.cpp"],
+        "out": "native-ipa",
+        "include": ["drivers/NativeIpa"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

@@ -673,6 +673,32 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if b"mot_imx230" not in sensor:
             errors.append(f"/arm-io/{csid.name}/sensor-name must name mot_imx230")
 
+    # NativeIpa reads the version at offset 0x20034 of ipa-base.
+    # A window of 0x20034 stops on that word. bam-base is not a second window.
+    ipa_node = next((child for child in arm_io.children
+                     if (child.value("compatible") or b"").find(b"qcom,ipa") >= 0), None)
+    if ipa_node is None:
+        errors.append("/arm-io has no node compatible with qcom,ipa")
+    else:
+        reg = ipa_node.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{ipa_node.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xFD4C0000 or size < 0x20038:
+                errors.append(f"/arm-io/{ipa_node.name}: the window must cover the IPA version at 0x20034")
+        interrupts = ipa_node.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{ipa_node.name}/interrupts must be three 32-bit cells")
+        else:
+            cells = struct.unpack("<III", interrupts)
+            if cells[1] != 301 or cells[2] != 4:
+                errors.append(f"/arm-io/{ipa_node.name}/interrupts must name SPI 301 with Apple cell 4")
+        hw_ver = ipa_node.value("hw-ver")
+        if hw_ver is None or len(hw_ver) != 4 or struct.unpack("<I", hw_ver)[0] != 3:
+            errors.append(f"/arm-io/{ipa_node.name}/hw-ver must be 3")
+
 
 def dump(node: Node, depth: int = 0) -> None:
     tail = f"  [{len(node.props)} props, {len(node.children)} children]" if depth else ""
@@ -831,6 +857,14 @@ def self_test() -> int:
                   Prop("reg", struct.pack("<QQ", 0xFDA08000, 0), item.value_offset, b"")
                   for item in csid.props]
     expect_failure(encode(tree), "CSID version at offset 0", "CSID window has no version word")
+
+    # The IPA version is offset 0x20034. A 0x20034 window stops on that word.
+    tree = parse(good)
+    ipa_node = tree.child("arm-io").child("ipa@fd4c0000")
+    ipa_node.props = [item if item.name != "reg" else
+                      Prop("reg", struct.pack("<QQ", 0xFD4C0000, 0x20034), item.value_offset, b"")
+                      for item in ipa_node.props]
+    expect_failure(encode(tree), "IPA version at 0x20034", "IPA window stops on the version word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

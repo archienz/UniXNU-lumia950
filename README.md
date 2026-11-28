@@ -257,6 +257,38 @@ The CSI decoder archive is not force-loaded.
 
 The kernel table has no CSI decoder row.
 
+The device tree has an IPA node.
+
+The IPA node name is `ipa@fd4c0000`.
+
+The IPA window is `0xfd4c0000` / `0x29000`.
+
+The device tree property `hw-ver` is 3.
+
+The value 3 selects IPA 2.0.
+
+The IPA 2.0 register base is offset `0x20000`.
+
+The version word is at offset `0x20034`.
+
+The IPA driver reads that register.
+
+All ones is an empty window.
+
+Zero is no register access.
+
+The IPA driver does not enable the clock.
+
+The IPA driver does not write the soft reset.
+
+The IPA driver does not write `COMP_CFG`.
+
+The BAM window is not mapped.
+
+The IPA archive is not force-loaded.
+
+The kernel table has no IPA row.
+
 ### 2. New parts
 
 The host tests give these results:
@@ -270,8 +302,9 @@ The host tests give these results:
 - The crypto core: 27 checks. All checks pass.
 - The SLIMbus core: 37 checks. All checks pass.
 - The CSI decoder core: 27 checks. All checks pass.
+- The IPA core: 30 checks. All checks pass.
 
-The device tree checker refuses 16 mutants.
+The device tree checker refuses 17 mutants.
 
 The validate job does not run the touch host test.
 
@@ -284,6 +317,8 @@ The validate job does not run the crypto host test.
 The validate job does not run the SLIMbus host test.
 
 The validate job does not run the CSI decoder host test.
+
+The validate job does not run the IPA host test.
 
 The validate job passed for revision `8881e2d`.
 
@@ -408,6 +443,10 @@ The kernel job has not compiled the SLIMbus driver.
 The CSI decoder driver is in this repository.
 
 The kernel job has not compiled the CSI decoder driver.
+
+The IPA driver is in this repository.
+
+The kernel job has not compiled the IPA driver.
 
 The image sensor has no driver.
 
@@ -572,13 +611,14 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (14516 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`); not yet handed to a kernel |
+| ADT | generated and checked on the host (14764 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`, IPA `0xfd4c0000`/`0x29000`); not yet handed to a kernel |
 | Touch (`NativeRmi4`) | rung 1: reads QUP version, config, state and I2C status. Does not start a transfer and does not read the RMI4 device. The archive line is in `board.toml`. The archive is not force-loaded and the kernel table has no row for it. Host test: 31 checks. The kernel job has not compiled this driver. Never run on hardware |
 | PMIC arbiter (`NativeSpmi`) | rung 1: reads `PMIC_ARB_VERSION` at offset 0 of `0xfc4cf000`. Does not write a command and does not read the PMI8994 fuel gauge. The archive is not force-loaded and the kernel table has no row for it. Host test: 16 checks. The kernel job has not compiled this driver. Never run on hardware |
 | USB (`NativeDwc3`) | rung 1: reads `GSNPSID` at offset `0xc120` of `0xf9200000` / `0xfc000`. Does not subtract `0xc100`, does not reset the core, does not write the PHY, and does not set VBUS. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
 | Crypto (`NativeQce`) | rung 1: reads `CRYPTO_VERSION_REG` at offset `0x1a000` of `0xfd440000` / `0x20000`, then `CRYPTO_ENGINES_AVAIL` at `0x1a108`. Does not enable the clock, does not write `GOPROC`, and does not program the BAM. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
 | SLIMbus (`NativeSlim`) | rung 1: reads the version word at offset 0 of `0xfe12f000` / `0x2c000`. A non-zero high half is the generation. Does not read `NGD_STATUS`, does not write `NGD_CFG`, does not program the BAM, and does not address the TAS2552 loudspeaker. The archive is not force-loaded and the kernel table has no row for it. Host test: 37 checks. The kernel job has not compiled this driver. Never run on hardware |
 | CSI decoder (`NativeCsid`) | rung 1: reads the version at offset 0 of `0xfda08000` / `0x400`. `0x30010000` is the v3.1 table version. Does not enable the clock, does not write the reset, and does not read the `mot_imx230` sensor. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
+| IPA (`NativeIpa`) | rung 1: reads the version at offset `0x20034` of `0xfd4c0000` / `0x29000`. Device-tree `hw-ver` 3 selects that IPA 2.0 base. Zero and all ones stop the read. Does not enable the clock, does not write the soft reset, and does not write `COMP_CFG`. The BAM window is not mapped. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
 | XNU kernel | revision `176d4a2` linked and merged ([run 46156069484](https://github.com/archienz/UniXNU-lumia950/actions/runs/46156069484)): arm64 Mach-O, sha256 `457afb6a…`, 9 components, 12882 bindings. `nm` of `mach.development.bcm2837.unstripped` shows `NativeAdreno418` and `NativeMdss`. The image contains `qcom,kgsl-3d0` and `qcom,mdss_mdp`. It does not contain `NativeSdhci` or `qcom,msm8994-sdhci`. The validate job on that run failed because `CONFIG_XNU_NATIVE_SDHCI` was absent. The defconfig now sets that key to `n`. That value does not force-load the storage archive. Revision `8881e2d` (sha256 `d67bec05…`) did not contain these two drivers. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -601,7 +641,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Crypto core logic (27 checks) | same runner: the seventh block compiles and runs `check-qce-core` | all pass on the host. The validate job does not run this test |
 | SLIMbus core logic (37 checks) | same runner: the eighth block compiles and runs `check-slim-core` | all pass on the host. The validate job does not run this test |
 | CSI decoder core logic (27 checks) | same runner: the ninth block compiles and runs `check-csid-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 16 mutants are rejected |
+| IPA core logic (30 checks) | same runner: the tenth block compiles and runs `check-ipa-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 17 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -769,6 +810,12 @@ lumia950/
     NativeCsid.{h,cpp}              IOKit driver: read the version, do not write the reset
     Info.plist                      match string `qcom,csid-v3.1`; not a kernel-table row
     Test/check-csid-core.cpp        host test for the core
+  drivers/NativeIpa/               the IPA, bring-up rung 1
+    BoardConstants.h                ipa-base 0xfd4c0000/0x29000; version at 0x20034
+    IpaCore.{h,cpp}                 access check; zero and all ones stop the read
+    NativeIpa.{h,cpp}               IOKit driver: read the version, do not write the soft reset
+    Info.plist                      match string `qcom,ipa`; not a kernel-table row
+    Test/check-ipa-core.cpp         host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -1286,6 +1333,35 @@ is 0 and its CSID index is 0. `qcom,csi-lane-assign` on that sensor and on
 CSID0 is `0x0423`. The front camera node and the iris camera node are
 `status = "disabled"`. This driver does not write the lane assign and it
 does not read the sensor.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
+
+## The IPA
+
+`msm8992.dtsi` names the block `qcom,ipa@fd4c0000`, compatible `qcom,ipa`.
+The `ipa-base` window is `0xfd4c0000` / `0x29000`. The `bam-base` window is
+`0xfd4c4000` / `0x15820`. The core interrupt is GIC SPI 301. The BAM
+interrupt is GIC SPI 300. `qcom,ipa-hw-ver` is 3. `msm_ipa.h` names 3
+`IPA_HW_v2_0` and names 5 `IPA_HW_v2_5`. `qcom,ipa-hw-mode` is 0.
+`qcom,ee` is 2. The clock name is `core_clk`.
+
+`ipa_reg.h` puts `IPA_REG_BASE_OFST_v2_0` at `0x20000` and
+`IPA_VERSION_OFST` at `0x34`. The word this rung reads is therefore offset
+`0x20034` of `ipa-base`. `IPA_COMP_HW_VERSION_OFST` is `0x30` and is not
+that read. `IPA_COMP_SW_RESET_OFST` is `0x3c`. `IPA_COMP_CFG_OFST` is
+`0x38`. `IPA_REG_BASE_OFST_v2_5` is `0x40000`, and that base puts the
+version word outside this window.
+
+`ipa_init` enables the clock and maps `ipa-base` plus `0x20000`.
+`ipa_init_hw` then writes 1 and 0 to the soft reset, writes 1 to
+`COMP_CFG`, and reads the version. A version word of 0 returns `-EFAULT`.
+The header does not publish a generation field in that word. All ones is
+an empty window. `NativeIpa` maps the device-tree window and reads offset
+`0x20034`. It does not map from base plus `0x20000`, because that map
+extends past `0x29000`. It does not map `bam-base`. It does not enable
+the clock. It does not write the soft reset or `COMP_CFG`.
 
 The archive is listed in `board.toml`. It is not on the force-load line, and
 the kernel table has no row for it. The kernel job has not compiled this

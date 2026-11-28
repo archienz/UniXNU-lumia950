@@ -136,6 +136,14 @@ SLIM_INTERRUPT = 163
 # are not emitted. The rear sensor is not a node.
 CSID_WINDOW = (0xFDA08000, 0x400)
 CSID_INTERRUPT = 51
+# The IPA. msm8992.dtsi qcom,ipa@fd4c0000, compatible qcom,ipa.
+# qcom,ipa-hw-ver 3 is IPA_HW_v2_0 and selects register base 0x20000.
+# The version word is offset 0x34 from that base, so 0x20034 in this
+# window. The driver reads that word. It does not map bam-base and it
+# does not write the soft reset at 0x2003c.
+IPA_WINDOW = (0xFD4C0000, 0x29000)
+IPA_INTERRUPT = 301
+IPA_HW_VER = 3
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -410,6 +418,15 @@ def build_tree(
             ("sensor-name", string("mot_imx230")),
         ],
     )
+    ipa = node(
+        "ipa@fd4c0000",
+        [
+            ("compatible", string("qcom,ipa")),
+            ("reg", u64(IPA_WINDOW[0]) + u64(IPA_WINDOW[1])),
+            ("interrupts", u32(0) + u32(IPA_INTERRUPT) + u32(4)),
+            ("hw-ver", u32(IPA_HW_VER)),
+        ],
+    )
     arm_io = node(
         "arm-io",
         [
@@ -420,7 +437,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa],
     )
 
     children = [

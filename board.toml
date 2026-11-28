@@ -60,6 +60,10 @@ archives = [
   # force-loaded and it has no KernelConfigTables personality. The driver
   # reads the version at offset 0 of CSID0. It does not write the reset.
   "build-arm-driver.py NativeCsid",
+  # Rung 1 of the IPA. The archive is built. It is not force-loaded and
+  # it has no KernelConfigTables personality. The driver reads the version
+  # at offset 0x20034 of ipa-base. It does not write the soft reset.
+  "build-arm-driver.py NativeIpa",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

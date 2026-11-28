@@ -61,13 +61,15 @@ A set bit 31 on a command root means the root is off.
 
 Neither driver writes a clock bit.
 
-The storage archive is force-loaded.
+The storage archive is built.
+
+The storage archive is not force-loaded.
+
+`IOBlockStorageDevice` is not in the kernel link.
 
 The GPU archive is force-loaded.
 
 The display archive is force-loaded.
-
-The kernel table matches `qcom,msm8994-sdhci`.
 
 The kernel table matches `qcom,kgsl-3d0`.
 
@@ -255,9 +257,25 @@ The second build pass applies `native-aes-personality.patch` again.
 
 A second patch had changed that same hunk.
 
-The three driver rows are now inside `native-aes-personality.patch`.
+The GPU row and the display row are inside `native-aes-personality.patch`.
 
-The kernel job has not linked the three force-loaded drivers.
+Kernel job [46154583470](https://github.com/archienz/UniXNU-lumia950/actions/runs/46154583470) failed at the link.
+
+The missing symbols belong to `IOBlockStorageDevice`.
+
+That class is in the kernelcache kext `IOStorageFamily`.
+
+The kernel link does not contain that class.
+
+The storage archive is not on the force-load line.
+
+The kernel table has no storage row.
+
+The GPU archive stays force-loaded.
+
+The display archive stays force-loaded.
+
+The kernel job has not linked those two drivers.
 
 A personality in the kernel table does not mean the driver runs.
 
@@ -454,7 +472,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | PMIC arbiter (`NativeSpmi`) | rung 1: reads `PMIC_ARB_VERSION` at offset 0 of `0xfc4cf000`. Does not write a command and does not read the PMI8994 fuel gauge. The archive is not force-loaded and the kernel table has no row for it. Host test: 16 checks. The kernel job has not compiled this driver. Never run on hardware |
 | USB (`NativeDwc3`) | rung 1: reads `GSNPSID` at offset `0xc120` of `0xf9200000` / `0xfc000`. Does not subtract `0xc100`, does not reset the core, does not write the PHY, and does not set VBUS. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
 | Crypto (`NativeQce`) | rung 1: reads `CRYPTO_VERSION_REG` at offset `0x1a000` of `0xfd440000` / `0x20000`, then `CRYPTO_ENGINES_AVAIL` at `0x1a108`. Does not enable the clock, does not write `GOPROC`, and does not program the BAM. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
-| XNU kernel | revision `8881e2d` linked and merged ([run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761)): arm64 Mach-O, sha256 `d67bec05…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The GPU archive sha256 starts with `e98d86a9` and contains the clock-branch reads. The display archive was built from the same revision. This job did not prove those reads are inside the image. Later source force-loads NativeSdhci, NativeAdreno418 and NativeMdss. Kernel run 46152913806 failed while applying the personality patch, before the link. That link is not in this image. Not loaded |
+| XNU kernel | revision `8881e2d` linked and merged ([run 46151694761](https://github.com/archienz/UniXNU-lumia950/actions/runs/46151694761)): arm64 Mach-O, sha256 `d67bec05…`, 9 components, 12882 bindings. The overlay defines `arm64_platform_sleep_hook` and `ml_arm_sleep` calls it when it is set. The GPU archive sha256 starts with `e98d86a9` and contains the clock-branch reads. The display archive was built from the same revision. This job did not prove those reads are inside the image. Later source force-loads NativeAdreno418 and NativeMdss. NativeSdhci is not on that line. Kernel run 46152913806 failed while applying the personality patch, before the link. Kernel run 46154583470 reached the link and failed: `IOBlockStorageDevice` is not in the kernel. That link is not in this image. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -541,7 +559,7 @@ patches, which the kit publishes only for 10063 and which add the sparse-index A
 checks for and the early-initializer marker it uses when one is configured; and
 `vfs-getvfs-with-vfsops` adds the one symbol the 16.7.16 APFS imports that the published
 source lacks — the cache reports `xnu-8796.142.1.703.8`, which Apple has not published, and
-the function is 10063's, unchanged. `platform-sleep-hook` defines `arm64_platform_sleep_hook` in `osfmk/arm64/cpu.c` and calls it from `ml_arm_sleep` when a driver has set it. ArmCpu references that symbol, and this XNU line did not define it. `arm_init_cpu` here takes one argument. The replaced `native-aes-personality` patch adds the NativeSdhci, NativeAdreno418 and NativeMdss rows to `gIOKernelConfigTables`, each guarded by its `XNU_NATIVE_*` flag. A separate patch on that same hunk failed the second build pass of run 46152913806. The 16.x kernel script passes those three flags into `KernelConfigTables.cpo`. `skip.txt` names the eight this line has no mechanism
+the function is 10063's, unchanged. `platform-sleep-hook` defines `arm64_platform_sleep_hook` in `osfmk/arm64/cpu.c` and calls it from `ml_arm_sleep` when a driver has set it. ArmCpu references that symbol, and this XNU line did not define it. `arm_init_cpu` here takes one argument. The replaced `native-aes-personality` patch adds the NativeAdreno418 and NativeMdss rows to `gIOKernelConfigTables`, each guarded by its `XNU_NATIVE_*` flag. NativeSdhci has no row. A separate patch on that same hunk failed the second build pass of run 46152913806. Kernel run 46154583470 then failed at link because `IOBlockStorageDevice` is not in the kernel. The 16.x kernel script passes the GPU and display flags into `KernelConfigTables.cpo`. `skip.txt` names the eight this line has no mechanism
 for, each with its reason: no page-guard zones, no SPTM pmap, no exclave owner chain, no
 boot-progress console, and the cryptex view that continues the skipped GPU addon mount.
 The build prints every skip and refuses a skip list that names a
@@ -704,28 +722,15 @@ writes loudly, rather than accepting and dropping them.
 
 ### Linking it into the kernel
 
-The kernel build needs three things this repository cannot provide on its own:
-
-1. The archive, from `scripts/build-arm-driver.py NativeSdhci` (listed in
-   `[kernel] archives`).
-2. `XNU_NATIVE_SDHCI=1`, which `CONFIG_XNU_NATIVE_SDHCI=y` in the defconfig produces.
-3. A personality in `iokit/KernelConfigTables.cpp`, applied as a patch:
-
-```c
-#if defined(XNU_NATIVE_SDHCI) && XNU_NATIVE_SDHCI
-    ",{"
-    " 'IOClass' = NativeSdhci;"
-    " 'IOProviderClass' = IOPlatformDevice;"
-    " 'IONameMatch' = 'qcom,msm8994-sdhci';"
-    " 'IOProbeScore' = 1000:32;"
-    "}"
-#endif
-```
-
-and the archive itself through `-Wl,-force_load` so the linker keeps the class. The defconfig
-force-loads `libNativeSdhci.a`, and the replaced `native-aes-personality.patch` adds the row above.
-`IODTCompareNubName` matches `IONameMatch` against `compatible`, so `qcom,msm8994-sdhci`
-matches the ADT node. The kernel job has not compiled this link.
+The archive is listed in `[kernel] archives`. A force-load and a personality row
+would keep the class in the kernel. Neither is set. `IODTCompareNubName` matches
+`IONameMatch` against `compatible`, so `qcom,msm8994-sdhci` would match the ADT
+node. Kernel run 46154583470 reached that link and stopped.
+`NativeSdhci` references `IOBlockStorageDevice`. That class is inside the kernelcache
+kext `IOStorageFamily`. It is not a symbol of the kernel link. The defconfig does not
+force-load `libNativeSdhci.a`, and `native-aes-personality.patch` has no storage row.
+`libNativeAdreno418.a` and `libNativeMdss.a` stay on the force-load line. The kernel
+job has not linked those two archives.
 
 ## The ADT node
 

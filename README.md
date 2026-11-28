@@ -557,27 +557,10 @@ writes loudly, rather than accepting and dropping them.
 
 ### Linking it into the kernel
 
-The kernel build needs three things this repository cannot provide on its own:
-
-1. The archive, from `scripts/build-arm-driver.py NativeSdhci` (listed in
-   `[kernel] archives`).
-2. `XNU_NATIVE_SDHCI=1`, which `CONFIG_XNU_NATIVE_SDHCI=y` in the defconfig produces.
-3. A personality in `iokit/KernelConfigTables.cpp`, applied as a patch:
-
-```c
-#if defined(XNU_NATIVE_SDHCI) && XNU_NATIVE_SDHCI
-    ",{"
-    " 'IOClass' = NativeSdhci;"
-    " 'IOProviderClass' = IOPlatformDevice;"
-    " 'IONameMatch' = 'qcom,msm8994-sdhci';"
-    " 'IOProbeScore' = 1000:32;"
-    "}"
-#endif
-```
-
-and the archive itself through `-Wl,-force_load` so the linker keeps the class.
-`IODTCompareNubName` matches `IONameMatch` against `compatible`, so `qcom,msm8994-sdhci`
-would match the ADT node. Kernel run 46154583470 reached that link and stopped.
+The archive is listed in `[kernel] archives`. A force-load and a personality row
+would keep the class in the kernel. Neither is set. `IODTCompareNubName` matches
+`IONameMatch` against `compatible`, so `qcom,msm8994-sdhci` would match the ADT
+node. Kernel run 46154583470 reached that link and stopped.
 `NativeSdhci` references `IOBlockStorageDevice`. That class is inside the kernelcache
 kext `IOStorageFamily`. It is not a symbol of the kernel link. The defconfig does not
 force-load `libNativeSdhci.a`, and `native-aes-personality.patch` has no storage row.

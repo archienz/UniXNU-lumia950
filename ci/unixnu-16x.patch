@@ -613,15 +613,15 @@ index 0000000..8fd5ce1
 + ifeq ($(PRE_LTO),1)
 diff --git a/patches/xnu-8796/native-aes-personality.patch b/patches/xnu-8796/native-aes-personality.patch
 new file mode 100644
-index 0000000..a339104
+index 0000000..f20de43
 --- /dev/null
 +++ b/patches/xnu-8796/native-aes-personality.patch
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,69 @@
 +diff --git a/iokit/KernelConfigTables.cpp b/iokit/KernelConfigTables.cpp
 +index 0dc07de..a556094 100644
 +--- a/iokit/KernelConfigTables.cpp
 ++++ b/iokit/KernelConfigTables.cpp
-+@@ -56,4 +56,72 @@ const char * gIOKernelConfigTables =
++@@ -56,4 +56,64 @@ const char * gIOKernelConfigTables =
 +     "     'IOProviderClass' = IOPlatformExpertDevice;"
 +     "     'IOProbeScore'    = 0:32;"
 +     "   }"
@@ -667,14 +667,6 @@ index 0000000..a339104
 ++    "     'IOMatchCategory' = NativeUfsRoot;"
 ++    "     'IOProviderClass' = IOPlatformExpertDevice;"
 ++    "     'IOProbeScore'    = 500:32;"
-++    "   }"
-++#endif
-++#if defined(XNU_NATIVE_SDHCI) && XNU_NATIVE_SDHCI
-++    "   ,{"
-++    "     'IOClass'         = NativeSdhci;"
-++    "     'IOProviderClass' = IOPlatformDevice;"
-++    "     'IONameMatch'     = 'qcom,msm8994-sdhci';"
-++    "     'IOProbeScore'    = 1000:32;"
 ++    "   }"
 ++#endif
 ++#if defined(XNU_NATIVE_ADRENO418) && XNU_NATIVE_ADRENO418
@@ -2276,13 +2268,10 @@ index 394299b..d3117be 100755
 diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh
 --- a/scripts/build-xnu-4k-baseline.sh
 +++ b/scripts/build-xnu-4k-baseline.sh
-@@ -237,5 +237,14 @@ fi
+@@ -237,5 +237,11 @@ fi
  if [ "$NATIVE_VIRTIO_CONSOLE" = 1 ]; then
    PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_VIRTIO_CONSOLE=1"
  fi
-+if [ "${XNU_NATIVE_SDHCI:-0}" = 1 ]; then
-+  PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_SDHCI=1"
-+fi
 +if [ "${XNU_NATIVE_ADRENO418:-0}" = 1 ]; then
 +  PERSONALITY_CFLAGS="$PERSONALITY_CFLAGS -DXNU_NATIVE_ADRENO418=1"
 +fi

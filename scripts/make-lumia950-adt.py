@@ -173,6 +173,11 @@ PRNG_WINDOW = (0xF9BFF000, 0x200)
 # does not write LAR at offset 0xFB0. The ETR at 0xfc326000 shares the
 # compatible and is not emitted. Its BAM at 0xfc37c000 is not emitted.
 TMC_WINDOW = (0xFC325000, 0x1000)
+# The JTAG fuse. msm8992.dtsi jtagfuse@fc4be024, compatible
+# qcom,jtag-fuse. The window is 0xfc4be024 / 0x8. OEM_CONFIG1 is offset
+# 4. The driver reads that word and OEM_CONFIG0. It does not write the
+# fuse. arm,coresight-fuse names the same address and is not emitted.
+JTAG_FUSE_WINDOW = (0xFC4BE024, 0x8)
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -440,6 +445,13 @@ def build_tree(
             ("clock-names", string("core_clk", "core_a_clk")),
         ],
     )
+    jtag_fuse = node(
+        "jtagfuse@fc4be024",
+        [
+            ("compatible", string("qcom,jtag-fuse")),
+            ("reg", u64(JTAG_FUSE_WINDOW[0]) + u64(JTAG_FUSE_WINDOW[1])),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -504,7 +516,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse],
     )
 
     children = [

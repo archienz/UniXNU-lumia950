@@ -56,6 +56,10 @@ rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeTmc
 rem       drivers/NativeTmc/Test/check-tmc-core.cpp
 rem       drivers/NativeTmc/TmcCore.cpp
 rem       -o build/check-tmc-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeJtagFuse
+rem       drivers/NativeJtagFuse/Test/check-fuse-core.cpp
+rem       drivers/NativeJtagFuse/FuseCore.cpp
+rem       -o build/check-fuse-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -143,3 +147,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeTmc ^
    drivers\NativeTmc\Test\check-tmc-core.cpp drivers\NativeTmc\TmcCore.cpp ^
    /Fe:build\check-tmc-core.exe /Fo:build\ || exit /b 1
 build\check-tmc-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeJtagFuse ^
+   drivers\NativeJtagFuse\Test\check-fuse-core.cpp drivers\NativeJtagFuse\FuseCore.cpp ^
+   /Fe:build\check-fuse-core.exe /Fo:build\ || exit /b 1
+build\check-fuse-core.exe || exit /b 1

@@ -651,6 +651,26 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if b"core_clk" not in clocks or b"core_a_clk" not in clocks:
             errors.append(f"/arm-io/{tmc.name}/clock-names must name core_clk and core_a_clk")
 
+    # NativeJtagFuse reads OEM_CONFIG1 at offset 4. A 4-byte window stops
+    # on that word. The CoreSight fuse names the same address and is not
+    # a second node.
+    fuse = next((child for child in arm_io.children
+                 if child.name == "jtagfuse@fc4be024"), None)
+    if fuse is None:
+        errors.append("/arm-io has no jtagfuse@fc4be024 node")
+    else:
+        compatible = fuse.value("compatible") or b""
+        if b"qcom,jtag-fuse" not in compatible:
+            errors.append(f"/arm-io/{fuse.name}/compatible must name qcom,jtag-fuse")
+        reg = fuse.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{fuse.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xFC4BE024 or size < 8:
+                errors.append(f"/arm-io/{fuse.name}: the window must cover JTAG fuse config1 at 0x4")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -1028,6 +1048,14 @@ def self_test() -> int:
                       Prop("reg", struct.pack("<QQ", 0xFC325000, 0xFC8), item.value_offset, b"")
                       for item in tmc_node.props]
     expect_failure(encode(tree), "TMC DEVID at 0xFC8", "TMC window stops on DEVID")
+
+    # OEM_CONFIG1 is offset 4. A 4-byte window stops on that word.
+    tree = parse(good)
+    fuse_node = tree.child("arm-io").child("jtagfuse@fc4be024")
+    fuse_node.props = [item if item.name != "reg" else
+                       Prop("reg", struct.pack("<QQ", 0xFC4BE024, 4), item.value_offset, b"")
+                       for item in fuse_node.props]
+    expect_failure(encode(tree), "JTAG fuse config1 at 0x4", "JTAG fuse window stops on config 1")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

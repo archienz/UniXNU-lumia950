@@ -22,7 +22,8 @@ boot route, register maps, driver rungs, and checks.
 - GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. A kernel job has not compiled this reader.
 - PRNG reads `PRNG_CONFIG` at offset `0x104`. Bit 1 is the hardware enable. Host checks: 21. A kernel job has not compiled this reader.
 - CoreSight ETF reads `DEVID` at offset `0xFC8`. Bits 6–7 are the config type. Host checks: 28. A kernel job has not compiled this reader.
-- The workflow-flag ADT is 15,880 bytes. The checker rejects 22 mutants.
+- JTAG fuse reads `OEM_CONFIG0` and `OEM_CONFIG1`. Host checks: 26. A kernel job has not compiled this reader.
+- The workflow-flag ADT is 16,048 bytes. The checker rejects 23 mutants.
 
 ### In progress
 
@@ -182,10 +183,10 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (15880 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`, IPA `0xfd4c0000`/`0x29000`, loudspeaker bus `0xf9924000`/`0x1000`, BLSP2 BAM `0xf9944000`/`0x19000`, PRNG `0xf9bff000`/`0x200`, CoreSight ETF `0xfc325000`/`0x1000`); not yet handed to a kernel |
+| ADT | generated and checked on the host (16048 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`, IPA `0xfd4c0000`/`0x29000`, loudspeaker bus `0xf9924000`/`0x1000`, BLSP2 BAM `0xf9944000`/`0x19000`, PRNG `0xf9bff000`/`0x200`, CoreSight ETF `0xfc325000`/`0x1000`, JTAG fuse `0xfc4be024`/`0x8`); not yet handed to a kernel |
 | Touch, PMIC arbiter, USB, crypto, SLIMbus, CSI, IPA, loudspeaker bus | Archives compiled by run 46161438350. `nm` count in the `82f9eca` image is 0. Host checks: 31, 16, 30, 27, 37, 27, 30, 23 |
 | BLSP2 BAM | Archive compiled by run 46161438350. `nm` count is 0. Host checks: 28 |
-| GICv2, PRNG, CoreSight ETF | Local readers. Host checks: 20, 21, 28. A kernel job has not compiled them |
+| GICv2, PRNG, CoreSight ETF, JTAG fuse | Local readers. Host checks: 20, 21, 28, 26. A kernel job has not compiled them |
 | XNU kernel | Latest linked image is revision `82f9eca`, [run 46161438350](https://github.com/archienz/UniXNU-lumia950/actions/runs/46161438350). sha256 `ab8d5dca…`, 56,201,216 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -215,7 +216,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | GICv2 distributor core logic (20 checks) | same runner: the thirteenth block compiles and runs `check-gic-core` | all pass on the host. The validate job does not run this test |
 | PRNG core logic (21 checks) | same runner: the fourteenth block compiles and runs `check-prng-core` | all pass on the host. The validate job does not run this test |
 | CoreSight ETF core logic (28 checks) | same runner: the fifteenth block compiles and runs `check-tmc-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 22 mutants are rejected |
+| JTAG fuse core logic (26 checks) | same runner: the sixteenth block compiles and runs `check-fuse-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 23 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -419,6 +421,12 @@ lumia950/
     NativeTmc.{h,cpp}               IOKit driver: read DEVID, do not write TMC_CTL
     Info.plist                      match string `tmc@fc325000`; not a kernel-table row
     Test/check-tmc-core.cpp         host test for the core
+  drivers/NativeJtagFuse/          the JTAG fuse, bring-up rung 1
+    BoardConstants.h                window 0xfc4be024/0x8; config words at 0 and 4
+    FuseCore.{h,cpp}                v1 disable bits; all ones stops
+    NativeJtagFuse.{h,cpp}          IOKit driver: read the fuse, do not write it
+    Info.plist                      match string `qcom,jtag-fuse`; not a kernel-table row
+    Test/check-fuse-core.cpp        host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -1064,6 +1072,22 @@ driver.
 ETR, and 2 is ETF. `NativeTmc` reads offset `0xFC8` only. All ones is an
 empty window. A zero word is ETB. The driver does not write `LAR` or
 `TMC_CTL`. The match string is the node name `tmc@fc325000`.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
+
+## The JTAG fuse
+
+`msm8992.dtsi` names the fuse `jtagfuse@fc4be024`, compatible
+`qcom,jtag-fuse`. The window is `0xfc4be024` / `0x8`.
+
+`OEM_CONFIG0` is offset 0 and `OEM_CONFIG1` is offset 4. Bit 21 of the
+first word is the all-debug disable. Bits 0, 1, 2, 3 and 8 of the second
+word are the apps and DAP disable bits. `NativeJtagFuse` reads those two
+words. All ones in either word stops the read. A zero pair has those bits
+clear. The driver does not write the fuse. `arm,coresight-fuse` names the
+same address and is not a second node.
 
 The archive is listed in `board.toml`. It is not on the force-load line, and
 the kernel table has no row for it. The kernel job has not compiled this

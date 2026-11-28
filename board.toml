@@ -60,9 +60,9 @@ archives = [
   # personality matches csid@fda08000. The driver reads the version at
   # offset 0 of CSID0. It does not write the reset.
   "build-arm-driver.py NativeCsid",
-  # Rung 1 of the IPA. The archive is built. It is not force-loaded and
-  # it has no KernelConfigTables personality. The driver reads the version
-  # at offset 0x20034 of ipa-base. It does not write the soft reset.
+  # Rung 1 of the IPA. The archive is force-loaded and the personality
+  # matches ipa@fd4c0000. The driver reads the version at offset 0x20034
+  # of ipa-base. It does not write the soft reset.
   "build-arm-driver.py NativeIpa",
   # Rung 1 of the loudspeaker I2C controller. The archive is force-loaded
   # and the personality matches i2c@f9924000. The driver reads the QUP

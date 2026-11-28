@@ -80,9 +80,9 @@ archives = [
   # matches rng@f9bff000. The driver reads PRNG_CONFIG at offset 0x104.
   # It does not write the LFSR.
   "build-arm-driver.py NativePrng",
-  # Rung 1 of the CoreSight ETF. The archive is built. It is not
-  # force-loaded and it has no KernelConfigTables personality. The driver
-  # reads DEVID at offset 0xFC8. It does not write LAR or TMC_CTL.
+  # Rung 1 of the CoreSight ETF. The archive is force-loaded and the
+  # personality matches tmc@fc325000. The driver reads DEVID at offset
+  # 0xFC8. It does not write LAR or TMC_CTL.
   "build-arm-driver.py NativeTmc",
   # Rung 1 of the JTAG fuse. The archive is built. It is not force-loaded
   # and it has no KernelConfigTables personality. The driver reads the

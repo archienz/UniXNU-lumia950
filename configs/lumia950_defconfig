@@ -69,6 +69,10 @@ CONFIG_XNU_NATIVE_QGIC2=y
 # matches rng@f9bff000. The driver reads PRNG_CONFIG at offset 0x104.
 # It does not write the LFSR.
 CONFIG_XNU_NATIVE_PRNG=y
+# Rung 1 of the CoreSight ETF. The archive is force-loaded and the
+# personality matches tmc@fc325000. The driver reads DEVID at offset 0xFC8.
+# It does not write LAR or TMC_CTL.
+CONFIG_XNU_NATIVE_TMC=y
 
 # ArmCpu is only accepted with the real source crypto provider, and the kernel
 # link expects the namespaced corecrypto archive that the builders above make.
@@ -109,7 +113,9 @@ CONFIG_XNU_BUILD_ARCHIVES=y
 # The driver reads GIC_DIST_CTR and does not write GIC_DIST_CTRL.
 # The PRNG archive is on this line. Its personality matches rng@f9bff000.
 # The driver reads PRNG_CONFIG and does not write the LFSR.
-CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a -Wl,-force_load,{tree}/build/native-slim/libNativeSlim.a -Wl,-force_load,{tree}/build/native-csid/libNativeCsid.a -Wl,-force_load,{tree}/build/native-ipa/libNativeIpa.a -Wl,-force_load,{tree}/build/native-blsp-bam/libNativeBlspBam.a -Wl,-force_load,{tree}/build/native-qgic2/libNativeQgic2.a -Wl,-force_load,{tree}/build/native-prng/libNativePrng.a"
+# The CoreSight ETF archive is on this line. Its personality matches
+# tmc@fc325000. The driver reads DEVID and does not write LAR or TMC_CTL.
+CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/native-legacy-display/libNativeLegacyDisplay.a -Wl,-force_load,{tree}/build/native-adreno418/libNativeAdreno418.a -Wl,-force_load,{tree}/build/native-mdss/libNativeMdss.a -Wl,-force_load,{tree}/build/native-usb-bam/libNativeUsbBam.a -Wl,-force_load,{tree}/build/native-dwc3/libNativeDwc3.a -Wl,-force_load,{tree}/build/native-rmi4/libNativeRmi4.a -Wl,-force_load,{tree}/build/native-speaker-bus/libNativeSpeakerBus.a -Wl,-force_load,{tree}/build/native-spmi/libNativeSpmi.a -Wl,-force_load,{tree}/build/native-qce/libNativeQce.a -Wl,-force_load,{tree}/build/native-slim/libNativeSlim.a -Wl,-force_load,{tree}/build/native-csid/libNativeCsid.a -Wl,-force_load,{tree}/build/native-ipa/libNativeIpa.a -Wl,-force_load,{tree}/build/native-blsp-bam/libNativeBlspBam.a -Wl,-force_load,{tree}/build/native-qgic2/libNativeQgic2.a -Wl,-force_load,{tree}/build/native-prng/libNativePrng.a -Wl,-force_load,{tree}/build/native-tmc/libNativeTmc.a"
 
 # The Data volume is a RAM block until the eMMC write path exists.
 # CONFIG_XNU_NATIVE_RAM_BLOCK is not set

@@ -613,15 +613,15 @@ index 0000000..8fd5ce1
 + ifeq ($(PRE_LTO),1)
 diff --git a/patches/xnu-8796/native-aes-personality.patch b/patches/xnu-8796/native-aes-personality.patch
 new file mode 100644
-index 0000000..21e8875
+index 0000000..a339104
 --- /dev/null
 +++ b/patches/xnu-8796/native-aes-personality.patch
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,77 @@
 +diff --git a/iokit/KernelConfigTables.cpp b/iokit/KernelConfigTables.cpp
 +index 0dc07de..a556094 100644
 +--- a/iokit/KernelConfigTables.cpp
 ++++ b/iokit/KernelConfigTables.cpp
-+@@ -56,4 +56,48 @@ const char * gIOKernelConfigTables =
++@@ -56,4 +56,72 @@ const char * gIOKernelConfigTables =
 +     "     'IOProviderClass' = IOPlatformExpertDevice;"
 +     "     'IOProbeScore'    = 0:32;"
 +     "   }"
@@ -667,6 +667,30 @@ index 0000000..21e8875
 ++    "     'IOMatchCategory' = NativeUfsRoot;"
 ++    "     'IOProviderClass' = IOPlatformExpertDevice;"
 ++    "     'IOProbeScore'    = 500:32;"
+++    "   }"
+++#endif
+++#if defined(XNU_NATIVE_SDHCI) && XNU_NATIVE_SDHCI
+++    "   ,{"
+++    "     'IOClass'         = NativeSdhci;"
+++    "     'IOProviderClass' = IOPlatformDevice;"
+++    "     'IONameMatch'     = 'qcom,msm8994-sdhci';"
+++    "     'IOProbeScore'    = 1000:32;"
+++    "   }"
+++#endif
+++#if defined(XNU_NATIVE_ADRENO418) && XNU_NATIVE_ADRENO418
+++    "   ,{"
+++    "     'IOClass'         = NativeAdreno418;"
+++    "     'IOProviderClass' = IOPlatformDevice;"
+++    "     'IONameMatch'     = 'qcom,kgsl-3d0';"
+++    "     'IOProbeScore'    = 1000:32;"
+++    "   }"
+++#endif
+++#if defined(XNU_NATIVE_MDSS) && XNU_NATIVE_MDSS
+++    "   ,{"
+++    "     'IOClass'         = NativeMdss;"
+++    "     'IOProviderClass' = IOPlatformDevice;"
+++    "     'IONameMatch'     = 'qcom,mdss_mdp';"
+++    "     'IOProbeScore'    = 1000:32;"
 ++    "   }"
 ++#endif
 +     ")";
@@ -2268,43 +2292,6 @@ diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh
  EXTRA_MAKE_ARGS+=("KernelConfigTables.cpo_CFLAGS_ADD=$PERSONALITY_CFLAGS")
  TRUST_CACHE_MODE=${XNU_TRUST_CACHE_RUNTIME:-0}
 
-diff --git a/patches/xnu-8796/lumia-driver-personalities.patch b/patches/xnu-8796/lumia-driver-personalities.patch
-new file mode 100644
---- /dev/null
-+++ b/patches/xnu-8796/lumia-driver-personalities.patch
-@@ -0,0 +1,32 @@
-+diff --git a/iokit/KernelConfigTables.cpp b/iokit/KernelConfigTables.cpp
-+--- a/iokit/KernelConfigTables.cpp
-++++ b/iokit/KernelConfigTables.cpp
-+@@ -83,4 +83,28 @@
-+     "     'IOProbeScore'    = 500:32;"
-+     "   }"
-+ #endif
-++#if defined(XNU_NATIVE_SDHCI) && XNU_NATIVE_SDHCI
-++    "   ,{"
-++    "     'IOClass'         = NativeSdhci;"
-++    "     'IOProviderClass' = IOPlatformDevice;"
-++    "     'IONameMatch'     = 'qcom,msm8994-sdhci';"
-++    "     'IOProbeScore'    = 1000:32;"
-++    "   }"
-++#endif
-++#if defined(XNU_NATIVE_ADRENO418) && XNU_NATIVE_ADRENO418
-++    "   ,{"
-++    "     'IOClass'         = NativeAdreno418;"
-++    "     'IOProviderClass' = IOPlatformDevice;"
-++    "     'IONameMatch'     = 'qcom,kgsl-3d0';"
-++    "     'IOProbeScore'    = 1000:32;"
-++    "   }"
-++#endif
-++#if defined(XNU_NATIVE_MDSS) && XNU_NATIVE_MDSS
-++    "   ,{"
-++    "     'IOClass'         = NativeMdss;"
-++    "     'IOProviderClass' = IOPlatformDevice;"
-++    "     'IONameMatch'     = 'qcom,mdss_mdp';"
-++    "     'IOProbeScore'    = 1000:32;"
-++    "   }"
-++#endif
-+     ")";
 diff --git a/patches/xnu-8796/platform-sleep-hook.patch b/patches/xnu-8796/platform-sleep-hook.patch
 new file mode 100644
 --- /dev/null

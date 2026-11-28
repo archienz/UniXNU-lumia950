@@ -57,8 +57,10 @@ Do not ask "should I run CI?" — run it, then read the log.
 4. **The archive is built, not linked, until both steps exist.** `-Wl,-force_load` and the
    `KernelConfigTables.cpp` personality are separate steps (README, "Linking it into the kernel").
    NativeSdhci, NativeAdreno418 and NativeMdss are on the defconfig force-load line, and
-   `lumia-driver-personalities.patch` adds their rows. The kernel job checks the unstripped
-   image for the three class names and the three `compatible` strings. A host test cannot.
+   the replaced `native-aes-personality.patch` adds their rows. The workflow file does not
+   check the unstripped image. Proof is `nm` of `mach.development.bcm2837.unstripped` from
+   the `lumia950-kernel` artifact: the three class names and the three `compatible` strings.
+   A host test cannot prove that link.
 5. **The `kernel` job is long (macOS + Xcode).** Dispatch it as soon as a driver change is
    ready, do not stack five changes onto one run whose failure will not name the culprit.
 6. **A core in the archive is not a rung.** `CommandStream.cpp` compiles into

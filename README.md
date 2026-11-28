@@ -15,9 +15,9 @@ This section uses ASD-STE100 Simplified Technical English.
 
 This section records the changes, the new parts, and the current work.
 
-The kernel image revision is `176d4a2`.
+The kernel image revision is `e81020f`.
 
-The image sha256 starts with `457afb6a`.
+The image sha256 starts with `d9a0fc0f`.
 
 The unstripped image contains `NativeAdreno418`.
 
@@ -408,6 +408,32 @@ The value `n` does not select the storage archive.
 
 The storage archive stays off the force-load line.
 
+Kernel job [46157359142](https://github.com/archienz/UniXNU-lumia950/actions/runs/46157359142) compiled revision `e81020f`.
+
+The validate job passed.
+
+The kernel job passed.
+
+The image sha256 starts with `d9a0fc0f`.
+
+The image has 9 components and 12882 bindings.
+
+`nm` of that unstripped image shows `NativeAdreno418`.
+
+`nm` shows `NativeMdss`.
+
+`nm` does not show `NativeSdhci`.
+
+The kernel table string `qcom,kgsl-3d0` is in that image.
+
+The kernel table string `qcom,mdss_mdp` is in that image.
+
+The kernel table string `qcom,msm8994-sdhci` is not in that image.
+
+This image and the `457afb6a` image differ in the UUID, the build time, and the prelink KCID.
+
+The force-load line is the same.
+
 A personality in the kernel table does not mean the driver runs.
 
 A host test is not a compile test.
@@ -619,7 +645,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | SLIMbus (`NativeSlim`) | rung 1: reads the version word at offset 0 of `0xfe12f000` / `0x2c000`. A non-zero high half is the generation. Does not read `NGD_STATUS`, does not write `NGD_CFG`, does not program the BAM, and does not address the TAS2552 loudspeaker. The archive is not force-loaded and the kernel table has no row for it. Host test: 37 checks. The kernel job has not compiled this driver. Never run on hardware |
 | CSI decoder (`NativeCsid`) | rung 1: reads the version at offset 0 of `0xfda08000` / `0x400`. `0x30010000` is the v3.1 table version. Does not enable the clock, does not write the reset, and does not read the `mot_imx230` sensor. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
 | IPA (`NativeIpa`) | rung 1: reads the version at offset `0x20034` of `0xfd4c0000` / `0x29000`. Device-tree `hw-ver` 3 selects that IPA 2.0 base. Zero and all ones stop the read. Does not enable the clock, does not write the soft reset, and does not write `COMP_CFG`. The BAM window is not mapped. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
-| XNU kernel | revision `176d4a2` linked and merged ([run 46156069484](https://github.com/archienz/UniXNU-lumia950/actions/runs/46156069484)): arm64 Mach-O, sha256 `457afb6a…`, 9 components, 12882 bindings. `nm` of `mach.development.bcm2837.unstripped` shows `NativeAdreno418` and `NativeMdss`. The image contains `qcom,kgsl-3d0` and `qcom,mdss_mdp`. It does not contain `NativeSdhci` or `qcom,msm8994-sdhci`. The validate job on that run failed because `CONFIG_XNU_NATIVE_SDHCI` was absent. The defconfig now sets that key to `n`. That value does not force-load the storage archive. Revision `8881e2d` (sha256 `d67bec05…`) did not contain these two drivers. Not loaded |
+| XNU kernel | revision `e81020f` linked and merged ([run 46157359142](https://github.com/archienz/UniXNU-lumia950/actions/runs/46157359142)): arm64 Mach-O, sha256 `d9a0fc0f…`, 9 components, 12882 bindings. Validate passed. `nm` of `mach.development.bcm2837.unstripped` shows `NativeAdreno418` (31) and `NativeMdss` (30). The image contains `qcom,kgsl-3d0` and `qcom,mdss_mdp`. It does not contain `NativeSdhci` or `qcom,msm8994-sdhci`. `CONFIG_XNU_NATIVE_SDHCI=n` does not force-load the storage archive. The `176d4a2` image (sha256 `457afb6a…`, [run 46156069484](https://github.com/archienz/UniXNU-lumia950/actions/runs/46156069484)) has the same symbol counts. Those two files differ in the UUID, the build time, and the prelink KCID. Revision `8881e2d` (sha256 `d67bec05…`) did not contain these two drivers. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -902,7 +928,11 @@ run 46156069484 linked those two archives. `nm` of that run's unstripped image
 shows `NativeAdreno418`, `NativeMdss`, `qcom,kgsl-3d0` and `qcom,mdss_mdp`.
 `NativeSdhci` is absent. The validate job failed because the defconfig key
 `CONFIG_XNU_NATIVE_SDHCI` was absent. The key is now `n`. That value does not
-put the storage archive on the force-load line.
+put the storage archive on the force-load line. Kernel run 46157359142
+compiled revision `e81020f`. Validate passed. `nm` of that unstripped image
+shows the same two drivers and does not show `NativeSdhci`. The image
+sha256 starts with `d9a0fc0f`. It differs from `457afb6a` in the UUID, the
+build time, and the prelink KCID. The image is not loaded.
 
 ## The ADT node
 

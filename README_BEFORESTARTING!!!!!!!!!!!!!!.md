@@ -64,7 +64,11 @@ Do not ask "should I run CI?" — run it, then read the log.
    GPU and display archives. Proof is `nm` of `mach.development.bcm2837.unstripped`
    from the `lumia950-kernel` artifact: `NativeAdreno418`, `NativeMdss`, `qcom,kgsl-3d0`
    and `qcom,mdss_mdp` are present, and `NativeSdhci` is absent. A host test cannot
-   prove that link. The image is not loaded.
+   prove that link. Kernel run 46157359142 on `e81020f` passed validate and the
+   kernel job. `nm` of that unstripped image shows the same two drivers and does
+   not show `NativeSdhci`. The image sha256 starts with `d9a0fc0f`. It differs
+   from `457afb6a` in the UUID, the build time, and the prelink KCID. The image
+   is not loaded.
    NativeRmi4, NativeSpmi, NativeDwc3, NativeQce, NativeSlim, NativeCsid and NativeIpa are in `[kernel] archives`.
    Each of those archives is off the force-load line, and each has no personality row.
 5. **The `kernel` job is long (macOS + Xcode).** Dispatch it as soon as a driver change is

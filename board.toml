@@ -84,9 +84,9 @@ archives = [
   # personality matches tmc@fc325000. The driver reads DEVID at offset
   # 0xFC8. It does not write LAR or TMC_CTL.
   "build-arm-driver.py NativeTmc",
-  # Rung 1 of the JTAG fuse. The archive is built. It is not force-loaded
-  # and it has no KernelConfigTables personality. The driver reads the
-  # two v1 config words. It does not write the fuse.
+  # Rung 1 of the JTAG fuse. The archive is force-loaded and the
+  # personality matches jtagfuse@fc4be024. The driver reads the two v1
+  # config words. It does not write the fuse.
   "build-arm-driver.py NativeJtagFuse",
   # Rung 1 of the memory-mapped timer. The archive is built. It is not
   # force-loaded and it has no KernelConfigTables personality. The driver

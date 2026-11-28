@@ -228,6 +228,20 @@ int main()
     // GPU's MMSS window did not, until this test existed.
     expect(mdss::kGdscrMdssOffset + 4 <= mdss::kMmssSize,
            "gdsc_mdss is inside the MMSS window the ADT gives");
+    expect(mdss::cbcrBranchOff(0x80000000u), "CBCR bit 31 is the branch-off handoff");
+    expect(mdss::cbcrBranchOff(0x80000001u), "the enable bit does not clear branch-off");
+    expect(!mdss::cbcrBranchOff(0x00000001u), "bit 0 alone is not branch-off");
+    expect(mdss::kCbcrMdssAhb + 4 <= mdss::kMmssSize, "mdss_ahb CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMdssAxi + 4 <= mdss::kMmssSize, "mdss_axi CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMdssMdp + 4 <= mdss::kMmssSize, "mdss_mdp CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMdssVsync + 4 <= mdss::kMmssSize, "mdss_vsync CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMdssPclk0 + 4 <= mdss::kMmssSize, "mdss_pclk0 CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMdssPclk1 + 4 <= mdss::kMmssSize, "mdss_pclk1 CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMdssByte0 + 4 <= mdss::kMmssSize, "mdss_byte0 CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMdssByte1 + 4 <= mdss::kMmssSize, "mdss_byte1 CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMdssEsc0 + 4 <= mdss::kMmssSize, "mdss_esc0 CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMdssEsc1 + 4 <= mdss::kMmssSize, "mdss_esc1 CBCR is inside the MMSS window");
+    expect(mdss::kCbcrMmssMiscAhb + 4 <= mdss::kMmssSize, "mmss_misc_ahb CBCR is inside the MMSS window");
     expect(mdss::kMdpRegisterOffset + mdss::kRegMdpDispIntfSel + 4 <= mdss::kMdpSize,
            "the MDP register block is inside the MDP window");
     expect(mdss::kRegDsiVersion + 4 <= mdss::kDsi0Size,

@@ -84,6 +84,15 @@ constexpr adreno::u32 kMmssSize = 0x10000;
 constexpr adreno::u32 kGdscrGxOffset = 0x4024;   // gdsc_oxili_gx
 constexpr adreno::u32 kGdscrCxOffset = 0x4034;   // gdsc_oxili_cx
 
+// drivers/clk/qcom/clock-mmss-8992.c (lineage-18.1-talkman): the three OxiLi
+// branch registers in this same MMSS window. clock-local2.c names bit 31
+// CBCR_BRANCH_OFF_BIT and treats a set bit as a disabled branch. Bit 0 is the
+// enable that driver writes. This rung reads bit 31 and writes nothing.
+constexpr adreno::u32 kCbcrOxiliGfx3d = 0x4028;
+constexpr adreno::u32 kCbcrOxilicxAhb = 0x403C;
+constexpr adreno::u32 kCbcrOxiliRbbmtimer = 0x40B0;
+constexpr adreno::u32 kCbcrBranchOff = 1u << 31;
+
 // drivers/clk/qcom/gdsc.c: the domain is on when this bit reads 1.
 constexpr adreno::u32 kGdscrPowerOn = 1u << 31;
 

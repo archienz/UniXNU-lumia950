@@ -39,6 +39,14 @@ Those two files are not in this repository.
 
 The GPU driver does not write the command ring.
 
+The GPU driver reads three OxiLi branch registers.
+
+The display driver reads eleven MDSS branch registers.
+
+Both drivers test bit 31 of a branch register.
+
+Neither driver writes a clock bit.
+
 The display driver reads DSI controller 0 and DSI controller 1.
 
 DSI controller 1 starts at address `0xfd996000`.
@@ -60,8 +68,8 @@ That patch needs a GPU mount that this source line does not have.
 The host tests give these results:
 
 - The storage core: 84 checks. All checks pass.
-- The GPU core: 235 checks. All checks pass.
-- The display core: 89 checks. All checks pass.
+- The GPU core: 241 checks. All checks pass.
+- The display core: 103 checks. All checks pass.
 
 The validate job passed for revision `d8ebc92`.
 
@@ -282,8 +290,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Check | Command | Result |
 | --- | --- | --- |
 | SDHCI core logic (84 checks) | `scripts\test-core.bat` (Windows) or the `g++` line inside it | all pass |
-| Adreno 418 core logic (235 checks) | same runner: the second block compiles and runs `check-adreno-core` | all pass |
-| Display core logic (89 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
+| Adreno 418 core logic (241 checks) | same runner: the second block compiles and runs `check-adreno-core` | all pass |
+| Display core logic (103 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -963,7 +971,7 @@ py -3 unixnu defconfig lumia950_defconfig -D ../lumia950
 py -3 unixnu status -D ../lumia950
 py -3 unixnu build kernel --dry-run -D ../lumia950     # refuses: example = true
 
-# host test of the driver cores (84 eMMC + 235 GPU + 89 display checks)
+# host test of the driver cores (84 eMMC + 241 GPU + 103 display checks)
 cd lumia950 && scripts\test-core.bat
 
 # the addon a rung-6 plugin would travel in: layout, bundle, iOS target

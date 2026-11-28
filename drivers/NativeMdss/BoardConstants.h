@@ -108,6 +108,22 @@ constexpr u64 kMmssPhys = 0xfd8c0000ULL;
 constexpr u32 kMmssSize = 0x10000;
 constexpr u32 kGdscrMdssOffset = 0x2304;   // gdsc_mdss
 
+// drivers/clk/qcom/clock-mmss-8992.c (lineage-18.1-talkman). The branches the
+// DSI nodes name, all inside this MMSS window. clock-local2.c treats bit 31 as
+// the branch being off. This rung reads that bit and does not write bit 0.
+constexpr u32 kCbcrMdssAhb = 0x2308;
+constexpr u32 kCbcrMdssAxi = 0x2310;
+constexpr u32 kCbcrMdssPclk0 = 0x2314;
+constexpr u32 kCbcrMdssPclk1 = 0x2318;
+constexpr u32 kCbcrMdssMdp = 0x231C;
+constexpr u32 kCbcrMdssVsync = 0x2328;
+constexpr u32 kCbcrMdssByte0 = 0x233C;
+constexpr u32 kCbcrMdssByte1 = 0x2340;
+constexpr u32 kCbcrMdssEsc0 = 0x2344;
+constexpr u32 kCbcrMdssEsc1 = 0x2348;
+constexpr u32 kCbcrMmssMiscAhb = 0x502C;
+constexpr u32 kCbcrBranchOff = 1u << 31;
+
 // drivers/clk/qcom/gdsc.c: the domain is on when this bit reads 1.
 constexpr u32 kGdscrPowerOn = 1u << 31;
 constexpr u32 kGdscrSwCollapse = 1u << 0;

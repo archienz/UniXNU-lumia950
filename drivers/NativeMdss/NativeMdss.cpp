@@ -250,6 +250,30 @@ bool NativeMdss::observe()
           gdscrCollapseRequested(gdscr) ? ", collapse requested" : "",
           gdscrUnderHardwareControl(gdscr) ? ", under hardware control" : "");
 
+    // Clock-controller branches in the same MMSS window. Bit 31 is the
+    // handoff's off bit. The enable bit is not written.
+    static const struct {
+        uint32_t offset;
+        const char *name;
+    } branches[] = {
+        { kCbcrMdssAhb, "mdss_ahb" },
+        { kCbcrMdssAxi, "mdss_axi" },
+        { kCbcrMdssMdp, "mdss_mdp" },
+        { kCbcrMdssVsync, "mdss_vsync" },
+        { kCbcrMdssPclk0, "mdss_pclk0" },
+        { kCbcrMdssPclk1, "mdss_pclk1" },
+        { kCbcrMdssByte0, "mdss_byte0" },
+        { kCbcrMdssByte1, "mdss_byte1" },
+        { kCbcrMdssEsc0, "mdss_esc0" },
+        { kCbcrMdssEsc1, "mdss_esc1" },
+        { kCbcrMmssMiscAhb, "mmss_misc_ahb" },
+    };
+    for (unsigned index = 0; index < sizeof(branches) / sizeof(branches[0]); ++index) {
+        const uint32_t value = readWindow(mmss, branches[index].offset);
+        IOLog("NativeMdss: cbcr %s 0x%08x (%s)\n", branches[index].name, value,
+              cbcrBranchOff(value) ? "off" : "not off");
+    }
+
     if (state != GdscState::On) {
         IOLog("NativeMdss: the display domain is collapsed, so no register in the MDSS "
               "window is read: a block that is off answers badly enough to hang the "

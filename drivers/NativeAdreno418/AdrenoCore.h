@@ -39,6 +39,10 @@ PowerState decodeGdscr(u32 gdscr);
 // not a state to program a GPU in.
 bool gdscrCollapseRequested(u32 gdscr);
 
+// clock-local2.c branch_clk_handoff: true when CBCR_BRANCH_OFF_BIT (bit 31)
+// is set. Bit 0 is not this test, and the function does not write the register.
+bool cbcrBranchOff(u32 cbcr);
+
 // ---------------------------------------------------------------------------
 // Powering a domain on (rung 2, core only)
 //

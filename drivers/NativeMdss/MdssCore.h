@@ -37,6 +37,9 @@ GdscState decodeGdscr(u32 gdscr);
 bool gdscrCollapseRequested(u32 gdscr);
 bool gdscrUnderHardwareControl(u32 gdscr);
 
+// clock-local2.c: true when CBCR bit 31 is set. Bit 0 is the enable write.
+bool cbcrBranchOff(u32 cbcr);
+
 // The value to write to bring the domain up: the current register with only
 // SW_COLLAPSE cleared, because every other bit is the firmware's business.
 u32 gdscrEnableValue(u32 current);

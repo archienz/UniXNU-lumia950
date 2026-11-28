@@ -496,6 +496,15 @@ int main()
            "gdsc_oxili_gx is inside the MMSS window");
     expect(lumia950::kGdscrCxOffset + 4 <= lumia950::kMmssSize,
            "gdsc_oxili_cx is inside the MMSS window");
+    expect(adreno::cbcrBranchOff(0x80000000u), "CBCR bit 31 is the branch-off handoff");
+    expect(adreno::cbcrBranchOff(0x80000001u), "the enable bit does not clear branch-off");
+    expect(!adreno::cbcrBranchOff(0x00000001u), "bit 0 alone is not branch-off");
+    expect(lumia950::kCbcrOxiliGfx3d + 4 <= lumia950::kMmssSize,
+           "oxili_gfx3d CBCR is inside the MMSS window");
+    expect(lumia950::kCbcrOxilicxAhb + 4 <= lumia950::kMmssSize,
+           "oxilicx AHB CBCR is inside the MMSS window");
+    expect(lumia950::kCbcrOxiliRbbmtimer + 4 <= lumia950::kMmssSize,
+           "oxili rbbmtimer CBCR is inside the MMSS window");
     expect(lumia950::kRegCpMeCntl << lumia950::kRegisterShift < lumia950::kGpuSize,
            "the last CP register is inside the KGSL window");
     expect(std::strcmp(adreno::rungName(adreno::Rung::Identity), "identity") == 0,

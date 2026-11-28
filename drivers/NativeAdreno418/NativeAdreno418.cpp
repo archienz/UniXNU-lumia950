@@ -169,6 +169,17 @@ bool NativeAdreno418::identify()
           gdscrGx, gx == PowerState::On ? "on" : "collapsed",
           gdscrCx, cx == PowerState::On ? "on" : "collapsed");
 
+    // Same MMSS window as the GDSCs. Bit 31 is the branch-off handoff. Nothing
+    // here writes bit 0, so a branch that reads "not off" is only an observation.
+    const uint32_t gfx3dCbcr = readMmss(lumia950::kCbcrOxiliGfx3d);
+    const uint32_t ahbCbcr = readMmss(lumia950::kCbcrOxilicxAhb);
+    const uint32_t timerCbcr = readMmss(lumia950::kCbcrOxiliRbbmtimer);
+    IOLog("NativeAdreno418: oxili cbcr gfx3d 0x%08x (%s), ahb 0x%08x (%s), "
+          "rbbmtimer 0x%08x (%s)\n",
+          gfx3dCbcr, cbcrBranchOff(gfx3dCbcr) ? "off" : "not off",
+          ahbCbcr, cbcrBranchOff(ahbCbcr) ? "off" : "not off",
+          timerCbcr, cbcrBranchOff(timerCbcr) ? "off" : "not off");
+
     if (gx != PowerState::On) {
         IOLog("NativeAdreno418: the graphics domain is collapsed, so the block is not "
               "read: an AHB access to a powered-down GPU can hang the interconnect rather "

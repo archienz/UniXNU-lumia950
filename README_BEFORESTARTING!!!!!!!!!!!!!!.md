@@ -29,7 +29,7 @@ explicitly** or you get the EFI build and no driver compile at all.
 
 | Job | Runs when | What it is the only proof of | Artifact |
 | --- | --- | --- | --- |
-| `validate` | every push to `main`, every PR, **and every dispatch** | `board.toml` and defconfig parse, all three core host tests pass (84 eMMC + 235 GPU + 89 display checks), the GPU addon checker refuses all 15 deliberate defects, ADT generates and passes `check-adt.py` (9 mutants refused), `unixnu` accepts the board, `example` is still refused | none |
+| `validate` | every push to `main`, every PR, **and every dispatch** | `board.toml` and defconfig parse, all three core host tests pass (84 eMMC + 241 GPU + 103 display checks), the GPU addon checker refuses all 15 deliberate defects, ADT generates and passes `check-adt.py` (9 mutants refused), `unixnu` accepts the board, `example` is still refused | none |
 | `payload` | dispatch with `target=payload` or `both` | `UniXNU.efi`, `DarwinBoot.efi` and the staged `out/payload` tree | `lumia950-payload` |
 | `kernel` | dispatch with `target=kernel` or `both` | **every driver compiles against the recorded XNU ABI with `-Werror`**, the kernel links, and the pinned 16.7.16 kernelcache merges | `lumia950-kernel` |
 

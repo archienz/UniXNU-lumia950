@@ -36,6 +36,10 @@ rem       -o build/check-csid-core
 rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeIpa
 rem       drivers/NativeIpa/Test/check-ipa-core.cpp drivers/NativeIpa/IpaCore.cpp
 rem       -o build/check-ipa-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeSpeakerBus
+rem       drivers/NativeSpeakerBus/Test/check-speaker-core.cpp
+rem       drivers/NativeSpeakerBus/SpeakerCore.cpp
+rem       -o build/check-speaker-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -98,3 +102,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeIpa ^
    drivers\NativeIpa\Test\check-ipa-core.cpp drivers\NativeIpa\IpaCore.cpp ^
    /Fe:build\check-ipa-core.exe /Fo:build\ || exit /b 1
 build\check-ipa-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeSpeakerBus ^
+   drivers\NativeSpeakerBus\Test\check-speaker-core.cpp drivers\NativeSpeakerBus\SpeakerCore.cpp ^
+   /Fe:build\check-speaker-core.exe /Fo:build\ || exit /b 1
+build\check-speaker-core.exe || exit /b 1

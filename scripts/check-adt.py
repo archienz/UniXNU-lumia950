@@ -532,6 +532,45 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
             if value is None or len(value) != 4 or struct.unpack("<I", value)[0] != want:
                 errors.append(f"/arm-io/{qup.name}/{name} must be {want}")
 
+    # NativeSpeakerBus reads QUP_I2C_STATUS at 0x404 of the loudspeaker bus.
+    # A size of 0x400 ends on the word before that register. This is not
+    # the touch QUP at 0xf9923000.
+    speaker = next((child for child in arm_io.children
+                    if child.name == "i2c@f9924000"), None)
+    if speaker is None:
+        errors.append("/arm-io has no i2c@f9924000 node")
+    else:
+        compatible = speaker.value("compatible") or b""
+        if b"qcom,i2c-msm-v2" not in compatible:
+            errors.append(f"/arm-io/{speaker.name}/compatible must name qcom,i2c-msm-v2")
+        reg = speaker.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{speaker.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xF9924000 or size < 0x408:
+                errors.append(f"/arm-io/{speaker.name}: the window must cover speaker I2C status at 0x404")
+        interrupts = speaker.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{speaker.name}/interrupts must be three 32-bit cells")
+        else:
+            cells = struct.unpack("<III", interrupts)
+            if cells[1] != 96 or cells[2] != 4:
+                errors.append(f"/arm-io/{speaker.name}/interrupts must name SPI 96 with Apple cell 4")
+        clock = speaker.value("clock-frequency")
+        if clock is None or len(clock) != 4 or struct.unpack("<I", clock)[0] != 100000:
+            errors.append(f"/arm-io/{speaker.name}/clock-frequency must be 100000")
+        amp = speaker.value("speaker-compatible") or b""
+        if b"ti,tas2552" not in amp:
+            errors.append(f"/arm-io/{speaker.name}/speaker-compatible must name ti,tas2552")
+        address_prop = speaker.value("speaker-address")
+        if address_prop is None or len(address_prop) != 4 or struct.unpack("<I", address_prop)[0] != 0x40:
+            errors.append(f"/arm-io/{speaker.name}/speaker-address must be 0x40")
+        enable = speaker.value("speaker-enable-gpio")
+        if enable is None or len(enable) != 4 or struct.unpack("<I", enable)[0] != 12:
+            errors.append(f"/arm-io/{speaker.name}/speaker-enable-gpio must be 12")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -865,6 +904,14 @@ def self_test() -> int:
                       Prop("reg", struct.pack("<QQ", 0xFD4C0000, 0x20034), item.value_offset, b"")
                       for item in ipa_node.props]
     expect_failure(encode(tree), "IPA version at 0x20034", "IPA window stops on the version word")
+
+    # Speaker I2C status is offset 0x404. A 0x400 window stops before that word.
+    tree = parse(good)
+    speaker = tree.child("arm-io").child("i2c@f9924000")
+    speaker.props = [item if item.name != "reg" else
+                     Prop("reg", struct.pack("<QQ", 0xF9924000, 0x400), item.value_offset, b"")
+                     for item in speaker.props]
+    expect_failure(encode(tree), "speaker I2C status at 0x404", "speaker QUP window stops before I2C status")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

@@ -289,6 +289,36 @@ The IPA archive is not force-loaded.
 
 The kernel table has no IPA row.
 
+The device tree has a loudspeaker bus node.
+
+The loudspeaker bus node name is `i2c@f9924000`.
+
+The loudspeaker bus window is `0xf9924000` / `0x1000`.
+
+The loudspeaker bus interrupt is SPI 96.
+
+The loudspeaker bus clock is 100 kHz.
+
+The loudspeaker bus driver reads the QUP version at offset `0x30`.
+
+The loudspeaker bus driver reads the I2C status at offset `0x404`.
+
+All ones is an empty window.
+
+The loudspeaker bus driver does not start a transfer.
+
+The amplifier address is `0x40`.
+
+The amplifier enable is PM8994 GPIO 12.
+
+That GPIO stays low.
+
+The loudspeaker bus driver does not write PGA `0x16`.
+
+The loudspeaker bus archive is not force-loaded.
+
+The kernel table has no loudspeaker bus row.
+
 ### 2. New parts
 
 The host tests give these results:
@@ -303,8 +333,9 @@ The host tests give these results:
 - The SLIMbus core: 37 checks. All checks pass.
 - The CSI decoder core: 27 checks. All checks pass.
 - The IPA core: 30 checks. All checks pass.
+- The loudspeaker bus core: 23 checks. All checks pass.
 
-The device tree checker refuses 17 mutants.
+The device tree checker refuses 18 mutants.
 
 The validate job does not run the touch host test.
 
@@ -319,6 +350,8 @@ The validate job does not run the SLIMbus host test.
 The validate job does not run the CSI decoder host test.
 
 The validate job does not run the IPA host test.
+
+The validate job does not run the loudspeaker bus host test.
 
 The validate job passed for revision `8881e2d`.
 
@@ -474,12 +507,18 @@ The IPA driver is in this repository.
 
 The kernel job has not compiled the IPA driver.
 
+The loudspeaker bus driver is in this repository.
+
+The kernel job has not compiled the loudspeaker bus driver.
+
 The image sensor has no driver.
+
+The TAS2552 amplifier has no driver.
 
 This repository has no driver for these parts:
 
 - Wi-Fi
-- Speaker
+- Speaker amplifier
 - Battery
 
 The telephone is not in the current test loop.
@@ -637,7 +676,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Chainload payload | built by the `payload` job ([run 39869583766](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39869583766)), artifact `lumia950-payload`; loaded on the phone on 2026-10-23 through the BCD `bootsequence` entry |
 | UniXNU menu | drawn on the 1440x2560 panel in the portrait card layout, three action entries, volume keys move the selection; touch is not consumed |
 | DarwinBoot | `DarwinBoot.efi` builds standalone from its DSC and `scripts/stage-kernel.py` names it in the staged config; not yet loaded |
-| ADT | generated and checked on the host (14764 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`, IPA `0xfd4c0000`/`0x29000`); not yet handed to a kernel |
+| ADT | generated and checked on the host (15144 B with the workflow flags, six CPUs, NVRAM proxy, seven display windows, QUP `0xf9923000`/`0x1000`, SPMI core `0xfc4cf000`/`0x1000`, USB `0xf9200000`/`0xfc000`, crypto `0xfd440000`/`0x20000`, SLIMbus `0xfe12f000`/`0x2c000`, CSID0 `0xfda08000`/`0x400`, IPA `0xfd4c0000`/`0x29000`, loudspeaker bus `0xf9924000`/`0x1000`); not yet handed to a kernel |
 | Touch (`NativeRmi4`) | rung 1: reads QUP version, config, state and I2C status. Does not start a transfer and does not read the RMI4 device. The archive line is in `board.toml`. The archive is not force-loaded and the kernel table has no row for it. Host test: 31 checks. The kernel job has not compiled this driver. Never run on hardware |
 | PMIC arbiter (`NativeSpmi`) | rung 1: reads `PMIC_ARB_VERSION` at offset 0 of `0xfc4cf000`. Does not write a command and does not read the PMI8994 fuel gauge. The archive is not force-loaded and the kernel table has no row for it. Host test: 16 checks. The kernel job has not compiled this driver. Never run on hardware |
 | USB (`NativeDwc3`) | rung 1: reads `GSNPSID` at offset `0xc120` of `0xf9200000` / `0xfc000`. Does not subtract `0xc100`, does not reset the core, does not write the PHY, and does not set VBUS. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
@@ -645,6 +684,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | SLIMbus (`NativeSlim`) | rung 1: reads the version word at offset 0 of `0xfe12f000` / `0x2c000`. A non-zero high half is the generation. Does not read `NGD_STATUS`, does not write `NGD_CFG`, does not program the BAM, and does not address the TAS2552 loudspeaker. The archive is not force-loaded and the kernel table has no row for it. Host test: 37 checks. The kernel job has not compiled this driver. Never run on hardware |
 | CSI decoder (`NativeCsid`) | rung 1: reads the version at offset 0 of `0xfda08000` / `0x400`. `0x30010000` is the v3.1 table version. Does not enable the clock, does not write the reset, and does not read the `mot_imx230` sensor. The archive is not force-loaded and the kernel table has no row for it. Host test: 27 checks. The kernel job has not compiled this driver. Never run on hardware |
 | IPA (`NativeIpa`) | rung 1: reads the version at offset `0x20034` of `0xfd4c0000` / `0x29000`. Device-tree `hw-ver` 3 selects that IPA 2.0 base. Zero and all ones stop the read. Does not enable the clock, does not write the soft reset, and does not write `COMP_CFG`. The BAM window is not mapped. The archive is not force-loaded and the kernel table has no row for it. Host test: 30 checks. The kernel job has not compiled this driver. Never run on hardware |
+| Loudspeaker bus (`NativeSpeakerBus`) | rung 1: reads the QUP version at offset `0x30` of `0xf9924000` / `0x1000`, then config, state and I2C status at `0x404`. Does not start a transfer, does not raise PM8994 GPIO 12, and does not write PGA `0x16`. The TAS2552 at address `0x40` is not read. The archive is not force-loaded and the kernel table has no row for it. Host test: 23 checks. The kernel job has not compiled this driver. Never run on hardware |
 | XNU kernel | revision `e81020f` linked and merged ([run 46157359142](https://github.com/archienz/UniXNU-lumia950/actions/runs/46157359142)): arm64 Mach-O, sha256 `d9a0fc0f…`, 9 components, 12882 bindings. Validate passed. `nm` of `mach.development.bcm2837.unstripped` shows `NativeAdreno418` (31) and `NativeMdss` (30). The image contains `qcom,kgsl-3d0` and `qcom,mdss_mdp`. It does not contain `NativeSdhci` or `qcom,msm8994-sdhci`. `CONFIG_XNU_NATIVE_SDHCI=n` does not force-load the storage archive. The `176d4a2` image (sha256 `457afb6a…`, [run 46156069484](https://github.com/archienz/UniXNU-lumia950/actions/runs/46156069484)) has the same symbol counts. Those two files differ in the UUID, the build time, and the prelink KCID. Revision `8881e2d` (sha256 `d67bec05…`) did not contain these two drivers. Not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -668,7 +708,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | SLIMbus core logic (37 checks) | same runner: the eighth block compiles and runs `check-slim-core` | all pass on the host. The validate job does not run this test |
 | CSI decoder core logic (27 checks) | same runner: the ninth block compiles and runs `check-csid-core` | all pass on the host. The validate job does not run this test |
 | IPA core logic (30 checks) | same runner: the tenth block compiles and runs `check-ipa-core` | all pass on the host. The validate job does not run this test |
-| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 17 mutants are rejected |
+| Loudspeaker bus core logic (23 checks) | same runner: the eleventh block compiles and runs `check-speaker-core` | all pass on the host. The validate job does not run this test |
+| ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 18 mutants are rejected |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -842,6 +883,12 @@ lumia950/
     NativeIpa.{h,cpp}               IOKit driver: read the version, do not write the soft reset
     Info.plist                      match string `qcom,ipa`; not a kernel-table row
     Test/check-ipa-core.cpp         host test for the core
+  drivers/NativeSpeakerBus/        the loudspeaker I2C controller, bring-up rung 1
+    BoardConstants.h                QUP 0xf9924000/0x1000; TAS2552 at 0x40 is not read
+    SpeakerCore.{h,cpp}             version and mini-core checks; all ones stops the read
+    NativeSpeakerBus.{h,cpp}        IOKit driver: read the QUP, do not start a transfer
+    Info.plist                      match string `i2c@f9924000`; not a kernel-table row
+    Test/check-speaker-core.cpp     host test for the core
   payload/EFI/UniXNU/unixnu.toml    chainload config, in the layout it deploys as
   scripts/build-arm-driver.py       compile a driver against the recorded XNU ABI
   scripts/build-payload.sh          EDK II build and staging for the two EFI binaries
@@ -1392,6 +1439,28 @@ an empty window. `NativeIpa` maps the device-tree window and reads offset
 `0x20034`. It does not map from base plus `0x20000`, because that map
 extends past `0x29000`. It does not map `bam-base`. It does not enable
 the clock. It does not write the soft reset or `COMP_CFG`.
+
+The archive is listed in `board.toml`. It is not on the force-load line, and
+the kernel table has no row for it. The kernel job has not compiled this
+driver.
+
+## The loudspeaker bus
+
+`msm8992.dtsi` names the controller `i2c@f9924000`, compatible
+`qcom,i2c-msm-v2`. The window is `0xf9924000` / `0x1000`. The interrupt is
+GIC SPI 96. `qcom,clk-freq-out` is 100 kHz. This is BLSP1 QUP2. The touch
+controller is the same compatible at `0xf9923000` and is a different window.
+
+`include/linux/i2c/i2c-msm-v2.h` puts `QUP_HW_VERSION` at offset `0x30`,
+`QUP_CONFIG` at 0, `QUP_STATE` at 4, and `QUP_I2C_STATUS` at `0x404`.
+All ones is an empty window. `NativeSpeakerBus` reads those four words.
+The match string is the node name `i2c@f9924000`.
+
+`audio.dtsi` puts `ti,tas2552` at address `0x40` on this bus. The enable
+is PM8994 GPIO 12, and that GPIO starts low. The schematic label TLMM
+GPIO 144 is not the production enable. `ti,pga-gain` is `0x16`. This
+driver does not start a transfer, does not raise the enable, and does
+not write the PGA.
 
 The archive is listed in `board.toml`. It is not on the force-load line, and
 the kernel table has no row for it. The kernel job has not compiled this

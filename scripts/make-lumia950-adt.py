@@ -93,6 +93,14 @@ QUP_INTERRUPT = 95
 TOUCH_ADDRESS = 0x4B
 TOUCH_RESET_GPIO = 38
 TOUCH_IRQ_GPIO = 77
+# The loudspeaker bus. msm8992.dtsi i2c@f9924000, compatible
+# qcom,i2c-msm-v2, GIC SPI 96, 100 kHz. audio.dtsi puts ti,tas2552 at
+# address 0x40 on that bus and enables it with PM8994 GPIO 12, start
+# low. The driver reads the QUP. It does not start a transfer.
+SPEAKER_WINDOW = (0xF9924000, 0x1000)
+SPEAKER_INTERRUPT = 96
+SPEAKER_ADDRESS = 0x40
+SPEAKER_ENABLE_GPIO = 12
 # The PMIC arbiter. msm8992.dtsi names the node qcom,spmi@fc4c0000. The first
 # reg is the core window at 0xfc4cf000, and PMIC_ARB_VERSION is offset 0 of
 # that window. The intr and cnfg windows follow. This node does not declare
@@ -373,6 +381,18 @@ def build_tree(
             ("touch-y1", u32(2559)),
         ],
     )
+    speaker = node(
+        "i2c@f9924000",
+        [
+            ("compatible", string("qcom,i2c-msm-v2")),
+            ("reg", u64(SPEAKER_WINDOW[0]) + u64(SPEAKER_WINDOW[1])),
+            ("interrupts", u32(0) + u32(SPEAKER_INTERRUPT) + u32(4)),
+            ("clock-frequency", u32(100000)),
+            ("speaker-compatible", string("ti,tas2552")),
+            ("speaker-address", u32(SPEAKER_ADDRESS)),
+            ("speaker-enable-gpio", u32(SPEAKER_ENABLE_GPIO)),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -437,7 +457,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker],
     )
 
     children = [

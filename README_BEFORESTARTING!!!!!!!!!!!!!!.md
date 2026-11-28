@@ -29,7 +29,7 @@ explicitly** or you get the EFI build and no driver compile at all.
 
 | Job | Runs when | What it is the only proof of | Artifact |
 | --- | --- | --- | --- |
-| `validate` | every push to `main`, every PR, **and every dispatch** | `board.toml` and defconfig parse, all three core host tests pass (84 eMMC + 244 GPU + 114 display checks; the touch core's 31 checks, the arbiter core's 16 checks, the USB core's 30 checks, the crypto core's 27 checks, the SLIMbus core's 37 checks, the CSI decoder core's 27 checks, and the IPA core's 30 checks are not in this job), the GPU addon checker refuses all 15 deliberate defects, ADT generates and passes `check-adt.py` (17 mutants refused), `unixnu` accepts the board, `example` is still refused | none |
+| `validate` | every push to `main`, every PR, **and every dispatch** | `board.toml` and defconfig parse, all three core host tests pass (84 eMMC + 244 GPU + 114 display checks; the touch core's 31 checks, the arbiter core's 16 checks, the USB core's 30 checks, the crypto core's 27 checks, the SLIMbus core's 37 checks, the CSI decoder core's 27 checks, the IPA core's 30 checks, and the loudspeaker bus core's 23 checks are not in this job), the GPU addon checker refuses all 15 deliberate defects, ADT generates and passes `check-adt.py` (18 mutants refused), `unixnu` accepts the board, `example` is still refused | none |
 | `payload` | dispatch with `target=payload` or `both` | `UniXNU.efi`, `DarwinBoot.efi` and the staged `out/payload` tree | `lumia950-payload` |
 | `kernel` | dispatch with `target=kernel` or `both` | **every driver compiles against the recorded XNU ABI with `-Werror`**, the kernel links, and the pinned 16.7.16 kernelcache merges | `lumia950-kernel` |
 
@@ -69,7 +69,7 @@ Do not ask "should I run CI?" — run it, then read the log.
    not show `NativeSdhci`. The image sha256 starts with `d9a0fc0f`. It differs
    from `457afb6a` in the UUID, the build time, and the prelink KCID. The image
    is not loaded.
-   NativeRmi4, NativeSpmi, NativeDwc3, NativeQce, NativeSlim, NativeCsid and NativeIpa are in `[kernel] archives`.
+   NativeRmi4, NativeSpmi, NativeDwc3, NativeQce, NativeSlim, NativeCsid, NativeIpa and NativeSpeakerBus are in `[kernel] archives`.
    Each of those archives is off the force-load line, and each has no personality row.
 5. **The `kernel` job is long (macOS + Xcode).** Dispatch it as soon as a driver change is
    ready, do not stack five changes onto one run whose failure will not name the culprit.

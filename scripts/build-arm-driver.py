@@ -117,6 +117,14 @@ COMPONENTS = {
         "out": "native-ipa",
         "include": ["drivers/NativeIpa"],
     },
+    "NativeSpeakerBus": {
+        # Rung 1 of the loudspeaker I2C controller: read the QUP version.
+        # No transfer is started and the TAS2552 enable stays low.
+        "sources": ["drivers/NativeSpeakerBus/NativeSpeakerBus.cpp",
+                    "drivers/NativeSpeakerBus/SpeakerCore.cpp"],
+        "out": "native-speaker-bus",
+        "include": ["drivers/NativeSpeakerBus"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

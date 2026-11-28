@@ -168,7 +168,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | written, host-tested, never run on hardware |
-| Display (`NativeMdss`) | rung 1 of 6: maps the MDP, MMSS, DSI0 and PHY windows, proves `gdsc_mdss` is on, then reads the MDSS/MDP revisions, the DSI controller's version and enable bits and the firmware's raw video-timing words. Publishes no framebuffer, never run on hardware |
+| Display (`NativeMdss`) | rung 1 of 6: maps the MDP, MMSS, DSI0 and PHY windows, proves `gdsc_mdss` is on, then reads the MDSS/MDP revisions and decodes the DSI enable word and command stream against the Duke link. Publishes no framebuffer, never run on hardware |
 | GPU (`NativeAdreno418`) | rung 1 of 6 runs: maps the KGSL and MMSS windows, refuses to read a collapsed domain, reads the revision. Rungs 2–4 and the fence half of 5 exist as host-tested cores (`gdscrEnableValue`/`gdscrPollUntilOn`, `IommuCore`, `CommandStream`) and are not wired; rung 6 has a host checker for the addon blob but no plugin built for iOS 16. Built by the archive step, publishes no GPU service, never run on hardware |
 | iOS visual effects | none, and blocked twice over: no display driver (blocker 3) and no Metal device (blocker 7). See "iOS visual effects" |
 | Root volume and userland | not started |
@@ -179,7 +179,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | --- | --- | --- |
 | SDHCI core logic (39 checks) | `scripts\test-core.bat` (Windows) or the `g++` line inside it | all pass |
 | Adreno 418 core logic (184 checks) | same runner: the second block compiles and runs `check-adreno-core` | all pass |
-| Display core logic (49 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
+| Display core logic (82 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -589,13 +589,16 @@ attempt at that driver, and it stops where the sources stop.
 | DSI0 ctrl `0xfd994000` + `0x260`, PHY `0xfd994500` + `0x280`, PHY regulator `0xfd994780`, misc `0xfd828000` | same node, `qcom,mdss_dsi@fd994000` |
 | `gdsc_mdss` at `0xfd8c2304` | `msm-gdsc.dtsi` |
 | PMIC rails L2, L12, L14, L28 | same DSI node, `vdda`/`vddio`/`vdd`/`vcca` |
-| `DSI_VERSION` `0x1f0`, `DSI_CTRL` `0x0`, the six video-timing words, `DIS_INTF_SEL` | `dsi_host_v2.h`, `mdss_mdp_hwio.h` |
+| Duke link, 720×2560 command mode, 60 Hz, 24 bpp, 4 lanes, porches h 76/32/16 and v 4/2/2, two links | `dsi-panel-duke-wqhd-dualdsi-cmd.dtsi` in `archienz/android_kernel_mmo_msm8994` `lineage-18.1-talkman`, selected by `msm8992-chi.dtsi` |
+| DSI revision at `+0`, enable word at `+4`, video words at `+0x24..+0x38`, command stream at `+0x58/+0x5c` and `+0x60/+0x64` | `mdss_dsi_host.c` `mdss_dsi_get_hw_revision`, `mdss_dsi_op_mode_config`, `mdss_dsi_mode_setup` in that same tree |
+| `dsi_host_v2.h` offsets (`DSI_CTRL` at `0x0`, `DSI_VERSION` at `0x1f0`) | the MDP3 `dsi-v2` object, which `CONFIG_FB_MSM_MDSS` does not link. Kept so the two maps are not confused. The enable bits inside the word match. |
 
-Not sourced, and therefore not written: the **DSI PHY's PLL table** (the 28 nm block's VCO,
-post-dividers, timing, LDO and calibration values are a per-rate table in Qualcomm's
-`mdss_dsi_phy` code) and the **panel's own init sequence** (the Lumia 950's panel is not the
-LG G4's, so the G4's panel DTSI is not a source for it). A driver that invents either is a
-driver that will drive a panel into an unknown state and report success.
+Not written: the **DSI PHY's PLL table** (VCO, post-dividers, LDO and calibration in
+`mdss_dsi_phy`; the Duke file's 12-byte `qcom,mdss-dsi-panel-timings` blob is lane timing,
+not that table, and it is not copied here) and the **panel's DCS init sequence** (exit
+sleep, the unlock page, display on, in the same Duke file). The sequence is sourced. This
+driver does not send it. A driver that invents either will drive a panel into an unknown
+state and report success.
 
 ### The ladder
 
@@ -603,19 +606,19 @@ driver that will drive a panel into an unknown state and report success.
 | --- | --- | --- |
 | 1 identity | the windows map, `gdsc_mdss` is on, the MDSS/MDP/DSI revisions answer | written, host-tested, and the only rung a driver runs |
 | 2 power | the pm8994 rails, the GDSC write, and the byte/pixel/esc clocks | the GDSC decode is written and host-tested; the rails and clocks are not written |
-| 3 timings | the DSI PHY's PLL and the panel's init sequence actually program the link | the link arithmetic is written and host-tested (`pixelClockHz`, `byteClockFor`, `bitClockHz`, `clocksAgree`); the PHY table and the panel sequence are not |
+| 3 timings | the DSI PHY's PLL and the panel's init sequence actually program the link | the link arithmetic and the Duke register decode are written and host-tested; the PHY table and the panel sequence are not sent |
 | 4 scanout | MDP source → mixer → ping-pong → DSI0, and the panel keeps scanning | not written |
 | 5 framebuffer | an `IOFramebuffer` over that scanout | not written |
 | 6 effects | QuartzCore's filters over the scanout — blur is this rung | not written |
 
 Rung 1 is a warm-handoff read, the same shape as the GPU's. The firmware drew the logo and
 the UniXNU menu through this block, so the interesting question is what it left behind: the
-MDSS and MDP revisions, `DSI_VERSION`, the three enable bits in `DSI_CTRL` (a link that is
-enabled but in neither video nor command mode is power with no mode — a configuration this
-driver would not program and would report as it read it), and the six video-timing words as
-raw values. Those six are **logged, not decoded**: their field layout is not sourced here,
-and a driver that decodes a timing it cannot cite will believe its own arithmetic over the
-panel.
+MDSS and MDP revisions, the revision at DSI offset 0, the enable word at offset 4 (a link
+that is enabled but in neither video nor command mode is power with no mode — a
+configuration this driver would not program and would report as it read it), and the
+command-stream and video-timing words. Those words are decoded with the field layout
+`mdss_dsi_mode_setup` writes, and compared with the Duke link. A word that does not match
+that encoding is reported as not decoded. The driver still writes nothing.
 
 Rung 3's arithmetic is worth having anyway, because it is the arithmetic every later rung
 needs: `htotal × vtotal × refresh` is the pixel clock, `pixel clock × bytes per pixel` is the
@@ -739,10 +742,12 @@ already in the ADT generator above, so the entry is a table row, not a driver.
    loader's own synthesized tree would still need an MSM8992 platform entry, but the phone
    does not use that loader.
 3. **Display: rung 1 of 6, and the panel is still unowned.** `NativeMdss` maps the windows,
-   proves the mdss domain is on and reads what the firmware left (MDSS/MDP/DSI revisions, the
-   DSI enable bits, the raw timing words), and it publishes no framebuffer. What is still
-   missing is the part that cannot be guessed: the DSI PHY's PLL table (rung 3) and the
-   panel's own init sequence. Lumia950XLPkg says its framebuffer depends on the stock
+   proves the mdss domain is on and reads what the firmware left (MDSS/MDP revisions, the
+   DSI enable word, the command stream, the video-timing words). It compares those with the
+   Duke link and publishes no framebuffer. What is still missing is the part this driver
+   does not send: the DSI PHY's PLL table and the panel's DCS init sequence, both of which
+   are in the talkman kernel and neither of which is guessed. DSI1 is the other half of
+   the same panel and is not mapped yet. Lumia950XLPkg says its framebuffer depends on the stock
    Qualcomm UEFI and that MDP is not fully implemented, so after `ExitBootServices` there is
    no output until rung 4 scans something out. With no serial console either, this is the
    single most expensive missing piece, and it gates every visual effect on this board (see
@@ -822,7 +827,7 @@ py -3 unixnu defconfig lumia950_defconfig -D ../lumia950
 py -3 unixnu status -D ../lumia950
 py -3 unixnu build kernel --dry-run -D ../lumia950     # refuses: example = true
 
-# host test of the driver cores (39 eMMC + 184 GPU + 49 display checks)
+# host test of the driver cores (39 eMMC + 184 GPU + 82 display checks)
 cd lumia950 && scripts\test-core.bat
 
 # the addon a rung-6 plugin would travel in: layout, bundle, iOS target

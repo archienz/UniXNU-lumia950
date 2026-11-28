@@ -5,11 +5,12 @@
 // hardware, IOKit or XNU, so it compiles and runs on the build host
 // (drivers/NativeMdss/Test/check-mdss-core.cpp).
 //
-// What this file is not: a panel driver. The panel's init sequence and the DSI
-// PHY's PLL table are not in this repository and are not guessed at here. What
-// is here is the arithmetic that decides whether a timing set can be driven at
-// all, and the two register decodes a warm-handoff driver needs before it reads
-// anything else.
+// What this file is not: a panel driver. The Duke panel's DCS init sequence
+// and the DSI PHY's PLL table are sourced in the talkman kernel and are not
+// written here. What is here is the arithmetic that decides whether a timing
+// set can be driven at all, and the register decode for the command stream
+// and the video-timing words that drivers/video/msm/mdss/mdss_dsi_host.c
+// programs on this phone.
 #ifndef NATIVE_MDSS_CORE_H
 #define NATIVE_MDSS_CORE_H
 
@@ -109,6 +110,58 @@ enum class DsiMode {
 
 DsiMode decodeDsiMode(u32 dsiCtrl);
 const char *modeName(DsiMode mode);
+
+// ---------------------------------------------------------------------------
+// What mdss_dsi_mode_setup writes
+//
+// Video mode, at the host offsets in BoardConstants.h (not the v2 header):
+//
+//   activeH    = (hsync + hback) | ((hsync + hback + hactive) << 16)
+//   activeV    = (vsync + vback) | ((vsync + vback + vactive) << 16)
+//   total      = (htotal - 1)    | ((vtotal - 1) << 16)
+//   hsync      = hsync << 16
+//   vsync      = 0
+//   vsyncVpos  = vsync << 16
+//
+// Command mode does not write those. It writes the same stream twice, once
+// for stream 0 and once for stream 1:
+//
+//   ystride    = hactive * 3 + 1          // RGB888, plus the DCS header byte
+//   streamCtrl = (ystride << 16) | (vc << 8) | 0x39
+//   streamTotal= (vactive << 16) | hactive
+//
+// A word that does not match that encoding is refused. Decoding a near-miss
+// into a timing the hardware did not program is the failure this exists to
+// prevent.
+// ---------------------------------------------------------------------------
+
+struct VideoTimingWords {
+    u32 activeH;
+    u32 activeV;
+    u32 total;
+    u32 hsync;
+    u32 vsync;
+    u32 vsyncVpos;
+};
+
+struct CommandStreamWords {
+    u32 streamCtrl;
+    u32 streamTotal;
+};
+
+// The Duke link, one of the two 720-wide halves. Both links carry this timing.
+PanelTiming dukeLinkTiming();
+
+bool encodeVideoTiming(const PanelTiming &timing, VideoTimingWords *out);
+bool decodeVideoTiming(const VideoTimingWords &words, PanelTiming *out);
+
+// virtualChannel is the DSI VC placed at bits 15:8. Duke uses 0.
+bool encodeCommandStream(u32 hactive, u32 vactive, u32 virtualChannel,
+                         CommandStreamWords *out);
+bool decodeCommandStream(const CommandStreamWords &words, u32 *hactive,
+                         u32 *vactive, u32 *virtualChannel);
+
+bool timingsEqual(const PanelTiming &a, const PanelTiming &b);
 
 // A window that answers all ones has nothing behind it. The version registers
 // are the first reads a warm-handoff driver makes, so this is the check that

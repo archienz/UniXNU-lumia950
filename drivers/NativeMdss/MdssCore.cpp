@@ -124,6 +124,156 @@ bool windowAnswered(u32 value)
 }
 
 // ---------------------------------------------------------------------------
+// The words mdss_dsi_mode_setup writes
+// ---------------------------------------------------------------------------
+
+PanelTiming dukeLinkTiming()
+{
+    PanelTiming timing;
+    timing.hactive = kPanelLinkWidth;
+    timing.hSync = kLinkHSync;
+    timing.hBackPorch = kLinkHBackPorch;
+    timing.hFrontPorch = kLinkHFrontPorch;
+    timing.vactive = kPanelHeight;
+    timing.vSync = kLinkVSync;
+    timing.vBackPorch = kLinkVBackPorch;
+    timing.vFrontPorch = kLinkVFrontPorch;
+    return timing;
+}
+
+namespace {
+
+constexpr u32 kHalf = 0xffffu;
+
+u32 lowHalf(u32 word)
+{
+    return word & kHalf;
+}
+
+u32 highHalf(u32 word)
+{
+    return word >> 16;
+}
+
+} // namespace
+
+bool encodeVideoTiming(const PanelTiming &timing, VideoTimingWords *out)
+{
+    if (!out) { return false; }
+    *out = VideoTimingWords{};
+    if (!timingWellFormed(timing)) { return false; }
+
+    const u32 hStart = timing.hSync + timing.hBackPorch;
+    const u32 hEnd = hStart + timing.hactive;
+    const u32 vStart = timing.vSync + timing.vBackPorch;
+    const u32 vEnd = vStart + timing.vactive;
+    // timingWellFormed already keeps the totals inside 16 bits, and both
+    // ends are strictly inside those totals.
+    if (hEnd > kHalf || vEnd > kHalf) { return false; }
+
+    out->activeH = hStart | (hEnd << 16);
+    out->activeV = vStart | (vEnd << 16);
+    out->total = (hTotal(timing) - 1u) | ((vTotal(timing) - 1u) << 16);
+    out->hsync = timing.hSync << 16;
+    out->vsync = 0;
+    out->vsyncVpos = timing.vSync << 16;
+    return true;
+}
+
+bool decodeVideoTiming(const VideoTimingWords &words, PanelTiming *out)
+{
+    if (!out) { return false; }
+    *out = PanelTiming{};
+
+    // The writer leaves the low half of the sync words at 0 and writes a
+    // zero to the vsync register. Anything else is not this encoding.
+    if (lowHalf(words.hsync) != 0 || lowHalf(words.vsyncVpos) != 0) { return false; }
+    if (words.vsync != 0) { return false; }
+
+    const u32 hSync = highHalf(words.hsync);
+    const u32 vSync = highHalf(words.vsyncVpos);
+    const u32 hStart = lowHalf(words.activeH);
+    const u32 hEnd = highHalf(words.activeH);
+    const u32 vStart = lowHalf(words.activeV);
+    const u32 vEnd = highHalf(words.activeV);
+    const u32 hPeriod = lowHalf(words.total) + 1u;
+    const u32 vPeriod = highHalf(words.total) + 1u;
+
+    if (hStart < hSync || hEnd < hStart || hPeriod < hEnd) { return false; }
+    if (vStart < vSync || vEnd < vStart || vPeriod < vEnd) { return false; }
+    // A 16-bit total stored as total-1 cannot represent 0, and the +1 above
+    // wrapped if the field was 0xffff and we were not careful. low+1 of
+    // 0xffff is 0x10000, which is a legal total only if the visible area
+    // still fits; timingWellFormed accepts it. A wrapped 0 from 0xffffffff
+    // cannot happen because the field is 16 bits.
+
+    PanelTiming timing;
+    timing.hSync = hSync;
+    timing.hBackPorch = hStart - hSync;
+    timing.hactive = hEnd - hStart;
+    timing.hFrontPorch = hPeriod - hEnd;
+    timing.vSync = vSync;
+    timing.vBackPorch = vStart - vSync;
+    timing.vactive = vEnd - vStart;
+    timing.vFrontPorch = vPeriod - vEnd;
+    if (!timingWellFormed(timing)) { return false; }
+    *out = timing;
+    return true;
+}
+
+bool encodeCommandStream(u32 hactive, u32 vactive, u32 virtualChannel,
+                         CommandStreamWords *out)
+{
+    if (!out) { return false; }
+    *out = CommandStreamWords{};
+    if (hactive == 0 || vactive == 0 || hactive > kHalf || vactive > kHalf) {
+        return false;
+    }
+    if (virtualChannel > 0xffu) { return false; }
+    const u32 ystride = hactive * kDsiRgb888Bytes + 1u;
+    if (ystride > kHalf) { return false; }
+
+    out->streamCtrl = (ystride << 16) | (virtualChannel << 8) | kDsiLongWrite;
+    out->streamTotal = (vactive << 16) | hactive;
+    return true;
+}
+
+bool decodeCommandStream(const CommandStreamWords &words, u32 *hactive,
+                         u32 *vactive, u32 *virtualChannel)
+{
+    if (!hactive || !vactive || !virtualChannel) { return false; }
+    *hactive = 0;
+    *vactive = 0;
+    *virtualChannel = 0;
+
+    const u32 width = lowHalf(words.streamTotal);
+    const u32 height = highHalf(words.streamTotal);
+    const u32 ystride = highHalf(words.streamCtrl);
+    const u32 vc = (words.streamCtrl >> 8) & 0xffu;
+    const u32 dtype = words.streamCtrl & 0xffu;
+
+    if (dtype != kDsiLongWrite) { return false; }
+    if (width == 0 || height == 0) { return false; }
+    // Only the RGB888 formula is stated by mdss_dsi_mode_setup for this
+    // panel. A different stride is a different format, and it is not decoded
+    // into a width.
+    if (ystride != width * kDsiRgb888Bytes + 1u) { return false; }
+
+    *hactive = width;
+    *vactive = height;
+    *virtualChannel = vc;
+    return true;
+}
+
+bool timingsEqual(const PanelTiming &a, const PanelTiming &b)
+{
+    return a.hactive == b.hactive && a.hSync == b.hSync &&
+           a.hBackPorch == b.hBackPorch && a.hFrontPorch == b.hFrontPorch &&
+           a.vactive == b.vactive && a.vSync == b.vSync &&
+           a.vBackPorch == b.vBackPorch && a.vFrontPorch == b.vFrontPorch;
+}
+
+// ---------------------------------------------------------------------------
 // The ladder
 // ---------------------------------------------------------------------------
 

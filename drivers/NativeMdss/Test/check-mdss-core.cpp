@@ -8,10 +8,9 @@
 //   ./build/check-mdss-core
 //
 // What this pins is the arithmetic and the refusals, not any hardware. The
-// timing below is a fixture: 1440x2560 with the blanking an AMOLED of this size
-// might plausibly have. It is here to make the sums checkable, and it is not a
-// claim about what the Lumia 950's panel actually requires — that number is not
-// in this repository.
+// timing below is a fixture: 1440x2560 with blanking chosen so the sums are
+// easy to check by hand. It is not the Lumia 950's panel. That panel is the
+// Duke link further down, taken from the talkman device tree.
 #include <cstdio>
 
 #include "MdssCore.h"
@@ -136,6 +135,68 @@ int main()
              "the off mode has a name");
     expect(mdss::windowAnswered(0x00010000u), "a version that is not all ones answered");
     expect(!mdss::windowAnswered(0xffffffffu), "all ones is nothing behind the window");
+
+    // --- the Duke link, and the words the MDSS host writes for it ---------
+    const mdss::PanelTiming duke = mdss::dukeLinkTiming();
+    expectEq(mdss::hTotal(duke), 844, "Duke h total is 16+32+720+76");
+    expectEq(mdss::vTotal(duke), 2568, "Duke v total is 2+2+2560+4");
+    expect(mdss::timingWellFormed(duke), "the Duke link timing is well formed");
+    expectEq(mdss::pixelClockHz(duke, mdss::kPanelRefreshHz), 130043520ull,
+             "the Duke link pixel clock at 60 Hz");
+    u64 dukeBytes = 0;
+    expect(mdss::byteClockFor(130043520u, mdss::kPanelBitsPerPixel, &dukeBytes),
+           "the Duke link is RGB888");
+    expectEq(dukeBytes, 390130560ull, "the Duke link byte clock");
+    expectEq(mdss::bitClockHz(dukeBytes, mdss::kPanelLanes), 780261120ull,
+             "four lanes carry the Duke link");
+    expect(mdss::kPanelLinks == 2 && mdss::kPanelLinkWidth == 720 &&
+           mdss::kPanelWidth == mdss::kPanelLinks * mdss::kPanelLinkWidth,
+           "the glass is two Duke links side by side");
+
+    mdss::VideoTimingWords video;
+    expect(mdss::encodeVideoTiming(duke, &video), "the Duke link encodes");
+    expectEq(video.activeH, 0x03000030u, "active H is start 48, end 768");
+    expectEq(video.activeV, 0x0A040004u, "active V is start 4, end 2564");
+    expectEq(video.total, 0x0A07034Bu, "total is htotal-1 and vtotal-1");
+    expectEq(video.hsync, 0x00100000u, "hsync is the pulse in the high half");
+    expectEq(video.vsync, 0u, "the host writes zero to the vsync register");
+    expectEq(video.vsyncVpos, 0x00020000u, "vsync pulse is 2 lines");
+    mdss::PanelTiming decoded;
+    expect(mdss::decodeVideoTiming(video, &decoded), "the words decode");
+    expect(mdss::timingsEqual(decoded, duke), "the round trip is the Duke link");
+    video.vsync = 1;
+    expect(!mdss::decodeVideoTiming(video, &decoded),
+           "a nonzero vsync word is not this encoding");
+    expect(!mdss::encodeVideoTiming(duke, nullptr), "no video destination is a failure");
+
+    mdss::CommandStreamWords stream;
+    expect(mdss::encodeCommandStream(720, 2560, 0, &stream),
+           "the Duke command stream encodes");
+    expectEq(stream.streamCtrl, 0x08710039u,
+             "stride 2161, vc 0, DCS long write 0x39");
+    expectEq(stream.streamTotal, 0x0A0002D0u, "total is 2560 lines of 720");
+    u32 width = 0;
+    u32 height = 0;
+    u32 vc = 1;
+    expect(mdss::decodeCommandStream(stream, &width, &height, &vc),
+           "the command stream decodes");
+    expectEq(width, 720, "decoded command width");
+    expectEq(height, 2560, "decoded command height");
+    expectEq(vc, 0, "decoded virtual channel");
+    stream.streamCtrl = (stream.streamCtrl & ~0xffu) | 0x15u;
+    expect(!mdss::decodeCommandStream(stream, &width, &height, &vc),
+           "a short write is not the RGB888 stream");
+    expectEq(width, 0, "a refused stream leaves no width");
+    expect(!mdss::encodeCommandStream(0, 2560, 0, &stream), "no columns is no stream");
+    expect(!mdss::decodeCommandStream(stream, nullptr, &height, &vc),
+           "no width destination is a failure");
+
+    expect(mdss::kRegDsiCmdStream1Total + 4 <= mdss::kDsi0Size,
+           "command stream 1 total is inside the DSI window");
+    expect(mdss::kRegDsiHostVsyncVpos + 4 <= mdss::kDsi0Size,
+           "the host vsync word is inside the DSI window");
+    expect(mdss::kRegDsiCtrlHost == 0x4 && mdss::kRegDsiHwRev == 0x0,
+           "the MDSS host keeps the revision at 0 and the enable word at 4");
 
     // --- the ladder -------------------------------------------------------
     expect(mdss::kWrittenRung == mdss::Rung::Identity,

@@ -44,16 +44,18 @@
 // What is deliberately NOT here:
 //
 //   * The DSI PHY's PLL register values. The PHY is a 28 nm block whose
-//     programming (VCO, post-dividers, timing, LDO, calibration) is a table of
-//     magic numbers per link rate in Qualcomm's mdss_dsi_phy code; none of it is
-//     in this repository, so no value here pretends to be.
-//   * The panel's own init sequence. The Lumia 950's panel is not the LG G4's,
-//     so the G4's panel DTSI is not a source for it.
-//   * The DSI video timing the firmware actually programmed. Rung 1 reads those
-//     registers and logs them; it does not claim to know their field layout.
+//     programming (VCO, post-dividers, LDO, calibration) is a table of magic
+//     numbers per link rate in Qualcomm's mdss_dsi_phy code. The Duke panel
+//     file does carry a 12-byte qcom,mdss-dsi-panel-timings blob; that blob is
+//     the lane-timing bytes, not the PLL table, and it is not copied here
+//     until a rung exists that can program the PHY.
+//   * The panel's DCS init sequence. It is short and it is in the same Duke
+//     file (exit sleep, the unlock page, display on). Nothing in this driver
+//     sends it. Copying it into a writer before the rails and the PHY exist
+//     is how a panel gets a command it cannot clock in.
 //
 // Rung 1 only reads: the windows below are mapped, the domain is checked, and
-// the version and status registers are logged. Nothing is written.
+// the version, enable and stream registers are logged. Nothing is written.
 #ifndef NATIVE_MDSS_BOARD_CONSTANTS_H
 #define NATIVE_MDSS_BOARD_CONSTANTS_H
 
@@ -102,10 +104,37 @@ constexpr u32 kGdscrHwControl = 1u << 1;
 // it in this rung; the number is here so the ADT node and the driver agree.
 constexpr u32 kMdssIrq = 83;
 
-// The panel this board has, from the firmware's GOP mode (README.md,
-// "Resolution and screenshots") and scripts/panel.py.
+// The panel this board has. The framebuffer geometry is the firmware's GOP
+// mode, 1440x2560 (README.md, "Resolution and screenshots", and
+// scripts/panel.py). The link geometry is one half of that, because the
+// panel is dual-DSI: each controller scans 720x2560.
+//
+// Source, the tree that boots this phone's display:
+//   archienz/android_kernel_mmo_msm8994, branch lineage-18.1-talkman
+//     arch/arm64/boot/dts/mmo/msm8992-mmo-talkman.dts
+//       model = "Microsoft Lumia 950"
+//     arch/arm64/boot/dts/mmo/msm8992-chi.dtsi
+//       &mdss_dsi0 pref panel = &dsi_duke_wqhd_dsi0_cmd
+//       &mdss_dsi1 pref panel = &dsi_duke_wqhd_dsi1_cmd
+//     arch/arm64/boot/dts/mmo/panels/dsi-panel-duke-wqhd-dualdsi-cmd.dtsi
+//       both links: dsi_cmd_mode, 60 Hz, 720 x 2560, 24 bpp, 4 lanes,
+//       h porch 76 / 32 / pulse 16, v porch 4 / 2 / pulse 2
+//
+// The same numbers are on DSI0 and DSI1. Sergej is the 950 XL's panel file
+// and is not used by msm8992-mmo-talkman.dts.
 constexpr u32 kPanelWidth = 1440;
 constexpr u32 kPanelHeight = 2560;
+constexpr u32 kPanelLinks = 2;
+constexpr u32 kPanelLinkWidth = 720;
+constexpr u32 kPanelRefreshHz = 60;
+constexpr u32 kPanelBitsPerPixel = 24;
+constexpr u32 kPanelLanes = 4;
+constexpr u32 kLinkHSync = 16;
+constexpr u32 kLinkHBackPorch = 32;
+constexpr u32 kLinkHFrontPorch = 76;
+constexpr u32 kLinkVSync = 2;
+constexpr u32 kLinkVBackPorch = 2;
+constexpr u32 kLinkVFrontPorch = 4;
 
 // MDSS top-level and MDP registers (mdss_mdp_hwio.h). The first is relative to
 // the MDSS base, the second to the MDSS base plus kMdpRegisterOffset.
@@ -114,9 +143,20 @@ constexpr u32 kRegMdpHwVersion = 0x0000;
 constexpr u32 kRegMdpDispIntfSel = 0x0004;
 constexpr u32 kRegMdpIntrStatus = 0x0014;
 
-// DSI controller registers (dsi_host_v2.h), byte offsets in the ctrl window.
-// Only the ones whose field meaning that header states are used for anything
-// but logging.
+// Two DSI register maps exist in the msm8992 kernel, four bytes apart.
+//
+// dsi_host_v2.h is the MDP3 object (dsi-v2.o). CONFIG_FB_MSM_MDSS does not
+// link it. Its DSI_CTRL is 0x0 and its DSI_VERSION is 0x1f0. Those names are
+// kept below so a reader can see the header this file used to cite.
+//
+// The driver that lights this panel is drivers/video/msm/mdss/mdss_dsi_host.c,
+// the mdss-dsi object. mdss_dsi_get_hw_revision reads the revision at offset
+// 0. mdss_dsi_op_mode_config reads and writes the enable word at offset 4.
+// mdss_dsi_mode_setup writes video timing at 0x24..0x38 and, for a command
+// panel, the stream words at 0x58/0x5c and again at 0x60/0x64. The enable
+// bits inside the word at offset 4 are the same three bits dsi_host_v2.h
+// names at offset 0: DSI_EN, VIDEO, CMD. Command mode sets 0x05 (enable and
+// CMD). Video mode sets 0x03 (enable and VIDEO).
 constexpr u32 kRegDsiCtrl = 0x0000;
 constexpr u32 kRegDsiStatus = 0x0004;
 constexpr u32 kRegDsiVideoModeCtrl = 0x000c;
@@ -129,7 +169,27 @@ constexpr u32 kRegDsiClkCtrl = 0x0118;
 constexpr u32 kRegDsiClkStatus = 0x011c;
 constexpr u32 kRegDsiVersion = 0x01f0;
 
-// dsi_host_v2.h: DSI_CTRL's three enable bits.
+// The map mdss_dsi_host.c programs. This is the one NativeMdss decodes.
+constexpr u32 kRegDsiHwRev = 0x0000;
+constexpr u32 kRegDsiCtrlHost = 0x0004;
+constexpr u32 kRegDsiHostActiveH = 0x0024;
+constexpr u32 kRegDsiHostActiveV = 0x0028;
+constexpr u32 kRegDsiHostTotal = 0x002c;
+constexpr u32 kRegDsiHostHsync = 0x0030;
+constexpr u32 kRegDsiHostVsync = 0x0034;
+constexpr u32 kRegDsiHostVsyncVpos = 0x0038;
+constexpr u32 kRegDsiCmdStream0Ctrl = 0x0058;
+constexpr u32 kRegDsiCmdStream0Total = 0x005c;
+constexpr u32 kRegDsiCmdStream1Ctrl = 0x0060;
+constexpr u32 kRegDsiCmdStream1Total = 0x0064;
+
+// mdss_dsi_cmd.h: the long DCS write the command-mode stream sends, and the
+// byte count mdss_dsi_mode_setup uses for DSI_CMD_DST_FORMAT_RGB888.
+constexpr u32 kDsiLongWrite = 0x39;
+constexpr u32 kDsiRgb888Bytes = 3;
+
+// dsi_host_v2.h, and mdss_dsi_op_mode_config's word at offset 4: the three
+// enable bits. The address differs between the two maps. The bits do not.
 constexpr u32 kDsiCtrlEnable = 1u << 0;
 constexpr u32 kDsiCtrlVideoMode = 1u << 1;
 constexpr u32 kDsiCtrlCommandMode = 1u << 2;

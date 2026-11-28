@@ -7,8 +7,10 @@
 // the same MDSS block this driver maps. So the first thing worth knowing is not
 // "can we drive a DSI link" but "what did the firmware leave running", and that
 // is what this rung answers: the mdss power domain's state, the MDSS/MDP
-// revisions, the DSI controller's own version and enable bits, and the video
-// timing registers as raw words.
+// revisions, the DSI controller's revision and enable word, and the command
+// stream the Duke panel's Linux driver programs. The video-timing words are
+// decoded with that same driver's field layout and compared with the Duke
+// link. They are not written back.
 //
 // It writes nothing and publishes nothing. That is deliberate: an IOFramebuffer
 // that half-drives a panel is a black screen that looks like a kernel panic to
@@ -18,8 +20,9 @@
 // What is not written, in the order the ladder adds it (MdssCore.h):
 //   * rung 2, power: the pm8994 rails (L2, L12, L14, L28), the mdss GDSC write
 //     and the byte/pixel/esc clocks. Without the clocks, nothing else matters.
-//   * rung 3, timings: the DSI PHY's PLL programming and the panel's own init
-//     sequence. Neither is in this repository, and neither is guessed at.
+//   * rung 3, timings: the DSI PHY's PLL programming and the panel's DCS init
+//     sequence. Both live in the talkman kernel (the Duke panel file and
+//     mdss_dsi_phy). Neither is sent from here.
 //   * rung 4, scanout: MDP source, mixer, ping-pong and interface, so a frame
 //     reaches DSI 0 by itself.
 //   * rung 5, framebuffer: IOFramebuffer over that, which is when iOS can draw.
@@ -44,8 +47,9 @@ volatile uint32_t native_mdss_stage         = 0;   // last completed rung
 volatile uint32_t native_mdss_gdscr         = 0;   // gdsc_mdss as read
 volatile uint32_t native_mdss_version       = 0;   // MDSS top-level version
 volatile uint32_t native_mdss_mdp_version   = 0;   // MDP register block version
-volatile uint32_t native_mdss_dsi_version   = 0;
-volatile uint32_t native_mdss_dsi_ctrl      = 0;
+volatile uint32_t native_mdss_dsi_version   = 0;   // revision at offset 0
+volatile uint32_t native_mdss_dsi_ctrl      = 0;   // enable word at offset 4
+volatile uint32_t native_mdss_stream_total  = 0;   // command stream 0 total
 volatile uint32_t native_mdss_window_alive  = 0;   // the windows answered a read
 }
 
@@ -153,40 +157,103 @@ bool NativeMdss::observe()
           "DISP_INTF_SEL 0x%08x, INTR_STATUS 0x%08x\n",
           mdssVersion, mdpVersion, intfSel, intrStatus);
 
-    // The DSI controller is a second block behind the same domain; its version
-    // register is the cheapest proof that its window is backed.
-    const uint32_t dsiVersion = readWindow(dsi, kRegDsiVersion);
-    native_mdss_dsi_version = dsiVersion;
-    if (!windowAnswered(dsiVersion)) {
-        IOLog("NativeMdss: the DSI0 window answered 0xffffffff at its version register, "
+    // The working MDSS host reads its revision at offset 0 and its enable word
+    // at offset 4. Offset 0 all-ones means the window is not backed. The v2
+    // header's VERSION at 0x1f0 is logged and is not that test: this SoC's
+    // MDSS driver does not use it.
+    const uint32_t dsiRevision = readWindow(dsi, kRegDsiHwRev);
+    const uint32_t dsiVersionV2 = readWindow(dsi, kRegDsiVersion);
+    native_mdss_dsi_version = dsiRevision;
+    if (!windowAnswered(dsiRevision)) {
+        IOLog("NativeMdss: the DSI0 window answered 0xffffffff at offset 0, "
               "so the link is not backed at this address\n");
         return false;
     }
 
-    const uint32_t dsiCtrl     = readWindow(dsi, kRegDsiCtrl);
-    const uint32_t videoCtrl   = readWindow(dsi, kRegDsiVideoModeCtrl);
-    const uint32_t activeH     = readWindow(dsi, kRegDsiVideoModeActiveH);
-    const uint32_t activeV     = readWindow(dsi, kRegDsiVideoModeActiveV);
-    const uint32_t total       = readWindow(dsi, kRegDsiVideoModeTotal);
-    const uint32_t hsync       = readWindow(dsi, kRegDsiVideoModeHsync);
-    const uint32_t vsync       = readWindow(dsi, kRegDsiVideoModeVsync);
-    const uint32_t clkCtrl     = readWindow(dsi, kRegDsiClkCtrl);
-    const uint32_t clkStatus   = readWindow(dsi, kRegDsiClkStatus);
+    const uint32_t dsiCtrl = readWindow(dsi, kRegDsiCtrlHost);
+    const uint32_t clkCtrl = readWindow(dsi, kRegDsiClkCtrl);
+    const uint32_t clkStatus = readWindow(dsi, kRegDsiClkStatus);
     native_mdss_dsi_ctrl = dsiCtrl;
 
     const DsiMode mode = decodeDsiMode(dsiCtrl);
-    IOLog("NativeMdss: DSI_VERSION 0x%08x, DSI_CTRL 0x%08x (%s)\n",
-          dsiVersion, dsiCtrl, modeName(mode));
+    IOLog("NativeMdss: DSI revision 0x%08x, DSI_CTRL(+4) 0x%08x (%s), "
+          "v2 VERSION(+0x1f0) 0x%08x\n",
+          dsiRevision, dsiCtrl, modeName(mode), dsiVersionV2);
 
-    // Logged, not interpreted. The field layout of these six registers is not
-    // sourced in this repository, and a driver that decodes a timing it cannot
-    // cite is a driver that will believe its own arithmetic over the panel.
-    IOLog("NativeMdss: firmware video timing words: ctrl 0x%08x active_h 0x%08x "
-          "active_v 0x%08x total 0x%08x hsync 0x%08x vsync 0x%08x\n",
-          videoCtrl, activeH, activeV, total, hsync, vsync);
-    IOLog("NativeMdss: DSI clocks: CLK_CTRL 0x%08x, CLK_STATUS 0x%08x; "
+    const CommandStreamWords stream0 = {
+        readWindow(dsi, kRegDsiCmdStream0Ctrl),
+        readWindow(dsi, kRegDsiCmdStream0Total),
+    };
+    const CommandStreamWords stream1 = {
+        readWindow(dsi, kRegDsiCmdStream1Ctrl),
+        readWindow(dsi, kRegDsiCmdStream1Total),
+    };
+    native_mdss_stream_total = stream0.streamTotal;
+
+    u32 streamWidth = 0;
+    u32 streamHeight = 0;
+    u32 streamVc = 0;
+    const bool streamDecodes = decodeCommandStream(stream0, &streamWidth, &streamHeight, &streamVc);
+    const PanelTiming duke = dukeLinkTiming();
+    if (!streamDecodes) {
+        IOLog("NativeMdss: command stream0 ctrl 0x%08x total 0x%08x does not "
+              "decode as the RGB888 long-write the Duke link programs\n",
+              stream0.streamCtrl, stream0.streamTotal);
+    } else if (streamWidth == duke.hactive && streamHeight == duke.vactive && streamVc == 0) {
+        IOLog("NativeMdss: command stream0 is %ux%u vc %u, the Duke link\n",
+              streamWidth, streamHeight, streamVc);
+    } else {
+        IOLog("NativeMdss: command stream0 decodes to %ux%u vc %u; the Duke "
+              "link is %ux%u vc 0\n",
+              streamWidth, streamHeight, streamVc, duke.hactive, duke.vactive);
+    }
+    if (stream1.streamCtrl != stream0.streamCtrl || stream1.streamTotal != stream0.streamTotal) {
+        IOLog("NativeMdss: command stream1 ctrl 0x%08x total 0x%08x differs "
+              "from stream0; the host driver writes both the same\n",
+              stream1.streamCtrl, stream1.streamTotal);
+    }
+
+    const VideoTimingWords video = {
+        readWindow(dsi, kRegDsiHostActiveH),
+        readWindow(dsi, kRegDsiHostActiveV),
+        readWindow(dsi, kRegDsiHostTotal),
+        readWindow(dsi, kRegDsiHostHsync),
+        readWindow(dsi, kRegDsiHostVsync),
+        readWindow(dsi, kRegDsiHostVsyncVpos),
+    };
+    PanelTiming programmed;
+    IOLog("NativeMdss: host video words active_h 0x%08x active_v 0x%08x "
+          "total 0x%08x hsync 0x%08x vsync 0x%08x vsync_vpos 0x%08x\n",
+          video.activeH, video.activeV, video.total, video.hsync, video.vsync,
+          video.vsyncVpos);
+    if (!decodeVideoTiming(video, &programmed)) {
+        // Command mode does not program these words. A refusal here is the
+        // expected reading when the firmware left a command-mode link.
+        IOLog("NativeMdss: those video words do not decode; a command-mode "
+              "link is not required to have programmed them\n");
+    } else if (timingsEqual(programmed, duke)) {
+        IOLog("NativeMdss: video timing decodes to the Duke link, "
+              "%u x %u active, hfp %u hbp %u hsync %u, vfp %u vbp %u vsync %u\n",
+              programmed.hactive, programmed.vactive,
+              programmed.hFrontPorch, programmed.hBackPorch, programmed.hSync,
+              programmed.vFrontPorch, programmed.vBackPorch, programmed.vSync);
+    } else {
+        IOLog("NativeMdss: video timing decodes to %ux%u, hfp %u hbp %u hsync %u, "
+              "vfp %u vbp %u vsync %u, which is not the Duke link\n",
+              programmed.hactive, programmed.vactive,
+              programmed.hFrontPorch, programmed.hBackPorch, programmed.hSync,
+              programmed.vFrontPorch, programmed.vBackPorch, programmed.vSync);
+    }
+
+    // On this host, +0x11c is CLK_CTRL (mdss_dsi_host.c writes 0x23f there)
+    // and +0x118 is the soft-reset toggle. The v2 header swaps those names.
+    IOLog("NativeMdss: DSI +0x118 0x%08x, +0x11c 0x%08x (host CLK_CTRL); "
           "mmss misc window mapped, PHY window mapped and not read\n",
           clkCtrl, clkStatus);
+    IOLog("NativeMdss: Duke is %u links of %ux%u at %u Hz, %u bpp, %u lanes; "
+          "this rung reads DSI0 only. The panel on the glass is %ux%u\n",
+          kPanelLinks, kPanelLinkWidth, kPanelHeight, kPanelRefreshHz,
+          kPanelBitsPerPixel, kPanelLanes, kPanelWidth, kPanelHeight);
 
     if (mode == DsiMode::Off) {
         IOLog("NativeMdss: the link is not enabled, so the firmware left the panel "
@@ -194,10 +261,10 @@ bool NativeMdss::observe()
     } else if (mode == DsiMode::Both) {
         IOLog("NativeMdss: both video and command mode are enabled, which is not a "
               "configuration this driver would program; the read is reported as it is\n");
+    } else if (mode == DsiMode::Video) {
+        IOLog("NativeMdss: the enable word says video mode; the Duke panel file "
+              "is command mode\n");
     }
-
-    IOLog("NativeMdss: panel is %ux%u (the firmware's GOP mode); the timing above is "
-          "the firmware's, not this driver's\n", kPanelWidth, kPanelHeight);
 
     native_mdss_stage = static_cast<uint32_t>(Rung::Identity);
     return true;

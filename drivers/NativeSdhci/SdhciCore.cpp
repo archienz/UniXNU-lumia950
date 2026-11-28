@@ -102,4 +102,88 @@ u64 maxValidLba(u64 capacityBytes)
     return capacityBytes >= 512 ? capacityBytes / 512 - 1 : 0;
 }
 
+HostCapabilities decodeCapabilities(u32 capabilities)
+{
+    HostCapabilities caps = {};
+    caps.width8 = (capabilities & kCapSupport8Bit) != 0;
+    caps.adma2 = (capabilities & kCapSupportAdma2) != 0;
+    caps.adma1 = (capabilities & kCapSupportAdma1) != 0;
+    caps.highSpeed = (capabilities & kCapSupportHighSpeed) != 0;
+    caps.sdma = (capabilities & kCapSupportSdma) != 0;
+    caps.bus64 = (capabilities & kCapSupport64Bit) != 0;
+    return caps;
+}
+
+DmaSelect decodeDmaSelect(u8 hostControl1)
+{
+    switch (hostControl1 & kHostDmaSelectMask) {
+    case kHostDmaSelectAdma1:  return DmaSelect::Adma1;
+    case kHostDmaSelectAdma2:  return DmaSelect::Adma2;
+    case kHostDmaSelectAdma64: return DmaSelect::Adma64;
+    default:                   return DmaSelect::Sdma;
+    }
+}
+
+bool programAdma2Read(u32 capabilities, u8 hostControl1, u64 tablePhys,
+                      u16 blockBytes, u16 blockCount, Adma2Program *out)
+{
+    if (out) { *out = Adma2Program{}; }
+    if (!out || !blockCount || !blockBytes || blockBytes > 0x0fffu) { return false; }
+    if ((capabilities & kCapSupportAdma2) == 0) { return false; }
+    // The descriptor this core builds is 8 bytes, and the table pointer the
+    // controller walks has to be 32-bit: there is no SMMU on this window.
+    // 0xffffffff is refused with every other non-aligned address: it is a dead
+    // window, and it is not 8-byte aligned either.
+    if (tablePhys == 0 || tablePhys > 0xffffffffu || (tablePhys & 7) != 0) { return false; }
+
+    out->address = static_cast<u32>(tablePhys);
+    out->addressHigh = 0;
+    out->hostControl1 = static_cast<u8>((hostControl1 & ~kHostDmaSelectMask) | kHostDmaSelectAdma2);
+    out->transferMode = static_cast<u16>(kModeDmaEnable | kModeBlockCountEnable | kModeDirectionRead);
+    if (blockCount > 1) { out->transferMode = static_cast<u16>(out->transferMode | kModeMultiBlock); }
+    out->blockSize = blockBytes;
+    out->blockCount = blockCount;
+    return true;
+}
+
+namespace {
+
+void put8(u8 *window, u32 offset, u8 value)
+{
+    window[offset] = value;
+}
+
+void put16(u8 *window, u32 offset, u16 value)
+{
+    window[offset] = static_cast<u8>(value & 0xff);
+    window[offset + 1] = static_cast<u8>((value >> 8) & 0xff);
+}
+
+void put32(u8 *window, u32 offset, u32 value)
+{
+    window[offset] = static_cast<u8>(value & 0xff);
+    window[offset + 1] = static_cast<u8>((value >> 8) & 0xff);
+    window[offset + 2] = static_cast<u8>((value >> 16) & 0xff);
+    window[offset + 3] = static_cast<u8>((value >> 24) & 0xff);
+}
+
+} // namespace
+
+bool applyAdma2Program(u8 *window, u32 windowBytes, const Adma2Program &program)
+{
+    // 0x5C holds the high half, so the image has to cover that word.
+    if (!window || windowBytes < kRegAdmaAddressHigh + 4) { return false; }
+    if (program.address == 0 || program.addressHigh != 0 || program.blockCount == 0) {
+        return false;
+    }
+
+    put16(window, kRegBlockSize, program.blockSize);
+    put16(window, kRegBlockCount, program.blockCount);
+    put32(window, kRegAdmaAddress, program.address);
+    put32(window, kRegAdmaAddressHigh, program.addressHigh);
+    put8(window, kRegHostControl1, program.hostControl1);
+    put16(window, kRegTransferMode, program.transferMode);
+    return true;
+}
+
 } // namespace sdhci

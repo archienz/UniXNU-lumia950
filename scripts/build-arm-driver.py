@@ -50,7 +50,7 @@ COMPONENTS = {
         "include": ["drivers/NativeAdreno418"],
     },
     "NativeMdss": {
-        # Rung 1 of the display: maps the MDP, MMSS, DSI0 and PHY windows, proves
+        # Rung 1 of the display: maps the MDP, MMSS, both DSI controllers and both PHY windows, proves
         # the mdss power domain is on, and logs what the firmware left scanning.
         # It publishes no framebuffer, so nothing draws into a surface nothing
         # scans out.

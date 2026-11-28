@@ -4,11 +4,11 @@
 //
 // Every value below has a source that is not this repository. Mainline Linux
 // never describes MSM8992's graphics (msm8994.dtsi in mainline has no kgsl or
-// mdss node at all), so the device tree values come from Qualcomm's msm-3.10
-// tree for this SoC, published for the LG G4:
-//
-//   LineageOS/android_kernel_lge_msm8992, branch lineage-15.1,
-//   arch/arm/boot/dts/qcom/msm8992-gpu.dtsi and msm-gdsc.dtsi
+// mdss node at all). The same node is in the kernel that boots this phone
+// (archienz/android_kernel_mmo_msm8994, lineage-18.1-talkman,
+// arch/arm/boot/dts/qcom/msm8992-gpu.dtsi and msm-gdsc.dtsi): the KGSL window,
+// the chip id, the three clocks, the seven power levels and both GDSC addresses
+// match the LG G4 publication of that tree. The citation below is that file.
 //
 //   qcom,kgsl-3d0@fdb00000 {
 //       compatible = "qcom,kgsl-3d0", "qcom,kgsl-3d";
@@ -126,6 +126,25 @@ constexpr adreno::u32 kRegCpPfpUcodeAddr = 0x0223;
 constexpr adreno::u32 kRegCpPfpUcodeData = 0x0224;
 constexpr adreno::u32 kRegCpMeRamWaddr = 0x0225;
 constexpr adreno::u32 kRegCpMeRamData = 0x0227;
+
+// Adreno 418's microcode, from the kernel that boots this phone
+// (archienz/android_kernel_mmo_msm8994, lineage-18.1-talkman,
+// drivers/gpu/msm/adreno-gpulist.h, the ADRENO_REV_A418 entry: core 4,
+// major 1, minor 8). The same file's a420 and a430 entries share the image
+// names and these bootstrap numbers. The images are not in this repository.
+constexpr const char *kA418Pm4Firmware = "a420_pm4.fw";
+constexpr const char *kA418PfpFirmware = "a420_pfp.fw";
+constexpr adreno::u32 kA418Pm4BootstrapWords = 0x06;
+constexpr adreno::u32 kA418PfpBootstrapWords = 0x28;
+constexpr adreno::u32 kA418Pm4JumpIndex = 0x901;
+constexpr adreno::u32 kA418Pm4JumpAddress = 0x300;
+constexpr adreno::u32 kA418PfpJumpIndex = 0x401;
+constexpr adreno::u32 kA418PfpJumpAddress = 0x400;
+constexpr adreno::u32 kA418PfpBootstrapVersion = 0x4ff083;
+// Written to CP_PFP_UCODE before the bootstrap packet, a4xx only
+// (adreno_ringbuffer.c, _ringbuffer_bootstrap_ucode).
+constexpr adreno::u32 kA418PfpLoopAddress = 0x400;
+constexpr adreno::u32 kA418PfpLoopInstruction = 0x6f0009;
 
 // The a4xx command processor ring must be a power of two and 4 KiB aligned.
 // 64 KiB is this driver's choice for the rung that submits work, not a value

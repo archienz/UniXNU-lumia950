@@ -231,6 +231,11 @@ bool NativeAdreno418::identify()
     IOLog("NativeAdreno418: CP left by the firmware: RB_BASE 0x%08x RB_CNTL 0x%08x "
           "RB_RPTR 0x%08x RB_WPTR 0x%08x ME_CNTL 0x%08x\n",
           rbBase, rbCntl, rbRptr, rbWptr, meCntl);
+    IOLog("NativeAdreno418: A418 microcode is %s and %s, loaded by the KGSL bootstrap "
+          "(PM4 stub %u words, PFP stub %u words) then CP_ME_INIT. This build has "
+          "neither image, so the ring is not programmed.\n",
+          lumia950::kA418Pm4Firmware, lumia950::kA418PfpFirmware,
+          lumia950::kA418Pm4BootstrapWords, lumia950::kA418PfpBootstrapWords);
 
     native_adreno418_stage = static_cast<uint32_t>(Rung::Identity);
     return true;

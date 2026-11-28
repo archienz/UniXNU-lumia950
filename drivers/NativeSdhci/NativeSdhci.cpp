@@ -9,8 +9,9 @@
 //
 // What it does not do yet, in the order the bring-up ladder adds it:
 //   * interrupt delivery (hc_irq is a GICv2 SPI; ArmCpu's GIC path is the gate)
-//   * ADMA2 transfers (buildAdma2 in SdhciCore.cpp is written and host-tested;
-//     the descriptor registers are not wired up)
+//   * ADMA2 transfers (buildAdma2 and programAdma2Read are written and
+//     host-tested; the data path stays PIO because this driver has no
+//     DMA-visible buffer to point a descriptor table at)
 //   * writes (CMD24/CMD25, cache flush, and the eMMC power-on write protect)
 //   * HS200/HS400 (QSDCC vendor registers; see README.md, "Vendor registers")
 // Until then the medium reports itself read-only, which is honest rather than
@@ -49,6 +50,8 @@ volatile uint32_t native_sdhci_rca    = 0;
 volatile uint64_t native_sdhci_bytes  = 0;
 volatile uint64_t native_sdhci_reads  = 0;
 volatile uint64_t native_sdhci_errors = 0;
+volatile uint32_t native_sdhci_caps   = 0;   // Capabilities (0x40), as read
+volatile uint32_t native_sdhci_adma   = 0;   // ADMA system address the firmware left
 }
 
 // ---------------------------------------------------------------------------
@@ -142,10 +145,34 @@ void NativeSdhci::logHost()
     IOLog("NativeSdhci: host version 0x%04x, capabilities 0x%08x\n", hostVersion, capabilities);
     IOLog("NativeSdhci: base clock %u Hz, clock control 0x%04x (divider %u, card %u Hz, enabled %u)\n",
           baseClockHz, clockControl, divider, cardHz, (clockControl & kClockSdClockEnable) ? 1 : 0);
+    const uint8_t hostControl = readHc8(kRegHostControl1);
     IOLog("NativeSdhci: present state 0x%08x, host control 0x%02x, power 0x%02x, "
           "core[0x00] 0x%08x\n",
-          readHc32(kRegPresentState), readHc8(kRegHostControl1), readHc8(kRegPowerControl),
+          readHc32(kRegPresentState), hostControl, readHc8(kRegPowerControl),
           readCore32(0x00));
+
+    // What the firmware left in the ADMA registers. Reading them does not
+    // select DMA for a command: Transfer Mode's DMA bit does that, and the
+    // read path below does not set it.
+    const HostCapabilities caps = decodeCapabilities(capabilities);
+    const uint32_t admaAddress = readHc32(kRegAdmaAddress);
+    const uint32_t admaAddressHigh = readHc32(kRegAdmaAddressHigh);
+    __atomic_store_n(&native_sdhci_caps, capabilities, __ATOMIC_RELAXED);
+    __atomic_store_n(&native_sdhci_adma, admaAddress, __ATOMIC_RELAXED);
+    const char *dmaName = "SDMA";
+    switch (decodeDmaSelect(hostControl)) {
+    case DmaSelect::Adma1:  dmaName = "ADMA1"; break;
+    case DmaSelect::Adma2:  dmaName = "ADMA2"; break;
+    case DmaSelect::Adma64: dmaName = "ADMA64"; break;
+    case DmaSelect::Sdma:   break;
+    }
+    IOLog("NativeSdhci: capabilities ADMA2 %u, SDMA %u, ADMA1 %u, 64-bit %u, 8-bit %u; "
+          "DMA select %s; ADMA address 0x%08x%08x, ADMA error 0x%02x\n",
+          caps.adma2 ? 1 : 0, caps.sdma ? 1 : 0, caps.adma1 ? 1 : 0,
+          caps.bus64 ? 1 : 0, caps.width8 ? 1 : 0, dmaName,
+          admaAddressHigh, admaAddress, readHc8(kRegAdmaErrorStatus));
+    IOLog("NativeSdhci: the ADMA2 register program is host-tested; reads stay programmed "
+          "I/O until a DMA-visible descriptor table exists\n");
 }
 
 void NativeSdhci::resetCommandLine()

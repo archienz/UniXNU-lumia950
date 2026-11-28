@@ -195,6 +195,20 @@ int main()
            "command stream 1 total is inside the DSI window");
     expect(mdss::kRegDsiHostVsyncVpos + 4 <= mdss::kDsi0Size,
            "the host vsync word is inside the DSI window");
+    expect(mdss::kDsi1Phys == 0xfd996000ULL && mdss::kDsi1Size == 0x260,
+           "DSI1 ctrl is mdss_dsi1@fd996000");
+    expect(mdss::kDsiPhy1Phys == 0xfd996500ULL && mdss::kDsiPhy1Size == 0x280,
+           "DSI1 phy is the second reg of that node");
+    expect(mdss::kRegDsiCmdStream1Total + 4 <= mdss::kDsi1Size,
+           "command stream 1 total is inside the DSI1 window");
+    expect(mdss::kRegDsiClkStatus + 4 <= mdss::kDsi1Size,
+           "the host clock word is inside the DSI1 window");
+    expect(mdss::kDsi0Phys + mdss::kDsi0Size <= mdss::kDsiPhy0Phys,
+           "DSI0 ctrl ends before its PHY");
+    expect(mdss::kDsiPhy0Phys + mdss::kDsiPhy0Size <= mdss::kDsi1Phys,
+           "DSI0 phy ends before DSI1 ctrl");
+    expect(mdss::kDsi1Phys + mdss::kDsi1Size <= mdss::kDsiPhy1Phys,
+           "DSI1 ctrl ends before its PHY");
     expect(mdss::kRegDsiCtrlHost == 0x4 && mdss::kRegDsiHwRev == 0x0,
            "the MDSS host keeps the revision at 0 and the enable word at 4");
 

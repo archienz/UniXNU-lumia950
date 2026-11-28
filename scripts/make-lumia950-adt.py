@@ -28,8 +28,9 @@ README.md and from the MSM8992 descriptions used by mainline Linux. What is
   * `psci` says `arm,psci-1.0` because that is the compatible XNU's ARM
     platform expects, but MSM8992 implements a subset over HVC with no
     SYSTEM_OFF and no SYSTEM_RESET. See README.md, blocker 4.
-  * No display node is emitted: there is no MDSS driver, and a node naming
-    hardware no driver understands would be worse than the absence.
+  * The display node is emitted because a driver now reads it (`NativeMdss`,
+    rung 1), including both Duke DSI controllers. The PHY windows are mapped
+    and not read.
   * The GPU node is emitted because a driver now reads it (`NativeAdreno418`,
     rung 1). Its window and the MMSS window beside it are from Qualcomm's
     msm-3.10 device tree, not from mainline: see drivers/NativeAdreno418/
@@ -67,16 +68,20 @@ SDHCI_INTERRUPTS = (123, 138)
 KGSL_WINDOWS = ((0xFDB00000, 0x40000), (0xFD8C0000, 0x10000))
 KGSL_INTERRUPT = 33
 GPU_CHIP_ID = 0x04010800
-# The display. Same tree: msm8992-mdss.dtsi gives mdp_phys, the DSI0 windows and
-# mmss_misc_phys; gdsc_mdss lives in the MMSS clock controller at 0xfd8c2304,
+# The display. Same tree: msm8992-mdss.dtsi gives mdp_phys, both DSI controllers
+# and mmss_misc_phys; gdsc_mdss lives in the MMSS clock controller at 0xfd8c2304,
 # which is why the second window is 64 KiB and not the 4 KiB of the GPU node.
-# The driver maps all five by index, so the order here is the driver's order.
+# DSI1's regulator and mmss_misc entries repeat DSI0's, so they are not listed
+# again. The driver maps all seven by index, so the order here is the driver's
+# order. New windows are appended: indices 0-4 stay the ones rung 1 already used.
 MDSS_WINDOWS = (
     (0xFD900000, 0x90000),   # mdp_phys
     (0xFD8C0000, 0x10000),   # MMSS clock controller (gdsc_mdss)
-    (0xFD994000, 0x260),     # dsi_ctrl
-    (0xFD994500, 0x280),     # dsi_phy
+    (0xFD994000, 0x260),     # dsi0 ctrl
+    (0xFD994500, 0x280),     # dsi0 phy
     (0xFD828000, 0x108),     # mmss_misc_phys
+    (0xFD996000, 0x260),     # dsi1 ctrl
+    (0xFD996500, 0x280),     # dsi1 phy
 )
 MDSS_INTERRUPT = 83
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.

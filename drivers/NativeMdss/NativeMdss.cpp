@@ -47,9 +47,12 @@ volatile uint32_t native_mdss_stage         = 0;   // last completed rung
 volatile uint32_t native_mdss_gdscr         = 0;   // gdsc_mdss as read
 volatile uint32_t native_mdss_version       = 0;   // MDSS top-level version
 volatile uint32_t native_mdss_mdp_version   = 0;   // MDP register block version
-volatile uint32_t native_mdss_dsi_version   = 0;   // revision at offset 0
-volatile uint32_t native_mdss_dsi_ctrl      = 0;   // enable word at offset 4
-volatile uint32_t native_mdss_stream_total  = 0;   // command stream 0 total
+volatile uint32_t native_mdss_dsi_version   = 0;   // DSI0 revision at offset 0
+volatile uint32_t native_mdss_dsi_ctrl      = 0;   // DSI0 enable word at offset 4
+volatile uint32_t native_mdss_stream_total  = 0;   // DSI0 command stream 0 total
+volatile uint32_t native_mdss_dsi1_version  = 0;   // DSI1 revision at offset 0
+volatile uint32_t native_mdss_dsi1_ctrl     = 0;   // DSI1 enable word at offset 4
+volatile uint32_t native_mdss_dsi1_stream   = 0;   // DSI1 command stream 0 total
 volatile uint32_t native_mdss_window_alive  = 0;   // the windows answered a read
 }
 
@@ -70,6 +73,8 @@ bool NativeMdss::mapWindows(IOService *provider)
         { &dsiMap,  kDsi0Size,      "dsi0" },
         { &phyMap,  kDsiPhy0Size,   "dsi0 phy" },
         { &miscMap, kMmssMiscSize,  "mmss misc" },
+        { &dsi1Map, kDsi1Size,      "dsi1" },
+        { &phy1Map, kDsiPhy1Size,   "dsi1 phy" },
     };
 
     for (unsigned index = 0; index < sizeof windows / sizeof windows[0]; index++) {
@@ -78,7 +83,7 @@ bool NativeMdss::mapWindows(IOService *provider)
         *windows[index].map = provider->mapDeviceMemoryWithIndex(index, 0);
         if (!*windows[index].map) {
             IOLog("NativeMdss: provider has no %s window (index %u); the ADT node "
-                  "needs all five reg entries\n", windows[index].name, index);
+                  "needs all seven reg entries\n", windows[index].name, index);
             return false;
         }
         const IOByteCount length = (*windows[index].map)->getLength();
@@ -95,7 +100,9 @@ bool NativeMdss::mapWindows(IOService *provider)
     dsi  = reinterpret_cast<volatile uint8_t *>(dsiMap->getVirtualAddress());
     phy  = reinterpret_cast<volatile uint8_t *>(phyMap->getVirtualAddress());
     misc = reinterpret_cast<volatile uint8_t *>(miscMap->getVirtualAddress());
-    if (!mdp || !mmss || !dsi || !phy || !misc) {
+    dsi1 = reinterpret_cast<volatile uint8_t *>(dsi1Map->getVirtualAddress());
+    phy1 = reinterpret_cast<volatile uint8_t *>(phy1Map->getVirtualAddress());
+    if (!mdp || !mmss || !dsi || !phy || !misc || !dsi1 || !phy1) {
         IOLog("NativeMdss: window mapping returned no virtual address\n");
         return false;
     }
@@ -108,6 +115,124 @@ uint32_t NativeMdss::readWindow(volatile uint8_t *base, uint32_t offset) const
     uint32_t value = 0;
     memcpy(&value, const_cast<uint8_t *>(base) + offset, sizeof value);
     return value;
+}
+
+// ---------------------------------------------------------------------------
+// One DSI controller. The register map is the MDSS host's, and it is the same
+// on both Duke links. Nothing here is written back.
+// ---------------------------------------------------------------------------
+
+bool NativeMdss::observeDsi(const char *name, volatile uint8_t *base,
+                             volatile uint32_t *versionSymbol,
+                             volatile uint32_t *ctrlSymbol,
+                             volatile uint32_t *streamSymbol)
+{
+    // The working MDSS host reads its revision at offset 0 and its enable word
+    // at offset 4. Offset 0 all-ones means the window is not backed. The v2
+    // header's VERSION at 0x1f0 is logged and is not that test: this SoC's
+    // MDSS driver does not use it.
+    const uint32_t revision = readWindow(base, kRegDsiHwRev);
+    const uint32_t versionV2 = readWindow(base, kRegDsiVersion);
+    if (versionSymbol) { *versionSymbol = revision; }
+    if (!windowAnswered(revision)) {
+        IOLog("NativeMdss: the %s window answered 0xffffffff at offset 0, "
+              "so the link is not backed at this address\n", name);
+        return false;
+    }
+
+    const uint32_t ctrl = readWindow(base, kRegDsiCtrlHost);
+    const uint32_t clkCtrl = readWindow(base, kRegDsiClkCtrl);
+    const uint32_t clkStatus = readWindow(base, kRegDsiClkStatus);
+    if (ctrlSymbol) { *ctrlSymbol = ctrl; }
+
+    const DsiMode mode = decodeDsiMode(ctrl);
+    IOLog("NativeMdss: %s revision 0x%08x, DSI_CTRL(+4) 0x%08x (%s), "
+          "v2 VERSION(+0x1f0) 0x%08x\n",
+          name, revision, ctrl, modeName(mode), versionV2);
+
+    const CommandStreamWords stream0 = {
+        readWindow(base, kRegDsiCmdStream0Ctrl),
+        readWindow(base, kRegDsiCmdStream0Total),
+    };
+    const CommandStreamWords stream1 = {
+        readWindow(base, kRegDsiCmdStream1Ctrl),
+        readWindow(base, kRegDsiCmdStream1Total),
+    };
+    if (streamSymbol) { *streamSymbol = stream0.streamTotal; }
+
+    u32 streamWidth = 0;
+    u32 streamHeight = 0;
+    u32 streamVc = 0;
+    const bool streamDecodes = decodeCommandStream(stream0, &streamWidth, &streamHeight, &streamVc);
+    const PanelTiming duke = dukeLinkTiming();
+    if (!streamDecodes) {
+        IOLog("NativeMdss: %s command stream0 ctrl 0x%08x total 0x%08x does not "
+              "decode as the RGB888 long-write the Duke link programs\n",
+              name, stream0.streamCtrl, stream0.streamTotal);
+    } else if (streamWidth == duke.hactive && streamHeight == duke.vactive && streamVc == 0) {
+        IOLog("NativeMdss: %s command stream0 is %ux%u vc %u, the Duke link\n",
+              name, streamWidth, streamHeight, streamVc);
+    } else {
+        IOLog("NativeMdss: %s command stream0 decodes to %ux%u vc %u; the Duke "
+              "link is %ux%u vc 0\n",
+              name, streamWidth, streamHeight, streamVc, duke.hactive, duke.vactive);
+    }
+    if (stream1.streamCtrl != stream0.streamCtrl || stream1.streamTotal != stream0.streamTotal) {
+        IOLog("NativeMdss: %s command stream1 ctrl 0x%08x total 0x%08x differs "
+              "from stream0; the host driver writes both the same\n",
+              name, stream1.streamCtrl, stream1.streamTotal);
+    }
+
+    const VideoTimingWords video = {
+        readWindow(base, kRegDsiHostActiveH),
+        readWindow(base, kRegDsiHostActiveV),
+        readWindow(base, kRegDsiHostTotal),
+        readWindow(base, kRegDsiHostHsync),
+        readWindow(base, kRegDsiHostVsync),
+        readWindow(base, kRegDsiHostVsyncVpos),
+    };
+    PanelTiming programmed;
+    IOLog("NativeMdss: %s host video words active_h 0x%08x active_v 0x%08x "
+          "total 0x%08x hsync 0x%08x vsync 0x%08x vsync_vpos 0x%08x\n",
+          name, video.activeH, video.activeV, video.total, video.hsync, video.vsync,
+          video.vsyncVpos);
+    if (!decodeVideoTiming(video, &programmed)) {
+        // Command mode does not program these words. A refusal here is the
+        // expected reading when the firmware left a command-mode link.
+        IOLog("NativeMdss: %s video words do not decode; a command-mode "
+              "link is not required to have programmed them\n", name);
+    } else if (timingsEqual(programmed, duke)) {
+        IOLog("NativeMdss: %s video timing decodes to the Duke link, "
+              "%u x %u active, hfp %u hbp %u hsync %u, vfp %u vbp %u vsync %u\n",
+              name, programmed.hactive, programmed.vactive,
+              programmed.hFrontPorch, programmed.hBackPorch, programmed.hSync,
+              programmed.vFrontPorch, programmed.vBackPorch, programmed.vSync);
+    } else {
+        IOLog("NativeMdss: %s video timing decodes to %ux%u, hfp %u hbp %u hsync %u, "
+              "vfp %u vbp %u vsync %u, which is not the Duke link\n",
+              name, programmed.hactive, programmed.vactive,
+              programmed.hFrontPorch, programmed.hBackPorch, programmed.hSync,
+              programmed.vFrontPorch, programmed.vBackPorch, programmed.vSync);
+    }
+
+    // On this host, +0x11c is CLK_CTRL (mdss_dsi_host.c writes 0x23f there)
+    // and +0x118 is the soft-reset toggle. The v2 header swaps those names.
+    IOLog("NativeMdss: %s +0x118 0x%08x, +0x11c 0x%08x (host CLK_CTRL); "
+          "PHY window mapped and not read\n",
+          name, clkCtrl, clkStatus);
+
+    if (mode == DsiMode::Off) {
+        IOLog("NativeMdss: %s is not enabled, so the firmware left that link "
+              "dark or already off; nothing here claims to know which\n", name);
+    } else if (mode == DsiMode::Both) {
+        IOLog("NativeMdss: %s has both video and command mode enabled, which is not a "
+              "configuration this driver would program; the read is reported as it is\n",
+              name);
+    } else if (mode == DsiMode::Video) {
+        IOLog("NativeMdss: %s enable word says video mode; the Duke panel file "
+              "is command mode\n", name);
+    }
+    return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -157,114 +282,24 @@ bool NativeMdss::observe()
           "DISP_INTF_SEL 0x%08x, INTR_STATUS 0x%08x\n",
           mdssVersion, mdpVersion, intfSel, intrStatus);
 
-    // The working MDSS host reads its revision at offset 0 and its enable word
-    // at offset 4. Offset 0 all-ones means the window is not backed. The v2
-    // header's VERSION at 0x1f0 is logged and is not that test: this SoC's
-    // MDSS driver does not use it.
-    const uint32_t dsiRevision = readWindow(dsi, kRegDsiHwRev);
-    const uint32_t dsiVersionV2 = readWindow(dsi, kRegDsiVersion);
-    native_mdss_dsi_version = dsiRevision;
-    if (!windowAnswered(dsiRevision)) {
-        IOLog("NativeMdss: the DSI0 window answered 0xffffffff at offset 0, "
-              "so the link is not backed at this address\n");
+    // DSI0 failing means the primary window is not backed, so the rung stops.
+    // DSI1 failing is reported and does not erase DSI0's reading: the domain is
+    // already on, and a dark second link is a fact, not a reason to pretend the
+    // first read did not happen. Neither call writes a register.
+    if (!observeDsi("DSI0", dsi, &native_mdss_dsi_version, &native_mdss_dsi_ctrl,
+                    &native_mdss_stream_total)) {
         return false;
     }
-
-    const uint32_t dsiCtrl = readWindow(dsi, kRegDsiCtrlHost);
-    const uint32_t clkCtrl = readWindow(dsi, kRegDsiClkCtrl);
-    const uint32_t clkStatus = readWindow(dsi, kRegDsiClkStatus);
-    native_mdss_dsi_ctrl = dsiCtrl;
-
-    const DsiMode mode = decodeDsiMode(dsiCtrl);
-    IOLog("NativeMdss: DSI revision 0x%08x, DSI_CTRL(+4) 0x%08x (%s), "
-          "v2 VERSION(+0x1f0) 0x%08x\n",
-          dsiRevision, dsiCtrl, modeName(mode), dsiVersionV2);
-
-    const CommandStreamWords stream0 = {
-        readWindow(dsi, kRegDsiCmdStream0Ctrl),
-        readWindow(dsi, kRegDsiCmdStream0Total),
-    };
-    const CommandStreamWords stream1 = {
-        readWindow(dsi, kRegDsiCmdStream1Ctrl),
-        readWindow(dsi, kRegDsiCmdStream1Total),
-    };
-    native_mdss_stream_total = stream0.streamTotal;
-
-    u32 streamWidth = 0;
-    u32 streamHeight = 0;
-    u32 streamVc = 0;
-    const bool streamDecodes = decodeCommandStream(stream0, &streamWidth, &streamHeight, &streamVc);
-    const PanelTiming duke = dukeLinkTiming();
-    if (!streamDecodes) {
-        IOLog("NativeMdss: command stream0 ctrl 0x%08x total 0x%08x does not "
-              "decode as the RGB888 long-write the Duke link programs\n",
-              stream0.streamCtrl, stream0.streamTotal);
-    } else if (streamWidth == duke.hactive && streamHeight == duke.vactive && streamVc == 0) {
-        IOLog("NativeMdss: command stream0 is %ux%u vc %u, the Duke link\n",
-              streamWidth, streamHeight, streamVc);
-    } else {
-        IOLog("NativeMdss: command stream0 decodes to %ux%u vc %u; the Duke "
-              "link is %ux%u vc 0\n",
-              streamWidth, streamHeight, streamVc, duke.hactive, duke.vactive);
-    }
-    if (stream1.streamCtrl != stream0.streamCtrl || stream1.streamTotal != stream0.streamTotal) {
-        IOLog("NativeMdss: command stream1 ctrl 0x%08x total 0x%08x differs "
-              "from stream0; the host driver writes both the same\n",
-              stream1.streamCtrl, stream1.streamTotal);
+    if (!observeDsi("DSI1", dsi1, &native_mdss_dsi1_version, &native_mdss_dsi1_ctrl,
+                    &native_mdss_dsi1_stream)) {
+        IOLog("NativeMdss: DSI1 did not answer; DSI0's reading stands and nothing is written\n");
     }
 
-    const VideoTimingWords video = {
-        readWindow(dsi, kRegDsiHostActiveH),
-        readWindow(dsi, kRegDsiHostActiveV),
-        readWindow(dsi, kRegDsiHostTotal),
-        readWindow(dsi, kRegDsiHostHsync),
-        readWindow(dsi, kRegDsiHostVsync),
-        readWindow(dsi, kRegDsiHostVsyncVpos),
-    };
-    PanelTiming programmed;
-    IOLog("NativeMdss: host video words active_h 0x%08x active_v 0x%08x "
-          "total 0x%08x hsync 0x%08x vsync 0x%08x vsync_vpos 0x%08x\n",
-          video.activeH, video.activeV, video.total, video.hsync, video.vsync,
-          video.vsyncVpos);
-    if (!decodeVideoTiming(video, &programmed)) {
-        // Command mode does not program these words. A refusal here is the
-        // expected reading when the firmware left a command-mode link.
-        IOLog("NativeMdss: those video words do not decode; a command-mode "
-              "link is not required to have programmed them\n");
-    } else if (timingsEqual(programmed, duke)) {
-        IOLog("NativeMdss: video timing decodes to the Duke link, "
-              "%u x %u active, hfp %u hbp %u hsync %u, vfp %u vbp %u vsync %u\n",
-              programmed.hactive, programmed.vactive,
-              programmed.hFrontPorch, programmed.hBackPorch, programmed.hSync,
-              programmed.vFrontPorch, programmed.vBackPorch, programmed.vSync);
-    } else {
-        IOLog("NativeMdss: video timing decodes to %ux%u, hfp %u hbp %u hsync %u, "
-              "vfp %u vbp %u vsync %u, which is not the Duke link\n",
-              programmed.hactive, programmed.vactive,
-              programmed.hFrontPorch, programmed.hBackPorch, programmed.hSync,
-              programmed.vFrontPorch, programmed.vBackPorch, programmed.vSync);
-    }
-
-    // On this host, +0x11c is CLK_CTRL (mdss_dsi_host.c writes 0x23f there)
-    // and +0x118 is the soft-reset toggle. The v2 header swaps those names.
-    IOLog("NativeMdss: DSI +0x118 0x%08x, +0x11c 0x%08x (host CLK_CTRL); "
-          "mmss misc window mapped, PHY window mapped and not read\n",
-          clkCtrl, clkStatus);
     IOLog("NativeMdss: Duke is %u links of %ux%u at %u Hz, %u bpp, %u lanes; "
-          "this rung reads DSI0 only. The panel on the glass is %ux%u\n",
+          "both controllers are read and neither is written. The panel on the glass "
+          "is %ux%u. MMSS misc is mapped; both PHY windows are mapped and not read\n",
           kPanelLinks, kPanelLinkWidth, kPanelHeight, kPanelRefreshHz,
           kPanelBitsPerPixel, kPanelLanes, kPanelWidth, kPanelHeight);
-
-    if (mode == DsiMode::Off) {
-        IOLog("NativeMdss: the link is not enabled, so the firmware left the panel "
-              "dark or already off; nothing here claims to know which\n");
-    } else if (mode == DsiMode::Both) {
-        IOLog("NativeMdss: both video and command mode are enabled, which is not a "
-              "configuration this driver would program; the read is reported as it is\n");
-    } else if (mode == DsiMode::Video) {
-        IOLog("NativeMdss: the enable word says video mode; the Duke panel file "
-              "is command mode\n");
-    }
 
     native_mdss_stage = static_cast<uint32_t>(Rung::Identity);
     return true;
@@ -279,10 +314,11 @@ bool NativeMdss::start(IOService *provider)
     if (!IOService::start(provider)) { return false; }
     if (!mapWindows(provider)) { return false; }
 
-    IOLog("NativeMdss: mdp at %p, mmss at %p, dsi0 at %p\n",
+    IOLog("NativeMdss: mdp at %p, mmss at %p, dsi0 at %p, dsi1 at %p\n",
           reinterpret_cast<void *>(const_cast<uint8_t *>(mdp)),
           reinterpret_cast<void *>(const_cast<uint8_t *>(mmss)),
-          reinterpret_cast<void *>(const_cast<uint8_t *>(dsi)));
+          reinterpret_cast<void *>(const_cast<uint8_t *>(dsi)),
+          reinterpret_cast<void *>(const_cast<uint8_t *>(dsi1)));
 
     if (!observe()) {
         IOLog("NativeMdss: rung 1 of %u (%s) did not complete; the display stays "
@@ -311,5 +347,7 @@ void NativeMdss::free()
     if (dsiMap)  { dsiMap->release();  dsiMap = nullptr;  dsi = nullptr; }
     if (phyMap)  { phyMap->release();  phyMap = nullptr;  phy = nullptr; }
     if (miscMap) { miscMap->release(); miscMap = nullptr; misc = nullptr; }
+    if (dsi1Map) { dsi1Map->release(); dsi1Map = nullptr; dsi1 = nullptr; }
+    if (phy1Map) { phy1Map->release(); phy1Map = nullptr; phy1 = nullptr; }
     IOService::free();
 }

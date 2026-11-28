@@ -74,15 +74,28 @@ constexpr u32 kMdpRegisterOffset = 0x1000;
 constexpr u64 kVbifPhys = 0xfd9b0000ULL;
 constexpr u32 kVbifSize = 0x4d4;
 
-// DSI controller 0. The Lumia 950's panel is on the primary DSI link.
+// DSI controller 0, one half of the Duke dual-DSI link.
 constexpr u64 kDsi0Phys = 0xfd994000ULL;
 constexpr u32 kDsi0Size = 0x260;
 
-// DSI PHY for that link. Rung 1 maps it and reads nothing: its registers are
+// DSI PHY for link 0. Rung 1 maps it and reads nothing: its registers are
 // addressed by an encoding this repository does not have, and a wrong read in a
 // PHY window is a wrong answer, not a harmless one.
 constexpr u64 kDsiPhy0Phys = 0xfd994500ULL;
 constexpr u32 kDsiPhy0Size = 0x280;
+
+// DSI controller 1. msm8992-mdss.dtsi, mdss_dsi1@fd996000, and msm8992-chi.dtsi
+// points that controller at dsi_duke_wqhd_dsi1_cmd. The phy regulator
+// (0xfd994780) and mmss_misc (0xfd828000) in its reg list are the same blocks
+// DSI0 names, so they are not mapped a second time.
+constexpr u64 kDsi1Phys = 0xfd996000ULL;
+constexpr u32 kDsi1Size = 0x260;
+
+// DSI PHY for link 1. Mapped and not read, same as link 0. msm8992-mdss-pll.dtsi
+// describes a PLL at 0xfd996300 whose window overlaps this one; that table is
+// not copied here.
+constexpr u64 kDsiPhy1Phys = 0xfd996500ULL;
+constexpr u32 kDsiPhy1Size = 0x280;
 
 // MMSS misc block, "mmss_misc_phys": the ULP clamp and PHY reset controls.
 constexpr u64 kMmssMiscPhys = 0xfd828000ULL;

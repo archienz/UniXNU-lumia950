@@ -42,6 +42,107 @@ u32 ucodeWriteCount(const UcodePlan &plan)
     return plan.data ? 1 + plan.dataWords : 0;
 }
 
+namespace {
+
+bool pm4ImageAcceptable(u32 words)
+{
+    // adreno_ringbuffer_read_pm4_ucode: byte length % 12 == 4, which is a word
+    // count one past a multiple of three, and the stub has to fit in the image.
+    const u32 stubEnd = 1 + lumia950::kA418Pm4BootstrapWords;
+    return words >= stubEnd && (words % 3) == 1;
+}
+
+bool pfpImageAcceptable(u32 words)
+{
+    const u32 stubEnd = 1 + lumia950::kA418PfpBootstrapWords;
+    // Version sits at word 5, so the image has to be long enough for that too.
+    return words >= stubEnd && words > 5;
+}
+
+} // namespace
+
+bool planA418ColdLoad(const u32 *pm4, u32 pm4Words, const u32 *pfp, u32 pfpWords,
+                      A418ColdLoad *out)
+{
+    if (out) { *out = A418ColdLoad{}; }
+    if (!pm4 || !pfp || !out) { return false; }
+    if (!pm4ImageAcceptable(pm4Words) || !pfpImageAcceptable(pfpWords)) { return false; }
+    if (pm4[1] == 0xffffffffu || pfp[5] == 0xffffffffu) { return false; }
+
+    const u32 pm4Payload = pm4Words - 1;
+    const u32 pfpPayload = pfpWords - 1;
+    // bootstrap_size = pm4Payload + pfpPayload + 5, and the packet count argument
+    // is bootstrap_size - 1: four size/address words plus the two images.
+    const u32 bootstrapPayload = pm4Payload + pfpPayload + 4;
+    const u32 bootstrapHeader = header(kOpBootstrap, bootstrapPayload);
+    if (bootstrapHeader == 0) { return false; }
+
+    out->pm4Version = pm4[1];
+    out->pfpVersion = pfp[5];
+    out->pm4Words = pm4Words;
+    out->pfpWords = pfpWords;
+    out->pm4StubStart = 1;
+    out->pm4StubWords = lumia950::kA418Pm4BootstrapWords;
+    out->pm4StubAddress = 0;
+    out->pfpStubStart = 1;
+    out->pfpStubWords = lumia950::kA418PfpBootstrapWords;
+    out->pfpStubAddress = 0;
+    out->pfpLoopAddress = lumia950::kA418PfpLoopAddress;
+    out->pfpLoopInstruction = lumia950::kA418PfpLoopInstruction;
+    out->meCntl = 0;
+    out->bootstrapHeader = bootstrapHeader;
+    out->pfpPayloadWords = pfpPayload;
+    out->pfpLoadAddress = 0;
+    out->pm4PayloadWords = pm4Payload;
+    out->pm4LoadAddress = 0;
+    out->submitBackoff = 2;
+    return true;
+}
+
+u32 writeA418BootstrapHeader(const A418ColdLoad &load, u32 *out, u32 capacity)
+{
+    if (!out || capacity < 5 || load.bootstrapHeader == 0) { return 0; }
+    out[0] = load.bootstrapHeader;
+    out[1] = load.pfpPayloadWords;
+    out[2] = load.pfpLoadAddress;
+    out[3] = load.pm4PayloadWords;
+    out[4] = load.pm4LoadAddress;
+    return 5;
+}
+
+u32 writeA418BootstrapTrailer(const A418ColdLoad &load, u32 *out, u32 capacity)
+{
+    if (!out || capacity < 6 || load.bootstrapHeader == 0) { return 0; }
+    // 0x20000000 + A4XX_CP_RB_WPTR, then an all-ones mask and an add of 2.
+    out[0] = header(kOpRegRmw, 3);
+    out[1] = 0x20000000u + lumia950::kRegCpRbWptr;
+    out[2] = 0xffffffffu;
+    out[3] = 0x00000002u;
+    out[4] = header(kOpInterrupt, 1);
+    out[5] = 0;
+    return 6;
+}
+
+u32 writeA418MeInit(u32 *out, u32 capacity)
+{
+    // a3xx_rb_init, the rb_init a4xx's gpudev points at. Seventeen payload words.
+    static const u32 kPayload[] = {
+        0x000003f7u, 0x00000000u, 0x00000000u, 0x00000000u,
+        0x00000080u, 0x00000100u, 0x00000180u, 0x00006600u,
+        0x00000150u, 0x0000014eu, 0x00000154u, 0x00000001u,
+        0x00000000u, 0x00000000u, 0x20000000u, 0x00000000u,
+        0x00000000u,
+    };
+    constexpr u32 kWords = 1 + sizeof kPayload / sizeof kPayload[0];
+    if (!out || capacity < kWords) { return 0; }
+    out[0] = header(kOpMeInit, sizeof kPayload / sizeof kPayload[0]);
+    if (out[0] == 0) { return 0; }
+    for (u32 index = 0; index < sizeof kPayload / sizeof kPayload[0]; index++) {
+        out[1 + index] = kPayload[index];
+    }
+    return kWords;
+}
+
 bool ringBaseUsable(u32 address, u32 ringBytes)
 {
     if (ringBytes == 0 || (ringBytes & (ringBytes - 1)) != 0) { return false; }
@@ -53,14 +154,16 @@ bool ringBaseUsable(u32 address, u32 ringBytes)
 
 u32 header(u32 opcode, u32 payloadDwords)
 {
-    if (payloadDwords > kMaxPayloadDwords) { return 0; }
+    // cp_type3_packet / OUT_PKT3: the field is (cnt - 1), so cnt starts at 1.
+    if (payloadDwords == 0 || payloadDwords > kMaxPayloadDwords) { return 0; }
     if (opcode > 0xffu) { return 0; }
-    return kType3 | (payloadDwords << kCountShift) | opcode;
+    return kType3 | ((payloadDwords - 1) << kCountShift) | (opcode << kOpcodeShift);
 }
 
 u32 packetDwords(u32 payloadDwords)
 {
-    return payloadDwords > kMaxPayloadDwords ? 0 : 1 + payloadDwords;
+    if (payloadDwords == 0 || payloadDwords > kMaxPayloadDwords) { return 0; }
+    return 1 + payloadDwords;
 }
 
 u32 writeNop(u32 *out, u32 capacity, u32 payloadDwords)

@@ -2,14 +2,17 @@
 //
 // The command processor's stream (rungs 4 and 5, core only).
 //
-// The a4xx CP takes PM4 **type 3** packets: a 32-bit header whose top two bits
-// are 0b11, a 14-bit count of the words that follow, and an 8-bit opcode. The
-// numbers and the packet shapes below are the ones Linux's msm driver writes for
-// this exact GPU (v5.15, drivers/gpu/drm/msm/adreno/a4xx_gpu.c) over the
-// generated table in adreno_pm4.xml.h:
+// The a4xx CP takes PM4 **type 3** packets. The header both writers agree on —
+// mainline v5.15 `OUT_PKT3` in drivers/gpu/drm/msm/adreno/adreno_gpu.h, and
+// `cp_type3_packet` in the talkman kernel's drivers/gpu/msm/adreno_pm4types.h —
+// is type 0b11 in bits 31:30, (payload_words - 1) in bits 29:16, and the opcode
+// in bits 15:8. The opcodes are the same numbers in adreno_pm4.xml.h and in
+// that KGSL header:
 //
-//   CP_TYPE3_PKT     0xc0000000       CP_NOP             16
-//   CP_WAIT_FOR_IDLE 38               CP_EVENT_WRITE     70
+//   CP_TYPE3_PKT     0xc0000000       CP_NOP             0x10
+//   CP_WAIT_FOR_IDLE 0x26             CP_EVENT_WRITE     0x46
+//   CP_REG_RMW       0x21             CP_INTERRUPT       0x40
+//   CP_ME_INIT       0x48             CP_BOOTSTRAP_UCODE 0x6f
 //   CACHE_FLUSH_TS   4 (event)        CACHE_FLUSH        6 (event)
 //   HLSQ_FLUSH       7 (event)
 //
@@ -35,11 +38,17 @@ namespace pm4 {
 
 constexpr u32 kType3 = 0xc0000000u;
 constexpr u32 kCountShift = 16;
-constexpr u32 kMaxPayloadDwords = 0x3fffu;   // the count field is 14 bits
+constexpr u32 kOpcodeShift = 8;
+// The field stores payload_words - 1, so a payload of 0x3fff still fits in 14 bits.
+constexpr u32 kMaxPayloadDwords = 0x3fffu;
 
-constexpr u32 kOpNop = 16;
-constexpr u32 kOpWaitForIdle = 38;
-constexpr u32 kOpEventWrite = 70;
+constexpr u32 kOpNop = 0x10;
+constexpr u32 kOpWaitForIdle = 0x26;
+constexpr u32 kOpRegRmw = 0x21;
+constexpr u32 kOpInterrupt = 0x40;
+constexpr u32 kOpEventWrite = 0x46;
+constexpr u32 kOpMeInit = 0x48;
+constexpr u32 kOpBootstrap = 0x6f;
 
 constexpr u32 kEventCacheFlushTs = 4;
 constexpr u32 kEventCacheFlush = 6;
@@ -48,8 +57,9 @@ constexpr u32 kEventHlsqFlush = 7;
 // BIT(31) of the event word asks the CP to raise the event's interrupt as well.
 constexpr u32 kEventIrq = 1u << 31;
 
-// A packet header: type, payload count, opcode. The count is the number of
-// 32-bit words that follow the header, not the packet length.
+// A packet header. `payloadDwords` is the number of words that follow, and the
+// header stores that number minus one with the opcode in bits 15:8. A payload
+// of zero is refused: both writers' macros subtract one before shifting.
 u32 header(u32 opcode, u32 payloadDwords);
 
 // Header plus payload.
@@ -76,13 +86,22 @@ u32 ringWritePointerAfter(u32 writePointer, u32 submissionDwords, u32 ringDwords
 // ---------------------------------------------------------------------------
 // Getting a command processor at all (the gate on rung 4)
 //
-// A ring is not enough to submit work: the a4xx CP runs microcode, and Linux's
-// a4xx_gpu.c loads two blobs into it before it programs a ring — PM4 into
-// CP_ME_RAM and the PFP into CP_PFP_UCODE — then writes CP_ME_CNTL = 0 to clear
-// ME_HALT and start it. Word 0 of each blob is a version, and the words after it
-// are the image. This repository carries no Adreno firmware, so the honest thing
-// to have here is the plan for loading it, validated, and not the ring that
-// would need it.
+// A ring is not enough to submit work: the a4xx CP runs microcode. Two loaders
+// exist and they are not the same one.
+//
+// Mainline v5.15 a4xx_hw_init linear-loads each blob: word 0 is the version it
+// logs, words [1, length) go to CP_ME_RAM or CP_PFP_UCODE at address 0, then
+// CP_ME_CNTL = 0. That function has no Adreno 418 case. planUcodeLoad is that
+// linear plan.
+//
+// The kernel that boots this phone is KGSL. adreno-gpulist.h's ADRENO_REV_A418
+// (core 4, major 1, minor 8) sets ADRENO_USE_BOOTSTRAP and names the images
+// a420_pm4.fw and a420_pfp.fw. adreno_ringbuffer_cold_start AHB-writes only the
+// bootstrap stub, then a CP_BOOTSTRAP_UCODE packet carries the rest, and
+// a3xx_rb_init (a4xx's rb_init) submits CP_ME_INIT. PM4's recorded version is
+// word 1 and the byte length must be one dword past a multiple of three dwords;
+// PFP's recorded version is word 5. planA418ColdLoad is that sequence. This
+// repository carries neither image, so neither plan programs a ring.
 // ---------------------------------------------------------------------------
 
 enum class CpUcode {
@@ -112,6 +131,56 @@ bool planUcodeLoad(const u32 *blob, u32 blobWords, CpUcode which, UcodePlan *pla
 
 // Register writes the plan costs: one address, then one per image word.
 u32 ucodeWriteCount(const UcodePlan &plan);
+
+// ---------------------------------------------------------------------------
+// The Adreno 418 cold load (KGSL), still without the firmware bytes.
+//
+// The image words themselves are not copied into the packet by these writers.
+// writeA418BootstrapHeader writes the five-word prefix (the packet header and
+// the two size/address pairs). The caller appends PM4 words [1, length) and
+// then PFP words [1, length), which is the order adreno_ringbuffer.c uses on
+// a4xx, and writeA418BootstrapTrailer writes the CP_REG_RMW of CP_RB_WPTR and
+// the CP_INTERRUPT that follow. writeA418MeInit is the 18-word CP_ME_INIT
+// a3xx_rb_init submits after the bootstrap idles.
+// ---------------------------------------------------------------------------
+
+struct A418ColdLoad {
+    u32 pm4Version;          // word 1, which is the version KGSL records
+    u32 pfpVersion;          // word 5
+    u32 pm4Words;
+    u32 pfpWords;
+    u32 pm4StubStart;        // 1
+    u32 pm4StubWords;        // the AHB stub, loaded at pm4StubAddress
+    u32 pm4StubAddress;
+    u32 pfpStubStart;
+    u32 pfpStubWords;
+    u32 pfpStubAddress;
+    u32 pfpLoopAddress;      // CP_PFP_UCODE_ADDR written before the packet
+    u32 pfpLoopInstruction;  // CP_PFP_UCODE_DATA, the one-instruction loop
+    u32 meCntl;              // CP_ME_CNTL, 0 clears ME_HALT
+    u32 bootstrapHeader;
+    u32 pfpPayloadWords;     // words the packet carries, from index 1
+    u32 pfpLoadAddress;
+    u32 pm4PayloadWords;
+    u32 pm4LoadAddress;
+    u32 submitBackoff;       // dwords the source subtracts from the write pointer
+};
+
+// Accepts the two blobs KGSL would have read. A PM4 image whose length is not
+// one dword past a multiple of three, a stub longer than its image, or a
+// version word of all ones (a dead window) is refused and `out` is cleared.
+bool planA418ColdLoad(const u32 *pm4, u32 pm4Words, const u32 *pfp, u32 pfpWords,
+                      A418ColdLoad *out);
+
+// Five words, or 0 when they do not fit. A short buffer is left untouched.
+u32 writeA418BootstrapHeader(const A418ColdLoad &load, u32 *out, u32 capacity);
+
+// The six words after the image: CP_REG_RMW then CP_INTERRUPT.
+u32 writeA418BootstrapTrailer(const A418ColdLoad &load, u32 *out, u32 capacity);
+
+// a3xx_rb_init's CP_ME_INIT, 18 words. The protected-mode slot is 0x20000000,
+// which is the word mainline's a4xx_me_init leaves zero.
+u32 writeA418MeInit(u32 *out, u32 capacity);
 
 // CP_RB_BASE holds the ring's address, which the CP requires aligned to the
 // ring's own size, and the size has to be a power of two.

@@ -49,6 +49,56 @@ struct Adma2Chunk {
 // the table is too small. Descriptors are 8 bytes each in the host's byte order.
 u32 buildAdma2(const Adma2Chunk *chunks, u32 count, u64 *table, u32 tableEntries);
 
+// Capabilities (0x40). The bits are the SDHCI 3.0 set Linux's sdhci.h uses.
+struct HostCapabilities {
+    bool width8;
+    bool adma2;
+    bool adma1;
+    bool highSpeed;
+    bool sdma;
+    bool bus64;
+};
+
+HostCapabilities decodeCapabilities(u32 capabilities);
+
+// Host Control 1 bits [4:3], the DMA mode the controller will use once a
+// transfer sets the DMA bit in Transfer Mode.
+enum class DmaSelect {
+    Sdma,
+    Adma1,
+    Adma2,
+    Adma64,
+};
+
+DmaSelect decodeDmaSelect(u8 hostControl1);
+
+// The standard-register half of an ADMA2 read. addressHigh is always 0: the
+// descriptors this driver builds carry 32-bit addresses. Nothing here is a
+// QSDCC vendor register.
+struct Adma2Program {
+    u32 address;
+    u32 addressHigh;
+    u8  hostControl1;
+    u16 transferMode;
+    u16 blockSize;
+    u16 blockCount;
+};
+
+// Builds the register values for a 32-bit ADMA2 read of `blockCount` blocks of
+// `blockBytes`, using the descriptor table at `tablePhys`. Refuses a controller
+// that does not advertise ADMA2, a table that is not an 8-byte-aligned 32-bit
+// address, a zero block count, and a block size outside the 12-bit field. The
+// caller's other Host Control 1 bits (bus width, high speed)
+// are kept; only the DMA-select field changes.
+bool programAdma2Read(u32 capabilities, u8 hostControl1, u64 tablePhys,
+                      u16 blockBytes, u16 blockCount, Adma2Program *out);
+
+// Writes that program into an image of the HC window: block size, block count,
+// the ADMA system address, Host Control 1 and Transfer Mode. Clock, power and
+// the command register are left alone. A zero address, a non-zero high half or
+// a window that does not cover 0x5C writes nothing.
+bool applyAdma2Program(u8 *window, u32 windowBytes, const Adma2Program &program);
+
 // Last valid 512-byte LBA of a medium, or 0 for an empty one.
 u64 maxValidLba(u64 capacityBytes);
 

@@ -47,7 +47,8 @@ enum : u32 {
     kRegCapabilities1    = 0x44,
     kRegMaxCurrent       = 0x48,
     kRegAdmaErrorStatus  = 0x54,
-    kRegAdmaAddress      = 0x58,   // 64-bit address in 0x58 and 0x5C
+    kRegAdmaAddress      = 0x58,   // low 32 bits of the ADMA2 descriptor table
+    kRegAdmaAddressHigh  = 0x5C,   // high 32 bits; 32-bit ADMA2 leaves this zero
     kRegPresetValue      = 0x60,   // 0x60..0x7F
     kRegSlotIntStatus    = 0xFC,
     kRegHostVersion      = 0xFE,
@@ -151,6 +152,13 @@ enum : u32 {
     kCapTimeoutClockMask  = 0x0000003F,
     kCapBaseClockShift    = 8,
     kCapBaseClockMask     = 0x000000FF,
+    // SD Host Controller 3.0 capabilities, the bits Linux's sdhci.h names.
+    kCapSupport8Bit       = 1u << 18,
+    kCapSupportAdma2      = 1u << 19,
+    kCapSupportAdma1      = 1u << 20,
+    kCapSupportHighSpeed  = 1u << 21,
+    kCapSupportSdma       = 1u << 22,
+    kCapSupport64Bit      = 1u << 28,
 };
 
 // ADMA2 descriptor attributes (low 16 bits of the first descriptor word).

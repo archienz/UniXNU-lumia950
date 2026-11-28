@@ -424,19 +424,21 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         elif struct.unpack("<I", chip)[0] >> 24 != 4:
             errors.append(f"/arm-io/{kgsl.name}/chip-id is not an a4xx generation")
 
-    # The display driver maps five windows by index — mdp, the MMSS clock
-    # controller, DSI0's two windows and mmss_misc — and reads gdsc_mdss at
-    # 0x2304 in the second, so a window shorter than that is a read past the
-    # end: the register has to be inside the mapping, not merely near it.
+    # The display driver maps seven windows by index — mdp, the MMSS clock
+    # controller, DSI0's two windows, mmss_misc, then DSI1's two windows — and
+    # reads gdsc_mdss at 0x2304 in the second, so a window shorter than that is
+    # a read past the end: the register has to be inside the mapping, not
+    # merely near it. DSI1 is appended so indices 0-4 stay put.
     mdss = next((child for child in arm_io.children
                  if (child.value("compatible") or b"").find(b"qcom,mdss_mdp") >= 0), None)
     if mdss is None:
         errors.append("/arm-io has no node compatible with qcom,mdss_mdp")
     else:
         reg = mdss.value("reg")
-        if reg is None or len(reg) != 5 * 16:
+        if reg is None or len(reg) != 7 * 16:
             errors.append(f"/arm-io/{mdss.name}/reg is {0 if reg is None else len(reg)} bytes, "
-                          "expected five 16-byte windows (mdp, mmss, dsi ctrl, dsi phy, misc)")
+                          "expected seven 16-byte windows "
+                          "(mdp, mmss, dsi0 ctrl, dsi0 phy, misc, dsi1 ctrl, dsi1 phy)")
         else:
             windows = [struct.unpack("<QQ", reg[at:at + 16]) for at in range(0, len(reg), 16)]
             if windows[0][0] != 0xFD900000:
@@ -446,6 +448,14 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
                               "controller, big enough for gdsc_mdss at 0x2304")
             if windows[2][0] != 0xFD994000:
                 errors.append(f"/arm-io/{mdss.name}: the third window is DSI0's ctrl at 0xfd994000")
+            if windows[3][0] != 0xFD994500:
+                errors.append(f"/arm-io/{mdss.name}: the fourth window is DSI0's phy at 0xfd994500")
+            if windows[4][0] != 0xFD828000:
+                errors.append(f"/arm-io/{mdss.name}: the fifth window is mmss misc at 0xfd828000")
+            if windows[5] != (0xFD996000, 0x260):
+                errors.append(f"/arm-io/{mdss.name}: the sixth window is DSI1's ctrl at 0xfd996000")
+            if windows[6] != (0xFD996500, 0x280):
+                errors.append(f"/arm-io/{mdss.name}: the seventh window is DSI1's phy at 0xfd996500")
         interrupts = mdss.value("interrupts")
         if interrupts is None or len(interrupts) != 12:
             errors.append(f"/arm-io/{mdss.name}/interrupts must be three 32-bit cells")

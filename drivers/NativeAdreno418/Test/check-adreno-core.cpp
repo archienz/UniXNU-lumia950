@@ -251,31 +251,33 @@ int main()
 
     // --- the command processor's stream (rung 4) ---------------------------
     expectEq(adreno::pm4::kType3, 0xc0000000, "command packets are PM4 type 3");
-    expectEq(adreno::pm4::header(adreno::pm4::kOpNop, 0), 0xc0000010u, "a NOP header");
-    expectEq(adreno::pm4::header(adreno::pm4::kOpEventWrite, 3), 0xc0030046u,
+    expectEq(adreno::pm4::header(adreno::pm4::kOpNop, 0), 0u,
+             "a type-3 packet with no payload is refused");
+    expectEq(adreno::pm4::header(adreno::pm4::kOpNop, 1), 0xc0001000u, "CP_NOP of one word");
+    expectEq(adreno::pm4::header(adreno::pm4::kOpEventWrite, 3), 0xc0024600u,
              "CP_EVENT_WRITE with three payload words");
-    expectEq(adreno::pm4::header(adreno::pm4::kOpWaitForIdle, 1), 0xc0010026u,
+    expectEq(adreno::pm4::header(adreno::pm4::kOpWaitForIdle, 1), 0xc0002600u,
              "CP_WAIT_FOR_IDLE with one payload word");
     expectEq(adreno::pm4::header(adreno::pm4::kOpNop, 0x4000), 0u,
              "a payload count past 14 bits is refused, not masked");
-    expectEq(adreno::pm4::header(0x100, 0), 0u, "an opcode past 8 bits is refused");
+    expectEq(adreno::pm4::header(0x100, 1), 0u, "an opcode past 8 bits is refused");
     expectEq(adreno::pm4::packetDwords(3), 4, "a packet is its header plus its payload");
 
     u32 stream[16];
     for (u32 &word : stream) { word = 0xdeadbeefu; }
 
     expectEq(adreno::pm4::writeWaitForIdle(stream, 16), 2, "wait-for-idle is two words");
-    expectEq(stream[0], 0xc0010026u, "wait-for-idle header");
+    expectEq(stream[0], 0xc0002600u, "wait-for-idle header");
     expectEq(stream[1], 0, "wait-for-idle payload is zero");
 
     expectEq(adreno::pm4::writeCacheFlush(stream, 16, adreno::pm4::kEventHlsqFlush, false), 2,
              "a cache flush is two words");
-    expectEq(stream[0], 0xc0010046u, "event-write header");
+    expectEq(stream[0], 0xc0004600u, "event-write header");
     expectEq(stream[1], 7, "HLSQ_FLUSH is event 7");
 
     expectEq(adreno::pm4::writeFence(stream, 16, 0x90001000u, 42, true), 4,
              "a fence is four words");
-    expectEq(stream[0], 0xc0030046u, "fence header");
+    expectEq(stream[0], 0xc0024600u, "fence header");
     expectEq(stream[1], 0x80000004u, "CACHE_FLUSH_TS with the interrupt bit");
     expectEq(stream[2], 0x90001000u, "the fence address");
     expectEq(stream[3], 42, "the value the CP writes");
@@ -293,11 +295,11 @@ int main()
     for (u32 &word : stream) { word = 0u; }
     expectEq(adreno::pm4::writeSubmissionTail(stream, 16, 0x90001000u, 7, true), 8,
              "the submission tail is flush, wait, fence");
-    expectEq(stream[0], 0xc0010046u, "tail word 0: event-write");
+    expectEq(stream[0], 0xc0004600u, "tail word 0: event-write");
     expectEq(stream[1], 7, "tail word 1: HLSQ_FLUSH");
-    expectEq(stream[2], 0xc0010026u, "tail word 2: wait-for-idle");
+    expectEq(stream[2], 0xc0002600u, "tail word 2: wait-for-idle");
     expectEq(stream[3], 0, "tail word 3: its zero");
-    expectEq(stream[4], 0xc0030046u, "tail word 4: the fence");
+    expectEq(stream[4], 0xc0024600u, "tail word 4: the fence");
     expectEq(stream[5], 0x80000004u, "tail word 5: CACHE_FLUSH_TS with the IRQ");
     expectEq(stream[6], 0x90001000u, "tail word 6: the fence address");
     expectEq(stream[7], 7, "tail word 7: the value");
@@ -394,6 +396,93 @@ int main()
            "a wrapped counter completes a fence near the top of the range");
     expect(adreno::pm4::fenceWaitPoll(nullptr, 0) == adreno::pm4::FenceWait::TimedOut,
            "no waiter is not a wait");
+
+    // --- A418 cold load: KGSL's bootstrap, not the linear plan ---------------
+    expectEq(lumia950::kA418Pm4BootstrapWords, 0x06u, "the PM4 bootstrap stub is 6 words");
+    expectEq(lumia950::kA418PfpBootstrapWords, 0x28u, "the PFP bootstrap stub is 40 words");
+    expectEq(lumia950::kA418Pm4JumpIndex, 0x901u, "the PM4 jump table starts at word 0x901");
+    expectEq(lumia950::kA418PfpJumpAddress, 0x400u, "the PFP jump table is loaded at 0x400");
+    expectEq(lumia950::kA418PfpBootstrapVersion, 0x4ff083u,
+             "gpulist records PFP bootstrap version 0x4ff083");
+    expect(std::strcmp(lumia950::kA418Pm4Firmware, "a420_pm4.fw") == 0,
+           "A418 loads a420_pm4.fw");
+    expect(std::strcmp(lumia950::kA418PfpFirmware, "a420_pfp.fw") == 0,
+           "A418 loads a420_pfp.fw");
+
+    u32 pm4Image[7] = {};
+    pm4Image[0] = 0x11111111u;
+    pm4Image[1] = 0x00a41801u;
+    u32 pfpImage[0x29] = {};
+    pfpImage[0] = 0x22222222u;
+    pfpImage[5] = 0x00a41805u;
+    adreno::pm4::A418ColdLoad cold = {};
+    expect(adreno::pm4::planA418ColdLoad(pm4Image, 7, pfpImage, 0x29, &cold),
+           "a minimum A418 pair plans a cold load");
+    expectEq(cold.pm4Version, 0x00a41801u, "KGSL records the PM4 version at word 1");
+    expectEq(cold.pfpVersion, 0x00a41805u, "and the PFP version at word 5");
+    expectEq(cold.pm4StubStart, 1, "the PM4 stub starts at word 1");
+    expectEq(cold.pm4StubWords, 6, "and is the six bootstrap words");
+    expectEq(cold.pm4StubAddress, 0, "loaded at ME RAM 0");
+    expectEq(cold.pfpStubWords, 0x28, "the PFP stub is 0x28 words");
+    expectEq(cold.pfpLoopAddress, 0x400, "the PFP is parked at 0x400");
+    expectEq(cold.pfpLoopInstruction, 0x6f0009u, "with the one-instruction loop");
+    expectEq(cold.meCntl, 0, "ME_HALT is cleared by writing 0");
+    expectEq(cold.pm4PayloadWords, 6, "the packet carries every PM4 word after the version slot");
+    expectEq(cold.pfpPayloadWords, 0x28, "and every PFP word after its version slot");
+    expectEq(cold.bootstrapHeader, 0xc0316f00u, "CP_BOOTSTRAP_UCODE header for this pair");
+    expectEq(cold.submitBackoff, 2, "the submit pulls the write pointer back two words");
+
+    u32 prefix[8];
+    for (u32 &word : prefix) { word = 0xdeadbeefu; }
+    expectEq(adreno::pm4::writeA418BootstrapHeader(cold, prefix, 8), 5,
+             "the bootstrap prefix is five words");
+    expectEq(prefix[0], 0xc0316f00u, "prefix word 0 is the packet header");
+    expectEq(prefix[1], 0x28u, "prefix word 1 is the PFP size");
+    expectEq(prefix[2], 0, "prefix word 2 is the PFP address");
+    expectEq(prefix[3], 6, "prefix word 3 is the PM4 size");
+    expectEq(prefix[4], 0, "prefix word 4 is the PM4 address");
+    expectEq(prefix[5], 0xdeadbeefu, "and the word after the prefix is untouched");
+
+    u32 trailer[6] = {};
+    expectEq(adreno::pm4::writeA418BootstrapTrailer(cold, trailer, 6), 6,
+             "the bootstrap trailer is six words");
+    expectEq(trailer[0], 0xc0022100u, "CP_REG_RMW of three payload words");
+    expectEq(trailer[1], 0x20000205u, "the RMW targets CP_RB_WPTR");
+    expectEq(trailer[2], 0xffffffffu, "with an all-ones mask");
+    expectEq(trailer[3], 2, "and an add of 2");
+    expectEq(trailer[4], 0xc0004000u, "CP_INTERRUPT of one payload word");
+    expectEq(trailer[5], 0, "and a zero payload");
+
+    u32 shortPrefix = 0x11111111u;
+    expectEq(adreno::pm4::writeA418BootstrapHeader(cold, &shortPrefix, 4), 0,
+             "a short prefix buffer is refused");
+    expectEq(shortPrefix, 0x11111111u, "and left untouched");
+
+    u32 badLength[7] = { 0, 0x1, 0, 0, 0, 0, 0 };
+    expect(!adreno::pm4::planA418ColdLoad(badLength, 4, pfpImage, 0x29, &cold),
+           "a PM4 image shorter than the stub is refused");
+    expectEq(cold.bootstrapHeader, 0, "and the refused plan writes no header");
+    u32 badModulo[8] = {};
+    badModulo[1] = 0x1;
+    expect(!adreno::pm4::planA418ColdLoad(badModulo, 8, pfpImage, 0x29, &cold),
+           "a PM4 length that is not one past a multiple of three is refused");
+    pfpImage[5] = 0xffffffffu;
+    expect(!adreno::pm4::planA418ColdLoad(pm4Image, 7, pfpImage, 0x29, &cold),
+           "an all-ones PFP version is a dead window");
+    pfpImage[5] = 0x00a41805u;
+    expect(!adreno::pm4::planA418ColdLoad(nullptr, 7, pfpImage, 0x29, &cold),
+           "no PM4 image is no plan");
+
+    u32 meInit[18] = {};
+    expectEq(adreno::pm4::writeA418MeInit(meInit, 18), 18, "CP_ME_INIT is 18 words");
+    expectEq(meInit[0], 0xc0104800u, "CP_ME_INIT header, seventeen payload words");
+    expectEq(meInit[1], 0x000003f7u, "ME_INIT word 0");
+    expectEq(meInit[12], 0x00000001u, "ME_INIT word 11");
+    expectEq(meInit[15], 0x20000000u, "the protected-mode slot is 0x20000000");
+    expectEq(meInit[16], 0, "and the word after it is zero");
+    u32 shortMe = 0xabcdefu;
+    expectEq(adreno::pm4::writeA418MeInit(&shortMe, 17), 0, "a short ME_INIT buffer is refused");
+    expectEq(shortMe, 0xabcdefu, "and left untouched");
 
     // --- the ladder -------------------------------------------------------
     expect(adreno::kWrittenRung == adreno::Rung::Identity,

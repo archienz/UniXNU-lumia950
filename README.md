@@ -167,9 +167,9 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | XNU kernel | compiles and links on 16.x (14,840,992 B, ARM64 `MH_EXECUTE`, sha256 `8b8c633d…`), merged with the 16.7.16 kexts; not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
-| Storage driver | written, host-tested, never run on hardware |
-| Display (`NativeMdss`) | rung 1 of 6: maps the MDP, MMSS, DSI0 and PHY windows, proves `gdsc_mdss` is on, then reads the MDSS/MDP revisions and decodes the DSI enable word and command stream against the Duke link. Publishes no framebuffer, never run on hardware |
-| GPU (`NativeAdreno418`) | rung 1 of 6 runs: maps the KGSL and MMSS windows, refuses to read a collapsed domain, reads the revision. Rungs 2–4 and the fence half of 5 exist as host-tested cores (`gdscrEnableValue`/`gdscrPollUntilOn`, `IommuCore`, `CommandStream`) and are not wired; rung 6 has a host checker for the addon blob but no plugin built for iOS 16. Built by the archive step, publishes no GPU service, never run on hardware |
+| Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
+| Display (`NativeMdss`) | rung 1 of 6: maps the MDP, MMSS, both DSI controllers and both PHY windows, proves `gdsc_mdss` is on, then reads the MDSS/MDP revisions and decodes each link's enable word and command stream against Duke. Publishes no framebuffer, never run on hardware |
+| GPU (`NativeAdreno418`) | rung 1 of 6 runs: maps the KGSL and MMSS windows, refuses to read a collapsed domain, reads the revision, and logs that the A418 microcode images are absent. Rungs 2–4 and the fence half of 5 exist as host-tested cores, including the KGSL type-3 header and the A418 cold-load plan; none of that is wired, and the firmware blobs are not in the tree. Rung 6 has a host checker for the addon blob but no plugin built for iOS 16. Publishes no GPU service, never run on hardware |
 | iOS visual effects | none, and blocked twice over: no display driver (blocker 3) and no Metal device (blocker 7). See "iOS visual effects" |
 | Root volume and userland | not started |
 
@@ -177,9 +177,9 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 
 | Check | Command | Result |
 | --- | --- | --- |
-| SDHCI core logic (39 checks) | `scripts\test-core.bat` (Windows) or the `g++` line inside it | all pass |
-| Adreno 418 core logic (184 checks) | same runner: the second block compiles and runs `check-adreno-core` | all pass |
-| Display core logic (82 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
+| SDHCI core logic (84 checks) | `scripts\test-core.bat` (Windows) or the `g++` line inside it | all pass |
+| Adreno 418 core logic (235 checks) | same runner: the second block compiles and runs `check-adreno-core` | all pass |
+| Display core logic (89 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
 | GPU addon blob (17 self-test cases) | `python3 scripts/check-gpu-addon.py --self-test` | a coherent blob accepted; a bad signature, a mis-sized header, missing padding, a climbing path, a non-executable probe, an executable plist, a bundle without `Info.plist`, an iOS 17 minimum, a macOS build, a non-Mach-O binary, an entitlements plist under `daemons/`, a bad publish file, a malformed client name and a relative primelist entry all refused |
 | Board and defconfig parse | `unixnu defconfig lumia950_defconfig -D lumia950` | accepted |
 | Module resolution | `unixnu status -D lumia950` | `driver NativeSdhci device`, `driver NativeAdreno418 device` |
@@ -290,7 +290,7 @@ lumia950/
   drivers/NativeSdhci/              the eMMC driver
     BoardConstants.h                Lumia 950 addresses, each with its source
     SdhciRegs.h                     SDHCI register map (spec layout, not guessed)
-    SdhciCore.{h,cpp}               clock, CSD, EXT_CSD and ADMA2 arithmetic
+    SdhciCore.{h,cpp}               clock, CSD, EXT_CSD, ADMA2 descriptors and the register program
     NativeSdhci.{h,cpp}             IOKit driver: warm handoff, PIO reads
     Info.plist                      personality for `qcom,msm8994-sdhci`
     Test/check-sdhci-core.cpp       host test for the core
@@ -300,9 +300,9 @@ lumia950/
                                     arithmetic, the ladder
     IommuCore.{h,cpp}               ARMv7 short-descriptor page tables for the GPU's SMMU
     CommandStream.{h,cpp}           PM4 packets, ring pacing, the fence and its wait,
-                                    the CP microcode loader plan
+                                    the mainline linear load and the A418 KGSL bootstrap plan
   drivers/NativeMdss/               the display, bring-up rung 1
-    BoardConstants.h                MDP, DSI0, PHY, MMSS and gdsc_mdss, each with its source
+    BoardConstants.h                MDP, both DSI controllers, both PHYs, MMSS and gdsc_mdss, each with its source
     MdssCore.{h,cpp}                power-domain decode, DSI link arithmetic, DSI mode bits
     NativeMdss.{h,cpp}              IOKit driver: firmware handover, no framebuffer published
     Info.plist                      personality for `qcom,mdss_mdp`
@@ -374,7 +374,7 @@ Bring-up rungs, in order, each with a distinct failure signature:
 | CMD13 at the firmware's RCA | the command path works | written |
 | CMD9 → CSD, CMD8 → EXT_CSD | capacity decoding | written, host-tested |
 | CMD17 PIO read of LBA 1, `"EFI PART"` | end-to-end data path on real silicon | written |
-| ADMA2 transfers | throughput; needs the descriptor registers wired | `buildAdma2` written and tested, unwired |
+| ADMA2 transfers | throughput | the descriptor builder and the standard-register program (`programAdma2Read`) are written and host-tested; the driver reads the firmware's ADMA state and still serves reads by PIO, because it has no DMA-visible descriptor buffer |
 | Interrupt-driven completion | hc_irq; gated on ArmCpu's GICv2 path | not written |
 | CMD24/CMD25 + cache flush | a writable medium | not written |
 | HS200/HS400 | usable speed | not written |
@@ -492,7 +492,7 @@ it, and do not reset what cannot be rebuilt.
 | 1 identity | the windows map, the domains are on, the revision answers | written, host-tested, and the only rung a driver runs |
 | 2 power | RPM vote, GDSC state machine, OxiLi clocks and the bus at a level | the GDSC half is wired: `start()` clears SW_COLLAPSE and polls PWR_ON on both domains before any read, refusing under hardware control; the RPM vote and the OxiLi clocks are not written, so a cold domain still stays cold and the log says so |
 | 3 smmu | 4 KiB page tables and the contexts a buffer is reached through | page-table encoder written and host-tested (`IommuCore`); the SMMU window at `0xfdb10000` and its contexts are not wired |
-| 4 ring | CP ring, write pointer, fences | `ringUsedDwords`, `ringFreeDwords`, `ringAdvance` written and host-tested; `CommandStream` builds the CP packets, paces the ring and refuses a submission that does not fit; unwired |
+| 4 ring | CP ring, write pointer, fences | `ringUsedDwords`, `ringFreeDwords`, `ringAdvance` written and host-tested; `CommandStream` builds the CP packets in the KGSL/mainline type-3 layout, paces the ring, and plans the A418 cold microcode load; unwired, and the firmware images are not in the tree |
 | 5 blit | PM4 that clears or copies, confirmed by a fence | the confirming half is written and host-tested (`writeSubmissionTail`, `fenceWaitPoll`); the clear itself is not — see below |
 | 6 metal | the Metal plugin over Metal, metal2vulkan, Turnip and IR3 | no plugin for this generation; the addon it travels in is checked on the host (`scripts/check-gpu-addon.py`) |
 
@@ -507,17 +507,19 @@ open, not assumed.
 
 ### The command stream (rungs 4 and 5)
 
-The a4xx command processor reads **PM4 type-3** packets: a header whose top two bits are
-`0b11`, a 14-bit count of the words that follow, and an 8-bit opcode. The numbers and the
-packet shapes in [CommandStream.h](drivers/NativeAdreno418/CommandStream.h) are Linux's
-`msm` driver for this exact GPU (v5.15, `a4xx_gpu.c`) over freedreno's generated
-`adreno_pm4.xml.h`:
+The a4xx command processor reads **PM4 type-3** packets. The header
+[CommandStream.h](drivers/NativeAdreno418/CommandStream.h) builds is the one both of the
+drivers that actually run this generation write: mainline v5.15 `OUT_PKT3`
+(`adreno_gpu.h`) and the talkman kernel's `cp_type3_packet` (`adreno_pm4types.h`). Bits
+31:30 are `0b11`, bits 29:16 are the payload count minus one, and bits 15:8 are the opcode.
+The opcodes are the shared numbers (`CP_WAIT_FOR_IDLE` is `0x26`, `CP_EVENT_WRITE` is
+`0x46`). The submission order is `a4xx_submit`:
 
 | Word | Meaning |
 | --- | --- |
-| `0xc0010026`, `0` | `CP_WAIT_FOR_IDLE` with its one payload word |
-| `0xc0010046`, `7` | `CP_EVENT_WRITE` of `HLSQ_FLUSH` |
-| `0xc0030046`, `0x80000004`, address, value | `CP_EVENT_WRITE` of `CACHE_FLUSH_TS` with `BIT(31)`, which raises the interrupt and writes `value` at `address` |
+| `0xc0004600`, `7` | `CP_EVENT_WRITE` of `HLSQ_FLUSH`, one payload word |
+| `0xc0002600`, `0` | `CP_WAIT_FOR_IDLE` with its one payload word |
+| `0xc0024600`, `0x80000004`, address, value | `CP_EVENT_WRITE` of `CACHE_FLUSH_TS` with `BIT(31)`, three payload words, which raises the interrupt and writes `value` at `address` |
 
 The third is the fence, and it is the only proof a submission finished. `a4xx_gpu.c` submits
 the three in that order, and `writeSubmissionTail` is that order as one call: eight words,
@@ -533,6 +535,34 @@ a state block, a shader and a draw — a larger piece of work than the fence tha
 and one that cannot be written honestly without the power and SMMU rungs running first. The
 ladder's test asserts `kCoreRung == Ring` for that reason: rung 5's confirming half exists,
 its drawing half does not.
+
+### The Adreno 418 microcode load
+
+Mainline's `a4xx_hw_init` linear-loads a blob: it logs word 0 as the version, writes words
+`[1, length)` through `CP_ME_RAM_DATA` or `CP_PFP_UCODE_DATA` at address 0, then clears
+`ME_HALT`. That function has no Adreno 418 case. `planUcodeLoad` is that linear plan, and it
+is not the loader this phone's kernel runs.
+
+`ADRENO_REV_A418` in the talkman kernel's `adreno-gpulist.h` (core 4, major 1, minor 8) sets
+`ADRENO_USE_BOOTSTRAP` and names the images `a420_pm4.fw` and `a420_pfp.fw`.
+`adreno_ringbuffer_cold_start` then does four things, and `planA418ColdLoad` plus
+`writeA418MeInit` are those four with the image bytes left for the caller:
+
+1. AHB-write PM4 words `[1, 7)` to ME RAM address 0 and PFP words `[1, 0x29)` to PFP RAM
+   address 0. A PM4 blob is accepted only when its length is one dword past a multiple of
+   three dwords, which is the check `adreno_ringbuffer_read_pm4_ucode` makes. The version
+   KGSL records is PM4 word 1 and PFP word 5, not word 0.
+2. Write `CP_PFP_UCODE_ADDR = 0x400`, `CP_PFP_UCODE_DATA = 0x6f0009`, and `CP_ME_CNTL = 0`.
+3. Submit `CP_BOOTSTRAP_UCODE` (`0x6f`) carrying the rest of both images, PM4 first on a4xx,
+   then `CP_REG_RMW` of `CP_RB_WPTR` and `CP_INTERRUPT`. The source subtracts two from the
+   write pointer before that submit.
+4. `a3xx_rb_init`, which a4xx's `gpudev` uses, submits `CP_ME_INIT` (`0x48`, seventeen
+   payload words). The protected-mode slot is `0x20000000`. Mainline's `a4xx_me_init` leaves
+   that slot zero; this plan uses the word the phone's kernel writes.
+
+The jump-table indices (`0x901` / `0x300` for PM4, `0x401` / `0x400` for the PFP) are the
+warm-start path and are recorded next to the cold-start sizes. None of this is a firmware
+image. The driver logs the two filenames and does not program the ring.
 
 ### Rung 6: the addon, and the version that stops it
 
@@ -587,6 +617,7 @@ attempt at that driver, and it stops where the sources stop.
 | MDP `0xfd900000` + `0x90000`, VBIF `0xfd9b0000`, IRQ 83 | `msm8992-mdss.dtsi`, `mdss_mdp@fd900000` |
 | MDP register block at `+0x1000` | same node, `qcom,mdss-mdp-reg-offset` |
 | DSI0 ctrl `0xfd994000` + `0x260`, PHY `0xfd994500` + `0x280`, PHY regulator `0xfd994780`, misc `0xfd828000` | same node, `qcom,mdss_dsi@fd994000` |
+| DSI1 ctrl `0xfd996000` + `0x260`, PHY `0xfd996500` + `0x280` | same file, `qcom,mdss_dsi@fd996000`. Its regulator and misc entries repeat DSI0's, so they are not a second map |
 | `gdsc_mdss` at `0xfd8c2304` | `msm-gdsc.dtsi` |
 | PMIC rails L2, L12, L14, L28 | same DSI node, `vdda`/`vddio`/`vdd`/`vcca` |
 | Duke link, 720×2560 command mode, 60 Hz, 24 bpp, 4 lanes, porches h 76/32/16 and v 4/2/2, two links | `dsi-panel-duke-wqhd-dualdsi-cmd.dtsi` in `archienz/android_kernel_mmo_msm8994` `lineage-18.1-talkman`, selected by `msm8992-chi.dtsi` |
@@ -604,10 +635,10 @@ state and report success.
 
 | Rung | What it proves | State |
 | --- | --- | --- |
-| 1 identity | the windows map, `gdsc_mdss` is on, the MDSS/MDP/DSI revisions answer | written, host-tested, and the only rung a driver runs |
+| 1 identity | the windows map, `gdsc_mdss` is on, the MDSS/MDP revisions and both DSI controllers answer | written, host-tested, and the only rung a driver runs |
 | 2 power | the pm8994 rails, the GDSC write, and the byte/pixel/esc clocks | the GDSC decode is written and host-tested; the rails and clocks are not written |
 | 3 timings | the DSI PHY's PLL and the panel's init sequence actually program the link | the link arithmetic and the Duke register decode are written and host-tested; the PHY table and the panel sequence are not sent |
-| 4 scanout | MDP source → mixer → ping-pong → DSI0, and the panel keeps scanning | not written |
+| 4 scanout | MDP source → mixer → ping-pong → both DSI links, and the panel keeps scanning | not written |
 | 5 framebuffer | an `IOFramebuffer` over that scanout | not written |
 | 6 effects | QuartzCore's filters over the scanout — blur is this rung | not written |
 
@@ -744,10 +775,10 @@ already in the ADT generator above, so the entry is a table row, not a driver.
 3. **Display: rung 1 of 6, and the panel is still unowned.** `NativeMdss` maps the windows,
    proves the mdss domain is on and reads what the firmware left (MDSS/MDP revisions, the
    DSI enable word, the command stream, the video-timing words). It compares those with the
-   Duke link and publishes no framebuffer. What is still missing is the part this driver
-   does not send: the DSI PHY's PLL table and the panel's DCS init sequence, both of which
-   are in the talkman kernel and neither of which is guessed. DSI1 is the other half of
-   the same panel and is not mapped yet. Lumia950XLPkg says its framebuffer depends on the stock
+   Duke link and publishes no framebuffer. Both controllers are mapped and read.
+   What is still missing is the part this driver does not send: the DSI PHY's PLL
+   table and the panel's DCS init sequence, both of which are in the talkman kernel
+   and neither of which is guessed. Lumia950XLPkg says its framebuffer depends on the stock
    Qualcomm UEFI and that MDP is not fully implemented, so after `ExitBootServices` there is
    no output until rung 4 scans something out. With no serial console either, this is the
    single most expensive missing piece, and it gates every visual effect on this board (see
@@ -764,16 +795,16 @@ already in the ADT generator above, so the entry is a table row, not a driver.
    driver programs any of them, and rung 5's clear is not written. Rung 2 still needs the RPM
    (SMD resource requests) and the OxiLi clocks, without which the GDSC write does not take
    effect and the log says so; rung 3 needs the SMMU contexts at `0xfdb10000`.
-8. **Rung 4 needs firmware this repository does not carry.** An a4xx command processor runs
-   microcode: Linux's `a4xx_gpu.c` loads PM4 into `CP_ME_RAM` and the PFP into
-   `CP_PFP_UCODE` before it programs a ring, then clears `ME_HALT`. `CommandStream` has the
-   load plan (version word checked, offset and write count pinned by the host test) but no
-   image to load, so a ring programmed now would be read by a CP that is not running. Two questions on
-   the Metal side are named rather than assumed: upstream's plugin build targets iOS 17 while
-   this board runs 16.7.16, and Turnip's a4xx support has to cover the AIR the 16.7.16
-   QuartzCore ships. Adreno 418's command stream is also its own — the `AdrenoPM4` kit
-   upstream uses is A6xx-shaped, not a4xx, which is why the a4xx packets here are written from
-   Linux's `a4xx_gpu.c` instead.
+8. **Rung 4 needs firmware this repository does not carry.** An Adreno 418 command processor
+   runs microcode. The phone's KGSL driver loads `a420_pm4.fw` and `a420_pfp.fw` by the
+   bootstrap in "The Adreno 418 microcode load", and `CommandStream` has that plan, host-tested,
+   including `CP_ME_INIT`. It does not have the two images, so a ring programmed now would be
+   read by a CP that is not running. Mainline's linear load is a different plan and has no
+   418 case. Two questions on the Metal side are named rather than assumed: upstream's plugin
+   build targets iOS 17 while this board runs 16.7.16, and Turnip's a4xx support has to cover
+   the AIR the 16.7.16 QuartzCore ships. Adreno 418's command stream is also its own — the
+   `AdrenoPM4` kit upstream uses is A6xx-shaped, not a4xx, which is why the a4xx packets here
+   follow `a4xx_submit` and the KGSL packet header.
 
 ## The CI jobs
 
@@ -827,7 +858,7 @@ py -3 unixnu defconfig lumia950_defconfig -D ../lumia950
 py -3 unixnu status -D ../lumia950
 py -3 unixnu build kernel --dry-run -D ../lumia950     # refuses: example = true
 
-# host test of the driver cores (39 eMMC + 184 GPU + 82 display checks)
+# host test of the driver cores (84 eMMC + 235 GPU + 89 display checks)
 cd lumia950 && scripts\test-core.bat
 
 # the addon a rung-6 plugin would travel in: layout, bundle, iOS target

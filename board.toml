@@ -56,9 +56,9 @@ archives = [
   # personality matches slim@fe12f000. The driver reads the version word
   # at offset 0. It does not write NGD_CFG.
   "build-arm-driver.py NativeSlim",
-  # Rung 1 of the CSI decoder. The archive is built. It is not
-  # force-loaded and it has no KernelConfigTables personality. The driver
-  # reads the version at offset 0 of CSID0. It does not write the reset.
+  # Rung 1 of the CSI decoder. The archive is force-loaded and the
+  # personality matches csid@fda08000. The driver reads the version at
+  # offset 0 of CSID0. It does not write the reset.
   "build-arm-driver.py NativeCsid",
   # Rung 1 of the IPA. The archive is built. It is not force-loaded and
   # it has no KernelConfigTables personality. The driver reads the version

@@ -761,6 +761,35 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if index != struct.pack("<I", 0):
             errors.append(f"/arm-io/{jpeg.name}/cell-index must be 0")
 
+    # NativeCpp reads the version at offset 0 of the third window. A
+    # zero-length third window stops on that word. The micro window and
+    # the VBIF window are present and are not the read.
+    cpp = next((child for child in arm_io.children
+                if child.name == "qcom,cpp@fda04000"), None)
+    if cpp is None:
+        errors.append("/arm-io has no qcom,cpp@fda04000 node")
+    else:
+        compatible = cpp.value("compatible") or b""
+        if b"qcom,cpp" not in compatible:
+            errors.append(f"/arm-io/{cpp.name}/compatible must name qcom,cpp")
+        reg = cpp.value("reg")
+        if reg is None or len(reg) != 3 * 16:
+            errors.append(f"/arm-io/{cpp.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected three 16-byte windows (micro, vbif, hw)")
+        else:
+            windows = [struct.unpack("<QQ", reg[at:at + 16]) for at in range(0, len(reg), 16)]
+            if windows[0] != (0xFDA04000, 0x100):
+                errors.append(f"/arm-io/{cpp.name}: the micro window is 0xfda04000/0x100")
+            if windows[1] != (0xFDA80000, 0x200):
+                errors.append(f"/arm-io/{cpp.name}: the VBIF window is 0xfda80000/0x200")
+            if windows[2][0] != 0xFDA18000 or windows[2][1] < 4:
+                errors.append(f"/arm-io/{cpp.name}: the version window must cover offset 0")
+        interrupts = cpp.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{cpp.name}/interrupts must be three 32-bit cells")
+        elif struct.unpack("<III", interrupts)[1] != 49:
+            errors.append(f"/arm-io/{cpp.name}/interrupts must name SPI 49")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -1178,6 +1207,19 @@ def self_test() -> int:
                        Prop("reg", struct.pack("<QQ", 0xFDA1C000, 0), item.value_offset, b"")
                        for item in jpeg_node.props]
     expect_failure(encode(tree), "JPEG version at 0", "JPEG window stops on the version word")
+
+    # The CPP version is offset 0 of the third window. A zero-length window stops on that word.
+    tree = parse(good)
+    cpp_node = tree.child("arm-io").child("qcom,cpp@fda04000")
+    reg = cpp_node.prop("reg")
+    windows = [struct.unpack("<QQ", reg.value[at:at + 16]) for at in range(0, len(reg.value), 16)]
+    windows[2] = (windows[2][0], 0)
+    cpp_node.props = [item if item.name != "reg" else
+                      Prop("reg", b"".join(struct.pack("<QQ", *window) for window in windows),
+                           item.value_offset, b"")
+                      for item in cpp_node.props]
+    expect_failure(encode(tree), "version window must cover offset 0",
+                   "CPP version window stops on the version word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

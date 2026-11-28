@@ -203,6 +203,13 @@ SAW_WINDOW = (0xF9065000, 0x1000)
 # emitted.
 JPEG_WINDOW = (0xFDA1C000, 0x400)
 JPEG_INTERRUPT = 59
+# The camera post-processor. msm8992-camera.dtsi qcom,cpp@fda04000,
+# compatible qcom,cpp. The reg list is micro 0xfda04000/0x100, VBIF
+# 0xfda80000/0x200, and the version window 0xfda18000/0x8. The version
+# word is offset 0 of the third window. The driver reads that word. It
+# does not write VBIF offset 4 and it does not write the micro window.
+CPP_WINDOWS = ((0xFDA04000, 0x100), (0xFDA80000, 0x200), (0xFDA18000, 0x8))
+CPP_INTERRUPT = 49
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -511,6 +518,15 @@ def build_tree(
             ("cell-index", u32(0)),
         ],
     )
+    cpp = node(
+        "qcom,cpp@fda04000",
+        [
+            ("compatible", string("qcom,cpp")),
+            ("reg", b"".join(u64(address) + u64(size) for address, size in CPP_WINDOWS)),
+            ("interrupts", u32(0) + u32(CPP_INTERRUPT) + u32(4)),
+            ("cell-index", u32(0)),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -575,7 +591,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw, jpeg],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw, jpeg, cpp],
     )
 
     children = [

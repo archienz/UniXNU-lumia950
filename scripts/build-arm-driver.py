@@ -197,6 +197,14 @@ COMPONENTS = {
         "out": "native-jpeg",
         "include": ["drivers/NativeJpeg"],
     },
+    "NativeCpp": {
+        # Rung 1 of the camera post-processor: read the version at
+        # offset 0 of the cpp_hw window. The VBIF window is not written.
+        "sources": ["drivers/NativeCpp/NativeCpp.cpp",
+                    "drivers/NativeCpp/CppCore.cpp"],
+        "out": "native-cpp",
+        "include": ["drivers/NativeCpp"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

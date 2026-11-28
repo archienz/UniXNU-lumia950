@@ -11,33 +11,33 @@ boot route, register maps, driver rungs, and checks.
 
 ## Progress
 
-Highlighted sentences were added on this fork.
+<mark><strong>Bold highlighted sentences were added on this fork.</strong></mark>
 
 ### Changed
 
-- <mark>Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752">46163022752</a> built revision <code>d64060c</code>. The image sha256 starts <code>bc3a796b</code>. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.</mark>
-- <mark><code>nm</code> of that unstripped image: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeSdhci</code> 0, <code>NativeBlspBam</code> 0, <code>NativeQgic2</code> 0. <code>qcom,msm-qgic2</code> is absent. Display and GPU are in that link. Display publishes no framebuffer. The GPU has no microcode in the tree and publishes no service.</mark>
-- <mark>The same job compiled the GICv2 archive. <code>archive-17</code> is <code>libNativeQgic2.a</code>. Its <code>force_load</code> line is the archive builder. <code>kernel.log</code> has no <code>force_load</code> line.</mark>
-- <mark>Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46161438350">46161438350</a> compiled the BLSP2 BAM archive and the eight earlier identity archives. Their <code>nm</code> count in both images is 0.</mark>
+- <mark><strong>The latest build made a kernel file and did not start it on the phone.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619">46164786619</a> built revision <code>ca8cd6e</code>. The image sha256 starts <code>1fc7205c</code>. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.
+- <mark><strong>A name count of that file finds the graphics reader and the screen reader. The random-number reader is absent. The screen reader draws nothing. The graphics chip has no program in this tree and offers no service.</strong></mark> <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeSdhci</code> 0, <code>NativeBlspBam</code> 0, <code>NativeQgic2</code> 0, <code>NativePrng</code> 0. <code>qcom,msm-rng</code> is absent.
+- <mark><strong>That build compiled the random-number reader as its own library. The kernel log does not pull that library into the file.</strong></mark> <code>archive-18</code> is <code>libNativePrng.a</code>. Its <code>force_load</code> line is the archive builder. <code>kernel.log</code> has no <code>force_load</code> line.
+- <mark><strong>The build before that compiled the interrupt reader the same way, and that reader is also absent.</strong></mark> Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752">46163022752</a> built revision <code>d64060c</code>. The image sha256 starts <code>bc3a796b</code>. <code>NativeQgic2</code> is 0.
 
 ### New
 
-- <mark>The interrupt controller. It tells the processor which device is asking for attention. This reader only counts the lines.</mark> GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) compiled the archive. `nm` of that image shows `NativeQgic2` 0. It is not on the force-load line.
-- <mark>The hardware random-number block. This reader only checks whether the block says it is switched on. It does not take random numbers from it.</mark> PRNG reads `PRNG_CONFIG` at offset `0x104`. Bit 1 is the hardware enable. Host checks: 21. Kernel run [46164786619](https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619) is compiling this reader. It is not on the force-load line.
-- <mark>The list of hardware handed to the kernel. The checker rejects a broken list.</mark> The workflow-flag ADT is 15,656 bytes. The checker rejects 21 mutants.
+- <mark><strong>The interrupt controller. It tells the processor which device is asking for attention. This reader only counts the lines.</strong></mark> GICv2 reads `GICD_TYPER` at offset `0x4`. A zero word is 32 lines. Host checks: 20. ArmCpu is unchanged. Kernel run [46163022752](https://github.com/archienz/UniXNU-lumia950/actions/runs/46163022752) compiled the archive. `nm` of that image shows `NativeQgic2` 0. It is not on the force-load line.
+- <mark><strong>The hardware random-number block. This reader only checks whether the block says it is switched on. It does not take random numbers from it.</strong></mark> PRNG reads `PRNG_CONFIG` at offset `0x104`. Bit 1 is the hardware enable. Host checks: 21. Kernel run [46164786619](https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619) compiled the archive. `nm` of that image shows `NativePrng` 0. It is not on the force-load line.
+- <mark><strong>The list of hardware handed to the kernel. The checker rejects a broken list.</strong></mark> The workflow-flag ADT is 15,656 bytes. The checker rejects 21 mutants.
 
 ### In progress
 
-- <mark>The build that is running checks that the random-number reader compiles. It does not load the kernel on the phone, and it does not switch the block on.</mark> That build is kernel run [46164786619](https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619).
-- <mark>Wi-Fi, the loudspeaker amplifier, the battery gauge, and the camera sensor have no driver here, so this tree cannot join a network, play sound through the speaker, report the charge, or take a picture.</mark>
+- <mark><strong>The random-number build has finished. It checked that the reader compiles. It did not load the kernel on the phone, and it did not switch the block on.</strong></mark>
+- <mark><strong>Wi-Fi, the loudspeaker amplifier, the battery gauge, and the camera sensor have no driver here, so this tree cannot join a network, play sound through the speaker, report the charge, or take a picture.</strong></mark>
 
 ## Difference from upstream
 
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
-- `main` links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the BLSP2 BAM and GICv2.
-- Storage is built and is not in the linked image. The latest linked image is revision `d64060c`. It is not loaded. `example = true` remains.
-- The PRNG reader is in this revision and is not yet compiled by a kernel job. The CoreSight ETF, the JTAG fuse, the memory-mapped timer, and the CoreSight TPDM are still ahead of it.
+- <mark><strong>This fork links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the random-number block.</strong></mark>
+- <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>ca8cd6e</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
+- <mark><strong>The random-number archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46164786619">46164786619</a> and its name count is 0. The trace buffer, the debug-lock setting, the timer, and the measurement block are still ahead of this page.</strong></mark>
 
 ## The boot route
 

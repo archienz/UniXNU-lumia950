@@ -189,6 +189,14 @@ COMPONENTS = {
         "out": "native-saw",
         "include": ["drivers/NativeSaw"],
     },
+    "NativeJpeg": {
+        # Rung 1 of the JPEG codec: read JPEG_HW_VERSION at offset 0.
+        # JPEG_RESET is not written and the VBIF window is not mapped.
+        "sources": ["drivers/NativeJpeg/NativeJpeg.cpp",
+                    "drivers/NativeJpeg/JpegCore.cpp"],
+        "out": "native-jpeg",
+        "include": ["drivers/NativeJpeg"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

@@ -738,6 +738,29 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if b"system-cci" not in name:
             errors.append(f"/arm-io/{saw.name}/saw-name must name system-cci")
 
+    # NativeJpeg reads JPEG_HW_VERSION at offset 0 of the codec window.
+    # A zero-length window stops on that word. The VBIF window and the
+    # DMA core are not nodes.
+    jpeg = next((child for child in arm_io.children
+                 if child.name == "qcom,jpeg@fda1c000"), None)
+    if jpeg is None:
+        errors.append("/arm-io has no qcom,jpeg@fda1c000 node")
+    else:
+        compatible = jpeg.value("compatible") or b""
+        if b"qcom,jpeg" not in compatible or b"qcom,jpeg_dma" in compatible:
+            errors.append(f"/arm-io/{jpeg.name}/compatible must name qcom,jpeg")
+        reg = jpeg.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{jpeg.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xFDA1C000 or size < 4:
+                errors.append(f"/arm-io/{jpeg.name}: the window must cover JPEG version at 0")
+        index = jpeg.value("cell-index")
+        if index != struct.pack("<I", 0):
+            errors.append(f"/arm-io/{jpeg.name}/cell-index must be 0")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -1147,6 +1170,14 @@ def self_test() -> int:
                       Prop("reg", struct.pack("<QQ", 0xF9065000, 0xFD0), item.value_offset, b"")
                       for item in saw_node.props]
     expect_failure(encode(tree), "SAW version at 0xFD0", "SAW window stops on the version word")
+
+    # JPEG_HW_VERSION is offset 0. A zero-length window stops on that word.
+    tree = parse(good)
+    jpeg_node = tree.child("arm-io").child("qcom,jpeg@fda1c000")
+    jpeg_node.props = [item if item.name != "reg" else
+                       Prop("reg", struct.pack("<QQ", 0xFDA1C000, 0), item.value_offset, b"")
+                       for item in jpeg_node.props]
+    expect_failure(encode(tree), "JPEG version at 0", "JPEG window stops on the version word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

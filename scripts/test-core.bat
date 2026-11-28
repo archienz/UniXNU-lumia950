@@ -72,6 +72,10 @@ rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeSaw
 rem       drivers/NativeSaw/Test/check-saw-core.cpp
 rem       drivers/NativeSaw/SawCore.cpp
 rem       -o build/check-saw-core
+rem   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeJpeg
+rem       drivers/NativeJpeg/Test/check-jpeg-core.cpp
+rem       drivers/NativeJpeg/JpegCore.cpp
+rem       -o build/check-jpeg-core
 
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -179,3 +183,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeSaw ^
    drivers\NativeSaw\Test\check-saw-core.cpp drivers\NativeSaw\SawCore.cpp ^
    /Fe:build\check-saw-core.exe /Fo:build\ || exit /b 1
 build\check-saw-core.exe || exit /b 1
+
+cl /nologo /std:c++17 /EHsc /W4 /WX /I drivers\NativeJpeg ^
+   drivers\NativeJpeg\Test\check-jpeg-core.cpp drivers\NativeJpeg\JpegCore.cpp ^
+   /Fe:build\check-jpeg-core.exe /Fo:build\ || exit /b 1
+build\check-jpeg-core.exe || exit /b 1

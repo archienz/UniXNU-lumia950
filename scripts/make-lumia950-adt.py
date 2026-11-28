@@ -196,6 +196,13 @@ TPDM_WINDOW = (0xFBB90000, 0x1000)
 # at 0xf9012000 has a second window and is not emitted. Its Q2S register
 # at 0xf900d210 is not emitted.
 SAW_WINDOW = (0xF9065000, 0x1000)
+# The JPEG codec. msm8992-camera.dtsi qcom,jpeg@fda1c000, compatible
+# qcom,jpeg. The window is 0xfda1c000 / 0x400. JPEG_HW_VERSION is offset 0.
+# The driver reads that word. It does not write JPEG_RESET at offset 0x8.
+# The VBIF window at 0xfda60000 and the DMA core at 0xfdaa0000 are not
+# emitted.
+JPEG_WINDOW = (0xFDA1C000, 0x400)
+JPEG_INTERRUPT = 59
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -495,6 +502,15 @@ def build_tree(
             ("saw2-ver-reg", u32(0xFD0)),
         ],
     )
+    jpeg = node(
+        "qcom,jpeg@fda1c000",
+        [
+            ("compatible", string("qcom,jpeg")),
+            ("reg", u64(JPEG_WINDOW[0]) + u64(JPEG_WINDOW[1])),
+            ("interrupts", u32(0) + u32(JPEG_INTERRUPT) + u32(0)),
+            ("cell-index", u32(0)),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -559,7 +575,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw, jpeg],
     )
 
     children = [

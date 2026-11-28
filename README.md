@@ -15,7 +15,8 @@ boot route, register maps, driver rungs, and checks.
 
 ### Changed
 
-- <mark><strong>The trace data monitor is now selected to be part of the kernel file. The last measured file does not contain it. That reader only asks which datasets the block reports. It does not record a trace and it does not unlock the block.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46198382494">46198382494</a> built revision <code>4799da0</code>. The image sha256 starts <code>766504df</code>. <code>NativeTpdm</code> is 0 in that file. <code>NativeMemTimer</code> is 28. This selection has not been measured.
+- <mark><strong>The trace data monitor is now inside the kernel file. The phone has not loaded that file. The reader still does not record a trace and it does not unlock the block.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46199233321">46199233321</a> built revision <code>25006d1</code>. The image sha256 starts <code>0ba09ee7</code>. It is 56,340,480 bytes, with 9 components and 12,882 bindings. <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeUsbBam</code> 28, <code>NativeDwc3</code> 28, <code>NativeRmi4</code> 28, <code>NativeSpeakerBus</code> 28, <code>NativeSpmi</code> 28, <code>NativeQce</code> 28, <code>NativeSlim</code> 28, <code>NativeCsid</code> 28, <code>NativeIpa</code> 28, <code>NativeBlspBam</code> 28, <code>NativeQgic2</code> 28, <code>NativePrng</code> 28, <code>NativeTmc</code> 28, <code>NativeJtagFuse</code> 28, <code>NativeMemTimer</code> 28, <code>NativeTpdm</code> 28. <code>tpdm@fbb90000</code> is present. The image is not loaded.
+- <mark><strong>The file before that one contains the shared timer reader and does not contain the trace data monitor.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46198382494">46198382494</a> built revision <code>4799da0</code>. The image sha256 starts <code>766504df</code>. <code>NativeTpdm</code> is 0 in that file. <code>NativeMemTimer</code> is 28.
 - <mark><strong>The shared timer reader is now inside the kernel file. The phone has not loaded that file. The reader still does not start the timer and it does not change the clock.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46198382494">46198382494</a> built revision <code>4799da0</code>. The image sha256 starts <code>766504df</code>. It is 56,336,384 bytes, with 9 components and 12,882 bindings. <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeUsbBam</code> 28, <code>NativeDwc3</code> 28, <code>NativeRmi4</code> 28, <code>NativeSpeakerBus</code> 28, <code>NativeSpmi</code> 28, <code>NativeQce</code> 28, <code>NativeSlim</code> 28, <code>NativeCsid</code> 28, <code>NativeIpa</code> 28, <code>NativeBlspBam</code> 28, <code>NativeQgic2</code> 28, <code>NativePrng</code> 28, <code>NativeTmc</code> 28, <code>NativeJtagFuse</code> 28, <code>NativeMemTimer</code> 28. <code>timer@f9020000</code> is present. The image is not loaded.
 - <mark><strong>The file before that one contains the debug-lock reader and does not contain the shared timer reader.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46197152469">46197152469</a> built revision <code>fc09cc8</code>. The image sha256 starts <code>134aa9f7</code>. <code>NativeMemTimer</code> is 0 in that file. <code>NativeJtagFuse</code> is 28.
 - <mark><strong>The debug-lock reader is now inside the kernel file. The phone has not loaded that file. The reader still does not open the debug port and it does not write the lock.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46197152469">46197152469</a> built revision <code>fc09cc8</code>. The image sha256 starts <code>134aa9f7</code>. It is 56,311,808 bytes, with 9 components and 12,882 bindings. <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeUsbBam</code> 28, <code>NativeDwc3</code> 28, <code>NativeRmi4</code> 28, <code>NativeSpeakerBus</code> 28, <code>NativeSpmi</code> 28, <code>NativeQce</code> 28, <code>NativeSlim</code> 28, <code>NativeCsid</code> 28, <code>NativeIpa</code> 28, <code>NativeBlspBam</code> 28, <code>NativeQgic2</code> 28, <code>NativePrng</code> 28, <code>NativeTmc</code> 28, <code>NativeJtagFuse</code> 28. <code>jtagfuse@fc4be024</code> is present. The image is not loaded.
@@ -88,7 +89,7 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>The camera I2C build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not start a transfer.</strong></mark>
 - <mark><strong>The first serial-bus DMA build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not move any data.</strong></mark>
 - <mark><strong>The older USB DMA build checked that the reader compiles. That file's name count is 0. It did not load the kernel on the phone, and it did not move any data.</strong></mark>
-- <mark><strong>The trace data monitor is selected for the kernel file. The last measured name count is 0. A new build has not measured this selection, and the reader still does not record a trace.</strong></mark>
+- <mark><strong>The trace data monitor is in the kernel file. The name count is 28. The kernel was not loaded on the phone, and the reader still does not record a trace.</strong></mark>
 - <mark><strong>The shared timer reader is in the kernel file. The name count is 28. The kernel was not loaded on the phone, and the reader still does not start the timer.</strong></mark>
 - <mark><strong>The debug-lock reader is in the kernel file. The name count is 28. The kernel was not loaded on the phone, and the reader still does not open the debug port.</strong></mark>
 - <mark><strong>The trace-buffer reader is in the kernel file. The name count is 28. The kernel was not loaded on the phone, and the reader still does not record a trace.</strong></mark>
@@ -111,7 +112,7 @@ boot route, register maps, driver rungs, and checks.
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
 - <mark><strong>This fork links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the USB DMA reader.</strong></mark>
-- <mark><strong>Storage is built and is absent from the linked image. The latest measured image is revision <code>4799da0</code>. It is not loaded. <code>example = true</code> remains. This revision selects the trace data monitor for the kernel link. That selection has not been measured.</strong></mark>
+- <mark><strong>Storage is built and is absent from the linked image. The latest measured image is revision <code>25006d1</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
 - <mark><strong>The camera I2C archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46177004746">46177004746</a> and its name count is 0. The first serial-bus DMA archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46178464937">46178464937</a> and its name count is 0. The USB DMA reader is in the kernel file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a>. Its name count is 28. The older file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46179988690">46179988690</a> has a name count of 0. The USB controller reader is in that same newer file. Its name count is 28. The file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46181713871">46181713871</a> has a controller name count of 0. The touch reader is in the kernel file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46184420378">46184420378</a>. Its name count is 28. The file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46183213574">46183213574</a> has a touch name count of 0. The loudspeaker serial reader is in the kernel file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46185346254">46185346254</a>. Its name count is 28. The file from run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46184420378">46184420378</a> has a loudspeaker name count of 0.</strong></mark>
 
 ## The boot route
@@ -283,23 +284,23 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Camera post-processor | Archive compiled by run 46175606494. `nm` count is 0. Host checks: 29 |
 | Camera I2C | Archive compiled by run 46177004746. `nm` count is 0. Host checks: 23 |
 | BLSP1 BAM | Archive compiled by run 46178464937. `nm` count is 0. Host checks: 34 |
-| USB BAM | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
-| USB controller | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `dwc3@f9200000` is present. The image is not loaded. Host checks: 30 |
-| Touch | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `i2c@f9923000` is present. The image is not loaded. Host checks: 31 |
-| Loudspeaker bus | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `i2c@f9924000` is present. The image is not loaded. Host checks: 23 |
-| PMIC arbiter | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `spmi@fc4cf000` is present. The image is not loaded. Host checks: 16 |
-| Crypto | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `qcrypto@fd440000` is present. The image is not loaded. Host checks: 27 |
-| SLIMbus | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `slim@fe12f000` is present. The image is not loaded. Host checks: 37 |
-| CSI decoder | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `csid@fda08000` is present. The image is not loaded. Host checks: 27 |
-| IPA | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `ipa@fd4c0000` is present. The image is not loaded. Host checks: 30 |
-| BLSP2 BAM | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `qcom,sps-dma@f9944000` is present. The image is not loaded. Host checks: 28 |
-| GICv2 | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. The kernel table matches `intc`. The image is not loaded. Host checks: 20 |
-| PRNG | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `rng@f9bff000` is present. The image is not loaded. Host checks: 21 |
-| CoreSight ETF | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `tmc@fc325000` is present. The image is not loaded. Host checks: 28 |
-| JTAG fuse | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `jtagfuse@fc4be024` is present. The image is not loaded. Host checks: 26 |
-| Memory timer | Kernel run 46198382494 on revision `4799da0`. `nm` count is 28. `timer@f9020000` is present. The image is not loaded. Host checks: 31 |
-| CoreSight TPDM | Archive compiled by run 46198382494. `nm` count is 0. This revision selects the archive for the kernel link. That selection has not been measured. Host checks: 31 |
-| XNU kernel | Latest linked image is revision `4799da0`, [run 46198382494](https://github.com/archienz/UniXNU-lumia950/actions/runs/46198382494). sha256 `766504df…`, 56,336,384 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 0, `NativeSaw` 0, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
+| USB BAM | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
+| USB controller | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `dwc3@f9200000` is present. The image is not loaded. Host checks: 30 |
+| Touch | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `i2c@f9923000` is present. The image is not loaded. Host checks: 31 |
+| Loudspeaker bus | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `i2c@f9924000` is present. The image is not loaded. Host checks: 23 |
+| PMIC arbiter | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `spmi@fc4cf000` is present. The image is not loaded. Host checks: 16 |
+| Crypto | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `qcrypto@fd440000` is present. The image is not loaded. Host checks: 27 |
+| SLIMbus | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `slim@fe12f000` is present. The image is not loaded. Host checks: 37 |
+| CSI decoder | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `csid@fda08000` is present. The image is not loaded. Host checks: 27 |
+| IPA | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `ipa@fd4c0000` is present. The image is not loaded. Host checks: 30 |
+| BLSP2 BAM | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `qcom,sps-dma@f9944000` is present. The image is not loaded. Host checks: 28 |
+| GICv2 | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. The kernel table matches `intc`. The image is not loaded. Host checks: 20 |
+| PRNG | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `rng@f9bff000` is present. The image is not loaded. Host checks: 21 |
+| CoreSight ETF | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `tmc@fc325000` is present. The image is not loaded. Host checks: 28 |
+| JTAG fuse | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `jtagfuse@fc4be024` is present. The image is not loaded. Host checks: 26 |
+| Memory timer | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `timer@f9020000` is present. The image is not loaded. Host checks: 31 |
+| CoreSight TPDM | Kernel run 46199233321 on revision `25006d1`. `nm` count is 28. `tpdm@fbb90000` is present. The image is not loaded. Host checks: 31 |
+| XNU kernel | Latest linked image is revision `25006d1`, [run 46199233321](https://github.com/archienz/UniXNU-lumia950/actions/runs/46199233321). sha256 `0ba09ee7…`, 56,340,480 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 0, `NativeJpeg` 0, `NativeCpp` 0, `NativeCci` 0, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -1380,11 +1381,18 @@ only. All ones is an empty window. A zero word has no datasets. The
 driver does not enable the clock and does not write `LAR` or
 `TPDM_CMB_CR`. The match string is the node name `tpdm@fbb90000`.
 
-The archive is listed in `board.toml`. This revision puts `libNativeTpdm.a`
-on the force-load line and adds a kernel-table row whose match string is
-`tpdm@fbb90000`. Kernel run 46198382494 compiled the archive before that
-selection. `nm` of that image shows `NativeTpdm` 0. The selection has not
-been measured. Host checks: 31.
+The archive is listed in `board.toml`. The force-load line includes
+`libNativeTpdm.a`, and the kernel table matches `tpdm@fbb90000`.
+Kernel run 46199233321 built revision `25006d1`. `nm` of that image shows
+`NativeTpdm` 28. The string `tpdm@fbb90000` is present.
+`qcom,coresight-tpdm` is absent. `archive-22` built `libNativeTpdm.a`.
+The image is not loaded. The reader does not enable the clock, does not
+write `LAR`, and does not write `TPDM_CMB_CR`. `NativeMemTimer`,
+`NativeJtagFuse`, `NativeTmc`, `NativePrng`, `NativeQgic2`,
+`NativeBlspBam`, `NativeIpa`, `NativeCsid`, `NativeSlim`, `NativeQce`,
+`NativeSpmi`, `NativeSpeakerBus`, `NativeRmi4`, `NativeDwc3`, and
+`NativeUsbBam` are still 28 in that file. The older image from run
+46198382494 shows `NativeTpdm` 0. Host checks: 31.
 
 ## The JPEG codec
 

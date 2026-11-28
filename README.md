@@ -15,9 +15,10 @@ boot route, register maps, driver rungs, and checks.
 
 ### Changed
 
-- <mark><strong>The latest build made a kernel file and did not start it on the phone.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46172910338">46172910338</a> built revision <code>15cd8a7</code>. The image sha256 starts <code>4e9ad22a</code>. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.
-- <mark><strong>A name count of that file finds the graphics reader and the screen reader. The power sequencer is absent. The screen reader draws nothing. The graphics chip has no program in this tree and offers no service.</strong></mark> <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeSdhci</code> 0, <code>NativeBlspBam</code> 0, <code>NativeQgic2</code> 0, <code>NativePrng</code> 0, <code>NativeTmc</code> 0, <code>NativeJtagFuse</code> 0, <code>NativeMemTimer</code> 0, <code>NativeTpdm</code> 0, <code>NativeSaw</code> 0. <code>qcom,spm@f9065000</code> is absent.
-- <mark><strong>That build compiled the power sequencer as its own library. The kernel log does not pull that library into the file.</strong></mark> <code>archive-23</code> is <code>libNativeSaw.a</code>. Its <code>force_load</code> line is the archive builder. <code>kernel.log</code> has no <code>force_load</code> line and no <code>NativeSaw</code> line.
+- <mark><strong>The latest build made a kernel file and did not start it on the phone.</strong></mark> Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46174539316">46174539316</a> built revision <code>0e22e0e</code>. The image sha256 starts <code>d9668794</code>. It is 56,201,216 bytes, with 9 components and 12,882 bindings. The image is not loaded.
+- <mark><strong>A name count of that file finds the graphics reader and the screen reader. The JPEG reader is absent. The screen reader draws nothing. The graphics chip has no program in this tree and offers no service.</strong></mark> <code>nm</code>: <code>NativeAdreno418</code> 31, <code>NativeMdss</code> 30, <code>NativeSdhci</code> 0, <code>NativeBlspBam</code> 0, <code>NativeQgic2</code> 0, <code>NativePrng</code> 0, <code>NativeTmc</code> 0, <code>NativeJtagFuse</code> 0, <code>NativeMemTimer</code> 0, <code>NativeTpdm</code> 0, <code>NativeSaw</code> 0, <code>NativeJpeg</code> 0. <code>qcom,jpeg@fda1c000</code> is absent.
+- <mark><strong>That build compiled the JPEG reader as its own library. The kernel log does not pull that library into the file.</strong></mark> <code>archive-24</code> is <code>libNativeJpeg.a</code>. Its <code>force_load</code> line is the archive builder. <code>kernel.log</code> has no <code>force_load</code> line and no <code>NativeJpeg</code> line.
+- <mark><strong>The build before that compiled the power sequencer the same way, and that reader is also absent.</strong></mark> Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46172910338">46172910338</a> built revision <code>15cd8a7</code>. The image sha256 starts <code>4e9ad22a</code>. <code>NativeSaw</code> is 0. <code>archive-23</code> is <code>libNativeSaw.a</code>.
 - <mark><strong>The build before that compiled the measurement reader the same way, and that reader is also absent.</strong></mark> Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46171415106">46171415106</a> built revision <code>2026e43</code>. The image sha256 starts <code>f419b780</code>. <code>NativeTpdm</code> is 0. <code>archive-22</code> is <code>libNativeTpdm.a</code>.
 - <mark><strong>The build before that compiled the timer reader the same way, and that reader is also absent.</strong></mark> Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46170379857">46170379857</a> built revision <code>b248d67</code>. The image sha256 starts <code>3e659f77</code>. <code>NativeMemTimer</code> is 0. <code>archive-21</code> is <code>libNativeMemTimer.a</code>.
 - <mark><strong>The build before that compiled the debug-lock reader the same way, and that reader is also absent.</strong></mark> Run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46168943470">46168943470</a> built revision <code>e14997e</code>. The image sha256 starts <code>ca3e8497</code>. <code>NativeJtagFuse</code> is 0. <code>archive-20</code> is <code>libNativeJtagFuse.a</code>.
@@ -33,7 +34,7 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>A clock the chip can read without stopping the processor. This reader only asks which timer frames are present. It does not start the clock.</strong></mark> The memory-mapped timer reads `CNTTIDR` at offset `0x08`. A reserved bit stops the decode. A zero word implements no frame. Host checks: 31. Kernel run [46170379857](https://github.com/archienz/UniXNU-lumia950/actions/runs/46170379857) compiled the archive. `nm` of that image shows `NativeMemTimer` 0. It is not on the force-load line.
 - <mark><strong>A block that watches what other parts of the chip do. This reader only asks which kinds of records that block can keep. It does not start a record.</strong></mark> CoreSight TPDM reads `PIDR0` at offset `0xFE0`. Each of the 32 bits is a dataset flag. Bits 0–5 are named. Host checks: 31. Kernel run [46171415106](https://github.com/archienz/UniXNU-lumia950/actions/runs/46171415106) compiled the archive. `nm` of that image shows `NativeTpdm` 0. It is not on the force-load line.
 - <mark><strong>A power sequencer for the processor interconnect. This reader only asks which version the block reports. It does not change the power state.</strong></mark> The CCI SAW reads the version word at offset `0xFD0`. The published pairs are 2.1 and 3.0. Host checks: 25. Kernel run [46172910338](https://github.com/archienz/UniXNU-lumia950/actions/runs/46172910338) compiled the archive. `nm` of that image shows `NativeSaw` 0. It is not on the force-load line.
-- <mark><strong>The camera's JPEG block. This reader only reads the block's version number. It does not compress a picture.</strong></mark> JPEG reads `JPEG_HW_VERSION` at offset 0. The published values are `0x10000000`, `0x10010000`, and `0x10020000`. Host checks: 23. A kernel job has not compiled this reader.
+- <mark><strong>The camera's JPEG block. This reader only reads the block's version number. It does not compress a picture.</strong></mark> JPEG reads `JPEG_HW_VERSION` at offset 0. The published values are `0x10000000`, `0x10010000`, and `0x10020000`. Host checks: 23. Kernel run [46174539316](https://github.com/archienz/UniXNU-lumia950/actions/runs/46174539316) compiled the archive. `nm` of that image shows `NativeJpeg` 0. It is not on the force-load line.
 - <mark><strong>The list of hardware handed to the kernel. The checker rejects a broken list.</strong></mark> The workflow-flag ADT is 16,940 bytes. The checker rejects 27 mutants.
 
 ### In progress
@@ -43,7 +44,7 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>The timer build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not start the clock.</strong></mark>
 - <mark><strong>The measurement build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not start a record.</strong></mark>
 - <mark><strong>The power-sequencer build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not change the power state.</strong></mark>
-- <mark><strong>The JPEG reader is in this revision. A kernel job has not compiled it, and it does not compress a picture.</strong></mark>
+- <mark><strong>The JPEG build has finished. It checked that the reader compiles. The name count is 0. It did not load the kernel on the phone, and it did not compress a picture.</strong></mark>
 - <mark><strong>Wi-Fi, the loudspeaker amplifier, the battery gauge, and the camera sensor have no driver here, so this tree cannot join a network, play sound through the speaker, report the charge, or take a picture.</strong></mark>
 
 ## Difference from upstream
@@ -51,8 +52,8 @@ boot route, register maps, driver rungs, and checks.
 Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
 
 - <mark><strong>This fork links the kernel, force-loads the display driver and the Adreno 418 driver, and adds read-only identity drivers through the JPEG block.</strong></mark>
-- <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>15cd8a7</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
-- <mark><strong>The power sequencer archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46172910338">46172910338</a> and its name count is 0. The JPEG reader is in this revision and a kernel job has not compiled it.</strong></mark>
+- <mark><strong>Storage is built and is absent from the linked image. The latest linked image is revision <code>0e22e0e</code>. It is not loaded. <code>example = true</code> remains.</strong></mark>
+- <mark><strong>The JPEG archive compiled on run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46174539316">46174539316</a> and its name count is 0.</strong></mark>
 
 ## The boot route
 
@@ -219,8 +220,8 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | Memory timer | Archive compiled by run 46170379857. `nm` count is 0. Host checks: 31 |
 | TPDM | Archive compiled by run 46171415106. `nm` count is 0. Host checks: 31 |
 | CCI SAW | Archive compiled by run 46172910338. `nm` count is 0. Host checks: 25 |
-| JPEG codec | Local reader. Host checks: 23. A kernel job has not compiled it |
-| XNU kernel | Latest linked image is revision `15cd8a7`, [run 46172910338](https://github.com/archienz/UniXNU-lumia950/actions/runs/46172910338). sha256 `4e9ad22a…`, 56,201,216 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0, `NativeTmc` 0, `NativeJtagFuse` 0, `NativeMemTimer` 0, `NativeTpdm` 0, `NativeSaw` 0. The image is not loaded |
+| JPEG codec | Archive compiled by run 46174539316. `nm` count is 0. Host checks: 23 |
+| XNU kernel | Latest linked image is revision `0e22e0e`, [run 46174539316](https://github.com/archienz/UniXNU-lumia950/actions/runs/46174539316). sha256 `d9668794…`, 56,201,216 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 0, `NativeQgic2` 0, `NativePrng` 0, `NativeTmc` 0, `NativeJtagFuse` 0, `NativeMemTimer` 0, `NativeTpdm` 0, `NativeSaw` 0, `NativeJpeg` 0. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
 | Storage driver | PIO reads written; the ADMA2 descriptor builder and the standard-register program are host-tested, and the driver reads the ADMA state the firmware left. Reads stay PIO. Never run on hardware |
@@ -1205,8 +1206,8 @@ It does not map the VBIF window at `0xfda60000`. The match string is the
 node name `qcom,jpeg@fda1c000`.
 
 The archive is listed in `board.toml`. It is not on the force-load line, and
-the kernel table has no row for it. The kernel job has not compiled this
-driver.
+the kernel table has no row for it. Kernel run 46174539316 compiled the
+archive. `nm` of that image shows `NativeJpeg` 0.
 
 ## The CCI power sequencer
 

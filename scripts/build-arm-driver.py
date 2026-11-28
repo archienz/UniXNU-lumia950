@@ -205,6 +205,14 @@ COMPONENTS = {
         "out": "native-cpp",
         "include": ["drivers/NativeCpp"],
     },
+    "NativeCci": {
+        # Rung 1 of the camera I2C block: read the version at offset 0.
+        # CCI_RESET_CMD is not written and the I2C pins are not toggled.
+        "sources": ["drivers/NativeCci/NativeCci.cpp",
+                    "drivers/NativeCci/CciCore.cpp"],
+        "out": "native-cci",
+        "include": ["drivers/NativeCci"],
+    },
     "NativeLegacyDisplay": {
         # Not a matched driver: it exists so the kernel link resolves the probe symbol
         # that upstream's bsd_init.c calls without an XNU_NATIVE_LEGACY_DISPLAY guard.

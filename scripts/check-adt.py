@@ -790,6 +790,33 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         elif struct.unpack("<III", interrupts)[1] != 49:
             errors.append(f"/arm-io/{cpp.name}/interrupts must name SPI 49")
 
+    # NativeCci reads the version at offset 0. A zero-length window stops
+    # on that word. The cache devfreq node is not this node.
+    cci = next((child for child in arm_io.children
+                if child.name == "qcom,cci@fda0c000"), None)
+    if cci is None:
+        errors.append("/arm-io has no qcom,cci@fda0c000 node")
+    else:
+        compatible = cci.value("compatible") or b""
+        if b"qcom,cci" not in compatible or b"devfreq" in compatible:
+            errors.append(f"/arm-io/{cci.name}/compatible must name qcom,cci")
+        reg = cci.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{cci.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xFDA0C000 or size < 4:
+                errors.append(f"/arm-io/{cci.name}: the window must cover CCI version at 0")
+        index = cci.value("cell-index")
+        if index != struct.pack("<I", 0):
+            errors.append(f"/arm-io/{cci.name}/cell-index must be 0")
+        interrupts = cci.value("interrupts")
+        if interrupts is None or len(interrupts) != 12:
+            errors.append(f"/arm-io/{cci.name}/interrupts must be three 32-bit cells")
+        elif struct.unpack("<III", interrupts)[1] != 50:
+            errors.append(f"/arm-io/{cci.name}/interrupts must name SPI 50")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -1220,6 +1247,14 @@ def self_test() -> int:
                       for item in cpp_node.props]
     expect_failure(encode(tree), "version window must cover offset 0",
                    "CPP version window stops on the version word")
+
+    # The CCI version is offset 0. A zero-length window stops on that word.
+    tree = parse(good)
+    cci_node = tree.child("arm-io").child("qcom,cci@fda0c000")
+    cci_node.props = [item if item.name != "reg" else
+                      Prop("reg", struct.pack("<QQ", 0xFDA0C000, 0), item.value_offset, b"")
+                      for item in cci_node.props]
+    expect_failure(encode(tree), "CCI version at 0", "CCI window stops on the version word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

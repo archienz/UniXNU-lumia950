@@ -109,6 +109,10 @@ archives = [
   # reads the version at offset 0 of the cpp_hw window. It does not write
   # the VBIF window or the micro window.
   "build-arm-driver.py NativeCpp",
+  # Rung 1 of the camera I2C block. The archive is built. It is not
+  # force-loaded and it has no KernelConfigTables personality. The driver
+  # reads the version at offset 0. It does not write CCI_RESET_CMD.
+  "build-arm-driver.py NativeCci",
   # Link input, not a driver: upstream calls native_legacy_display_probe() from
   # bsd_init.c without the XNU_NATIVE_LEGACY_DISPLAY guard every other call site has,
   # so the kernel needs the symbol even with the flag off. The defconfig force-loads

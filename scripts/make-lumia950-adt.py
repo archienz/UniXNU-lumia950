@@ -210,6 +210,13 @@ JPEG_INTERRUPT = 59
 # does not write VBIF offset 4 and it does not write the micro window.
 CPP_WINDOWS = ((0xFDA04000, 0x100), (0xFDA80000, 0x200), (0xFDA18000, 0x8))
 CPP_INTERRUPT = 49
+# The camera I2C block. msm8992-camera.dtsi qcom,cci@fda0c000, compatible
+# qcom,cci. The window is 0xfda0c000 / 0x1000. The version word is offset 0.
+# The driver reads that word. It does not write CCI_RESET_CMD at offset 4.
+# The cache devfreq node named qcom,cci is not emitted. GPIO 17, 18, 19,
+# and 20 are not emitted.
+CCI_WINDOW = (0xFDA0C000, 0x1000)
+CCI_INTERRUPT = 50
 # MPIDR affinity values: two A57 cores in cluster 0, four A53 cores in cluster 1.
 DEFAULT_CPU_REGS = "0,1,0x100,0x101,0x102,0x103"
 NVRAM_BANK_SIZE = 8192
@@ -527,6 +534,15 @@ def build_tree(
             ("cell-index", u32(0)),
         ],
     )
+    cci = node(
+        "qcom,cci@fda0c000",
+        [
+            ("compatible", string("qcom,cci")),
+            ("reg", u64(CCI_WINDOW[0]) + u64(CCI_WINDOW[1])),
+            ("interrupts", u32(0) + u32(CCI_INTERRUPT) + u32(0)),
+            ("cell-index", u32(0)),
+        ],
+    )
     spmi = node(
         "spmi@fc4cf000",
         [
@@ -591,7 +607,7 @@ def build_tree(
             # use absolute SoC addresses, so an offset is the address.
             ("ranges", u64(0) + u64(0) + u64(1 << 32)),
         ],
-        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw, jpeg, cpp],
+        [intc, sdhci, kgsl, mdss, qup, spmi, dwc3, qce, slim, csid, ipa, speaker, blsp_bam, prng, tmc, jtag_fuse, mem_timer, tpdm, saw, jpeg, cpp, cci],
     )
 
     children = [

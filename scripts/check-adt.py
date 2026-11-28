@@ -607,6 +607,28 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
         if b"ndp" not in register_map:
             errors.append(f"/arm-io/{bam.name}/register-map must name ndp")
 
+    # NativePrng reads PRNG_CONFIG at offset 0x104. A 0x104 window stops
+    # on that word.
+    rng = next((child for child in arm_io.children
+                if child.name == "rng@f9bff000"), None)
+    if rng is None:
+        errors.append("/arm-io has no rng@f9bff000 node")
+    else:
+        compatible = rng.value("compatible") or b""
+        if b"qcom,msm-rng" not in compatible:
+            errors.append(f"/arm-io/{rng.name}/compatible must name qcom,msm-rng")
+        reg = rng.value("reg")
+        if reg is None or len(reg) != 16:
+            errors.append(f"/arm-io/{rng.name}/reg is {0 if reg is None else len(reg)} bytes, "
+                          "expected one 16-byte window")
+        else:
+            address, size = struct.unpack("<QQ", reg)
+            if address != 0xF9BFF000 or size < 0x108:
+                errors.append(f"/arm-io/{rng.name}: the window must cover PRNG config at 0x104")
+        clock = rng.value("clock-name") or b""
+        if b"iface_clk" not in clock:
+            errors.append(f"/arm-io/{rng.name}/clock-name must name iface_clk")
+
     # NativeSpmi reads PMIC_ARB_VERSION at offset 0 of the core window. The
     # Linux node is named qcom,spmi@fc4c0000. That unit address is not the
     # core register. The reg list is core, intr, cnfg.
@@ -968,6 +990,14 @@ def self_test() -> int:
                        item.value_offset, b"")
                   for item in intc.props]
     expect_failure(encode(tree), "GICD_TYPER at 0x4", "GIC distributor window stops on the type word")
+
+    # PRNG_CONFIG is offset 0x104. A 0x104 window stops on that word.
+    tree = parse(good)
+    rng = tree.child("arm-io").child("rng@f9bff000")
+    rng.props = [item if item.name != "reg" else
+                 Prop("reg", struct.pack("<QQ", 0xF9BFF000, 0x104), item.value_offset, b"")
+                 for item in rng.props]
+    expect_failure(encode(tree), "PRNG config at 0x104", "PRNG window stops on the config word")
 
     print(f"self-test ok: the good tree passes ({len(notes)} notes) and {rejected} mutants are rejected")
     return 0

@@ -1229,6 +1229,13 @@ int main()
                && !cci::cciCallSecondSkips(2u)
                && !cci::cciCallSecondSkips(0xffffffffu),
            "a zero word through the second CCI argument skips");
+    expect(cci::cciCallSecondReturns(1u, 1u)
+               && cci::cciCallSecondReturns(0x20u, 0x20u)
+               && cci::cciCallSecondReturns(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSecondReturns(0u, 0u)
+               && !cci::cciCallSecondReturns(0u, 1u)
+               && !cci::cciCallSecondReturns(2u, 1u),
+           "a nonzero word through the second CCI argument is returned");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

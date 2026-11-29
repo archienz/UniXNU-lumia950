@@ -1192,6 +1192,12 @@ int main()
            "a zero next CCI word stores 0 beside the other word");
     expect(cci::cciCallZeroNextRepeats(),
            "after that store the CCI path returns to the compare");
+    expect(cci::cciCallNextPassesSecond(3u, 3u)
+               && cci::cciCallNextPassesSecond(0u, 0u)
+               && cci::cciCallNextPassesSecond(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallNextPassesSecond(4u, 3u)
+               && !cci::cciCallNextPassesSecond(0u, 1u),
+           "a nonzero next CCI word passes the second word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

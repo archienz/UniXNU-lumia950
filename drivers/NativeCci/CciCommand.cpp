@@ -1069,6 +1069,11 @@ bool cciCallZeroNextRepeats()
     return true;
 }
 
+bool cciCallNextPassesSecond(u32 third, u32 second)
+{
+    return third == second;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

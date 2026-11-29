@@ -1085,6 +1085,12 @@ int main()
                && !cci::cciCallCoveringStoresOne(5u, 6u, 5u)
                && !cci::cciCallCoveringStoresOne(7u, 7u, 5u),
            "the covering CCI path stores the increased word twice");
+    expect(cci::cciCallCoveringAddsByte(1u, 0u)
+               && cci::cciCallCoveringAddsByte(2u, 1u)
+               && cci::cciCallCoveringAddsByte(0x100u, 0xffu)
+               && !cci::cciCallCoveringAddsByte(0xffu, 0xffu)
+               && !cci::cciCallCoveringAddsByte(0u, 0xffu),
+           "the covering CCI path increases the byte by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

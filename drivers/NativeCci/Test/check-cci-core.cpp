@@ -1659,6 +1659,14 @@ int main()
                && !cci::cciCallFirstStayIndex(0u, 1u)
                && !cci::cciCallFirstStayIndex(0x100u, 0xffu),
            "after that CCI growth that byte is copied to the index");
+    expect(cci::cciCallFirstStayDiffers(0u, 1u)
+               && cci::cciCallFirstStayDiffers(1u, 0u)
+               && cci::cciCallFirstStayDiffers(0xffu, 0x100u)
+               && cci::cciCallFirstStayDiffers(0u, 0xffffffffu)
+               && !cci::cciCallFirstStayDiffers(0u, 0u)
+               && !cci::cciCallFirstStayDiffers(1u, 1u)
+               && !cci::cciCallFirstStayDiffers(0xffu, 0xffu),
+           "after that CCI copy the loop continues while the count differs from the loaded word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

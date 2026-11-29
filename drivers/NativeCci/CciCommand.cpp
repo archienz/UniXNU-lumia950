@@ -1673,6 +1673,11 @@ bool cciCallLimitJoinWalkRepeats(u32 limit)
     return limit != 0u;
 }
 
+bool cciCallLimitJoinRemainderHigh(u32 limit)
+{
+    return limit != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

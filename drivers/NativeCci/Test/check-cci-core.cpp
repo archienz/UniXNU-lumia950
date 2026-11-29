@@ -1912,6 +1912,10 @@ int main()
                && cci::cciCallLimitJoinWalkRepeats(0xffffffffu)
                && !cci::cciCallLimitJoinWalkRepeats(0u),
            "while the CCI walk limit is nonzero the walk repeats");
+    expect(cci::cciCallLimitJoinRemainderHigh(1u)
+               && cci::cciCallLimitJoinRemainderHigh(0xffffffffu)
+               && !cci::cciCallLimitJoinRemainderHigh(0u),
+           "after the CCI walk a nonzero remaining limit takes the other path");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

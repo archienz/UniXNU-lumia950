@@ -771,6 +771,11 @@ bool powerControlWaitStalls(u32 microseconds)
     return microseconds == 20u;
 }
 
+bool powerControlWaitRecordsElapsed(u32 iteration)
+{
+    return iteration != 1000u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

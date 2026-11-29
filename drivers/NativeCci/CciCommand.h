@@ -694,6 +694,11 @@ bool powerControlWaitSeesOne(u32 word);
 // the length. It does not stall and does not send the request.
 bool powerControlWaitStalls(u32 microseconds);
 
+// A count of 1000 returns without an elapsed record. Any other count
+// records the elapsed time. This records the choice. It does not wait
+// and does not send the request.
+bool powerControlWaitRecordsElapsed(u32 iteration);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

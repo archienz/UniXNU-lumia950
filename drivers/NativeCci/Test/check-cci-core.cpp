@@ -1487,6 +1487,11 @@ int main()
                && !cci::cciCallSixStayBelow(0u, 0xffffffffu)
                && !cci::cciCallSixStayBelow(1u, 0x80000000u),
            "the CCI loop continues while the count is below the loaded word");
+    expect(cci::cciCallSixLeaveSkips(0u)
+               && !cci::cciCallSixLeaveSkips(1u)
+               && !cci::cciCallSixLeaveSkips(2u)
+               && !cci::cciCallSixLeaveSkips(0xffffffffu),
+           "after the CCI loop leaves a loaded word skips when it is zero");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

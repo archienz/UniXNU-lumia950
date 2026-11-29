@@ -1319,6 +1319,11 @@ bool cciCallSixStayBelow(u32 count, u32 word)
     return static_cast<int>(count) < static_cast<int>(word);
 }
 
+bool cciCallSixLeaveSkips(u32 word)
+{
+    return word == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

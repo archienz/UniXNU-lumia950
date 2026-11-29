@@ -18,7 +18,7 @@ bool ready(u32 *word)
 
 bool packType1(u32 first, u32 second, u32 *word)
 {
-    if (!ready(word) || first > 0xffu || second > 0xffu) {
+    if (!ready(word) || first >= kCommandByteLimit || second > 0xffu) {
         return false;
     }
     u32 packed = second | ((first & 3u) << 15);
@@ -29,7 +29,7 @@ bool packType1(u32 first, u32 second, u32 *word)
 
 bool packType0x20(u32 value, u32 *word)
 {
-    if (!ready(word)) {
+    if (!ready(word) || value >= kCommandByteLimit) {
         return false;
     }
     *word = 1u | ((value & 3u) << 4);

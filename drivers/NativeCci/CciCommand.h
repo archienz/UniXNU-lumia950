@@ -11,15 +11,15 @@
 namespace cci {
 
 // Type field 1. Both values are the bytes the builder loads.
-// Bit 0 of the word is set. Bit 0 of the second byte is dropped.
-// Bits 1..7 of the second byte land in bits 4..10.
+// The first byte must be below kCommandByteLimit. The second byte must
+// be at most 255. Bit 0 of the word is set. Bit 0 of the second byte is
+// dropped. Bits 1..7 of the second byte land in bits 4..10.
 // The low two bits of the first byte land in bits 18..19.
-// A value above 255 is not a byte the builder loaded.
 bool packType1(u32 first, u32 second, u32 *word);
 
 // Type field 0x20. The low two bits of value land in bits 4..5.
-// Bit 0 of the word is set. The builder also refuses a value that is
-// not below a limit filled at runtime. This packer does not know that limit.
+// Bit 0 of the word is set. The builder refuses a value that is not
+// below kCommandByteLimit.
 bool packType0x20(u32 value, u32 *word);
 
 // Type field 0x100. selector is 0..4 and flag is 0 or 1.
@@ -42,10 +42,17 @@ bool packSelect5(u32 field, u32 *word);
 bool packNibble(u32 nibble, u32 *word);
 
 // Type field 4. scale is the builder field at offset 0x18, not a byte of the step.
+// The open path stores kType4Scale there. The formula stays general.
 // value is the step's second word and must be at most 13000000.
 // A zero scale is refused. The Windows builder traps on that scale.
 // scale * value must fit in 32 bits. The word is the low 32 bits of that
 // product shifted left by 4, with the low bits set to 2.
+//
+// The open path stores 192 as the type-4 scale and copies 16 as the byte
+// limit used by type 1 and type 0x20. The kernel does not write either value.
+constexpr u32 kType4Scale = 192u;
+constexpr u32 kCommandByteLimit = 16u;
+
 bool packType4(u32 scale, u32 value, u32 *word);
 
 // Type field 8. One call of the payload builder.

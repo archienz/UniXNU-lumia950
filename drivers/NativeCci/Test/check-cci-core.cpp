@@ -200,6 +200,13 @@ int main()
                && !cci::packType4(0x10001u, 0x10000u, &word) && word == 0u
                && !cci::packType4(1u, 0u, 0),
            "a type-4 command shifts a 32-bit product and keeps low bits 2");
+    expect(cci::kType4Scale == 192u && cci::kCommandByteLimit == 16u
+               && cci::packType4(cci::kType4Scale, 1u, &word) && word == 0xc02u
+               && cci::packType4(cci::kType4Scale, 0xc65d40u, &word) && word == 0x4c5f0002u
+               && !cci::packType1(16u, 0u, &word) && word == 0u
+               && !cci::packType0x20(16u, &word) && word == 0u
+               && cci::packType4(1u, 1u, &word) && word == 0x12u,
+           "the open path stores scale 192 and refuses a byte at the limit 16");
     {
         cci::u32 words[3] = {1u, 1u, 1u};
         cci::u32 nwords = 7u;

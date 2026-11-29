@@ -1908,6 +1908,10 @@ int main()
                && !cci::cciCallLimitJoinDecreases(5u, 5u)
                && !cci::cciCallLimitJoinDecreases(0u, 0u),
            "after that loaded CCI byte the limit is decreased by 1");
+    expect(cci::cciCallLimitJoinWalkRepeats(1u)
+               && cci::cciCallLimitJoinWalkRepeats(0xffffffffu)
+               && !cci::cciCallLimitJoinWalkRepeats(0u),
+           "while the CCI walk limit is nonzero the walk repeats");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

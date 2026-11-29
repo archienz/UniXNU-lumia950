@@ -1254,6 +1254,15 @@ int main()
                && !cci::cciCallZeroScales(4u, 1u)
                && !cci::cciCallZeroScales(0u, 1u),
            "the loaded CCI index is multiplied by 5");
+    expect(cci::cciCallZeroStrides(0u, 0u, 0u)
+               && cci::cciCallZeroStrides(4u, 0u, 1u)
+               && cci::cciCallZeroStrides(20u, 0u, 5u)
+               && cci::cciCallZeroStrides(5u, 1u, 1u)
+               && cci::cciCallZeroStrides(3u, 0xffffffffu, 1u)
+               && cci::cciCallZeroStrides(0u, 0u, 0x40000000u)
+               && !cci::cciCallZeroStrides(1u, 0u, 1u)
+               && !cci::cciCallZeroStrides(8u, 1u, 1u),
+           "the CCI product is taken four bytes at a time");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

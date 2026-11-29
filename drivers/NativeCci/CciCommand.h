@@ -152,6 +152,15 @@ constexpr u32 kChunkThreshold = 11u;
 constexpr u32 kChunkFactor = 10u;
 bool chunkSplits(u32 start, u32 length);
 
+// The split measures the opened span, the end minus the start. It
+// subtracts 3, divides by 3, and multiplies by kChunkFactor. A remainder
+// of 1 adds 3. A remainder of 2 adds 7. The arithmetic is unsigned, so a
+// span below 3 wraps. The try accepts a halfword length when the budget
+// covers it. A second try runs the same budget on a prepared value.
+// This does not read the opened record and does not split the transfer.
+u32 splitBudget(u32 span);
+bool splitCovers(u32 span, u32 length);
+
 // Flag bit 0x800 calls this before the payload builder. length must be 0, 1,
 // or 2. records holds recordCount blocks of 8 bytes. The first block's
 // halfword is the index. Its dword at offset 4 is the type-4 value, and a

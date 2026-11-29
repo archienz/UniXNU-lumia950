@@ -337,6 +337,28 @@ bool chunkSplits(u32 start, u32 length)
     return start + length > kChunkThreshold;
 }
 
+u32 splitBudget(u32 span)
+{
+    u32 adjusted = span - 3u;
+    u32 groups = adjusted / 3u;
+    u32 remainder = adjusted - groups * 3u;
+    u32 budget = groups * kChunkFactor;
+    if (remainder == 1u) {
+        budget += 3u;
+    } else if (remainder == 2u) {
+        budget += 7u;
+    }
+    return budget;
+}
+
+bool splitCovers(u32 span, u32 length)
+{
+    if (length > 0xffffu) {
+        return false;
+    }
+    return splitBudget(span) >= length;
+}
+
 namespace {
 
 void zeroShort(u32 *index, u32 *type4, u32 *count)

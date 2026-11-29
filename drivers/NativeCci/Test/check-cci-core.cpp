@@ -279,6 +279,20 @@ int main()
                && !cci::chunkSplits(3u, 9u)
                && !cci::chunkSplits(1u, 0x10000u),
            "a start plus a length above 11 takes the camera-I2C split");
+    expect(cci::splitBudget(4u) == 3u
+               && cci::splitBudget(5u) == 7u
+               && cci::splitBudget(6u) == 10u
+               && cci::splitBudget(7u) == 13u
+               && cci::splitBudget(8u) == 17u
+               && cci::splitBudget(9u) == 20u
+               && cci::splitBudget(3u) == 0u
+               && cci::splitBudget(0u) == 0x5555554bu
+               && cci::splitCovers(6u, 10u)
+               && !cci::splitCovers(6u, 11u)
+               && cci::splitCovers(5u, 7u)
+               && !cci::splitCovers(5u, 8u)
+               && !cci::splitCovers(9u, 0x10000u),
+           "the split budget counts groups of 3, times 10, plus 3 or 7");
     cci::u32 taken = 99u;
     expect(cci::kChunkCap == 15u
                && cci::clampChunk(1u, 1u, &taken) && taken == 1u

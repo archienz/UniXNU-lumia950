@@ -353,6 +353,21 @@ int main()
                && cci::clockBusy(10u, 0x3u)
                && !cci::clockBusy(10u, 0x1u),
            "master 1 is busy when bits 2 and 3 are both set");
+    expect(cci::clockSkips(0u, 100u, 0u, 1u)
+               && !cci::clockSkips(0u, 100u, 0u, 2u)
+               && cci::clockSkips(0u, 400u, 0u, 2u)
+               && cci::clockSkips(0u, 1000u, 0u, 4u)
+               && !cci::clockSkips(0u, 1000u, 0u, 1u)
+               && cci::clockSkips(0u, 100u, 1u, 8u)
+               && cci::clockSkips(0u, 400u, 1u, 16u)
+               && cci::clockSkips(0u, 1000u, 1u, 0x20u)
+               && cci::clockSkips(0u, 1000u, 9u, 0x20000000u)
+               && !cci::clockSkips(1u, 100u, 0u, 1u)
+               && !cci::clockSkips(0u, 200u, 0u, 1u)
+               && !cci::clockSkips(0u, 100u, 10u, 1u << 30)
+               && !cci::clockSkips(0u, 100u, 0u, 0u)
+               && cci::clockSkips(0u, 100u, 0u, 0xffffffffu),
+           "an unforced clock skips when its own bits are already set");
     {
         cci::u32 dataWords[3] = {0xaabbccddu, 0x11223344u, 0x55667788u};
         unsigned char got[8] = {};

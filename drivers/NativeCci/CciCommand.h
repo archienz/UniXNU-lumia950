@@ -192,6 +192,13 @@ bool clockField(u32 timing, u32 master, u32 *field, u32 *source);
 // This does not program the clock.
 bool clockBusy(u32 master, u32 flags);
 
+// An unforced set skips programming when the bits this timing would
+// store are already set. 100 checks the low bit of the master's three,
+// 400 the middle bit, and 1000 the high bit. A nonzero force does not
+// skip. A timing outside 100, 400, and 1000 does not skip. A master
+// above 9 does not fit. This does not program the clock.
+bool clockSkips(u32 force, u32 timing, u32 master, u32 existing);
+
 // Bytes copied out of the data words of a read. The first word skips
 // its low byte and supplies the next three, low to high. Each later word
 // supplies four bytes, low byte first. count is 1..kChunkCap. One word

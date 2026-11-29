@@ -433,6 +433,25 @@ bool clockBusy(u32 master, u32 flags)
     return (flags & mask) == mask;
 }
 
+bool clockSkips(u32 force, u32 timing, u32 master, u32 existing)
+{
+    if (force != 0u || master > 9u) {
+        return false;
+    }
+    u32 code = 0u;
+    if (timing == 100u) {
+        code = 1u;
+    } else if (timing == 400u) {
+        code = 2u;
+    } else if (timing == 1000u) {
+        code = 4u;
+    } else {
+        return false;
+    }
+    u32 bit = code << (master * 3u);
+    return (existing & bit) != 0u;
+}
+
 bool unpackRead(const u32 *words, u32 nwords, u32 count, unsigned char *out)
 {
     if (!words || !out || count == 0u || count > kChunkCap) {

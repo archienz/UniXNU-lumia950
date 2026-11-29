@@ -146,6 +146,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceListOp;
     } else if (code == kServiceGyroCode) {
         *kind = kServiceGyroOp;
+    } else if (code == kServiceGyroCloseCode) {
+        *kind = kServiceGyroCloseOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -366,6 +368,14 @@ bool listAccepts(u32 transferPresent, u32 recordPresent, u32 innerPresent,
 }
 
 bool gyroOpenAccepts(u32 present, u32 result)
+{
+    if (present == 0u) {
+        return true;
+    }
+    return result < 0x80000000u;
+}
+
+bool gyroCloseAccepts(u32 present, u32 result)
 {
     if (present == 0u) {
         return true;

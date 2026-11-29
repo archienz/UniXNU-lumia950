@@ -71,7 +71,7 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // check, the record wait, the table index, the 8-byte length, the
 // byte slot, the request gate, the settle check, the saved-word
 // copy, the record-word copy, the three-record open, the three-record release, the command-list
-// gate, and the gyro open. Any other code in the span is unclassified: some are empty
+// gate, the gyro open, and the gyro close. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -94,6 +94,7 @@ constexpr u32 kServiceOpenCode = 0x232003u;
 constexpr u32 kServiceReleaseCode = 0x232007u;
 constexpr u32 kServiceListCode = 0x23207bu;
 constexpr u32 kServiceGyroCode = 0x23205bu;
+constexpr u32 kServiceGyroCloseCode = 0x23205fu;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -116,6 +117,7 @@ constexpr u32 kServiceOpenOp = 17u;
 constexpr u32 kServiceReleaseOp = 18u;
 constexpr u32 kServiceListOp = 19u;
 constexpr u32 kServiceGyroOp = 20u;
+constexpr u32 kServiceGyroCloseOp = 21u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -265,6 +267,15 @@ bool listAccepts(u32 transferPresent, u32 recordPresent, u32 innerPresent,
 // sign. This records the decision. It does not open the gyro and does
 // not start a transfer.
 bool gyroOpenAccepts(u32 present, u32 result);
+
+// Code 0x23205f closes the phone's gyro through the same ADSP sensor
+// path. present is 0 when the transfer is null. A null transfer
+// returns success and closes nothing, and result is ignored.
+// Otherwise result is what the close returned. The service accepts a
+// nonnegative result and refuses a negative one. The high bit is the
+// sign. This records the decision. It does not close the gyro and
+// does not start a transfer.
+bool gyroCloseAccepts(u32 present, u32 result);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

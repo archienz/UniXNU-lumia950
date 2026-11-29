@@ -442,6 +442,20 @@ int main()
                && !cci::gyroOpenAccepts(1u, 0xffffffffu)
                && !cci::gyroOpenAccepts(1u, 0xc0000001u),
            "code 0x23205b accepts a gyro open when the result is nonnegative");
+    expect(cci::kServiceGyroCloseCode == 0x23205fu
+               && cci::kServiceGyroCloseOp == 21u
+               && cci::serviceCode(cci::kServiceGyroCloseCode, &kind) && kind == cci::kServiceGyroCloseOp
+               && cci::serviceCode(0x23205eu, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232060u, &kind) && kind == cci::kServiceUnclassified
+               && cci::gyroCloseAccepts(0u, 0xffffffffu)
+               && cci::gyroCloseAccepts(0u, 0x80000000u)
+               && cci::gyroCloseAccepts(1u, 0u)
+               && cci::gyroCloseAccepts(2u, 1u)
+               && cci::gyroCloseAccepts(1u, 0x7fffffffu)
+               && !cci::gyroCloseAccepts(1u, 0x80000000u)
+               && !cci::gyroCloseAccepts(1u, 0xffffffffu)
+               && !cci::gyroCloseAccepts(1u, 0xc0000001u),
+           "code 0x23205f accepts a gyro close when the result is nonnegative");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

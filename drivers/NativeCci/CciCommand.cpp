@@ -869,6 +869,11 @@ bool cciPositiveZeroContinues(u32 word)
     return word == 0u;
 }
 
+bool cciPositiveStores(u32 six, u32 one)
+{
+    return six == 6u && one == 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

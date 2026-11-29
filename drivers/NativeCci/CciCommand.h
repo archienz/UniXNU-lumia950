@@ -509,6 +509,15 @@ bool traceMatchAny(u32 eventLow, u32 eventHigh, u32 maskLow, u32 maskHigh);
 // update the keywords and does not start a transfer.
 bool traceMatchAll(u32 eventLow, u32 eventHigh, u32 maskLow, u32 maskHigh);
 
+// The camera platform registers its trace provider only when the
+// registration handle is empty. Both halves empty means it registers.
+// Either half present means the provider is already registered, so
+// the call returns without registering again. The value returned by
+// registration is not this decision. This records whether
+// registration is attempted. It does not register the provider and
+// does not start a transfer.
+bool traceRegisterNeeded(u32 low, u32 high);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

@@ -684,6 +684,13 @@ int main()
                && !cci::traceMatchAll(0xffffffffu, 1u, 1u, 0x80000000u)
                && !cci::traceMatchAll(0u, 0xffffffffu, 1u, 1u),
            "a camera trace event must contain every match-all bit");
+    expect(cci::traceRegisterNeeded(0u, 0u)
+               && !cci::traceRegisterNeeded(1u, 0u)
+               && !cci::traceRegisterNeeded(0u, 1u)
+               && !cci::traceRegisterNeeded(1u, 1u)
+               && !cci::traceRegisterNeeded(0xffffffffu, 0u)
+               && !cci::traceRegisterNeeded(0u, 0xffffffffu),
+           "the camera platform registers its trace provider only when the handle is empty");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

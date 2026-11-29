@@ -1049,6 +1049,11 @@ bool cciCallZeroSubtracts(u32 difference, u32 first, u32 second)
     return difference == first - second;
 }
 
+bool cciCallZeroStoresDifference(u32 stored, u32 again, u32 first, u32 second)
+{
+    return stored == first - second && again == second;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -1916,6 +1916,10 @@ int main()
                && cci::cciCallLimitJoinRemainderHigh(0xffffffffu)
                && !cci::cciCallLimitJoinRemainderHigh(0u),
            "after the CCI walk a nonzero remaining limit takes the other path");
+    expect(cci::cciCallLimitJoinExhaustZero(0u)
+               && !cci::cciCallLimitJoinExhaustZero(1u)
+               && !cci::cciCallLimitJoinExhaustZero(0xffffffffu),
+           "on that exhausted CCI stay zero is set");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

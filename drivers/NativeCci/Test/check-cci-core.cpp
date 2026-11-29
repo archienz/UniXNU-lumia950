@@ -1336,6 +1336,12 @@ int main()
            "the CCI word is loaded again and returned");
     expect(cci::cciCallStoreBarrier(),
            "a system barrier runs before the CCI second argument is stored");
+    expect(cci::cciCallStoresSecond(1u, 1u)
+               && cci::cciCallStoresSecond(0u, 0u)
+               && cci::cciCallStoresSecond(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallStoresSecond(0u, 1u)
+               && !cci::cciCallStoresSecond(2u, 1u),
+           "the CCI second argument is stored through the object");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

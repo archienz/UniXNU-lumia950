@@ -1049,6 +1049,11 @@ int main()
                && !cci::cciCallContinueClears(0x20u)
                && !cci::cciCallContinueClears(0xffffffffu),
            "the CCI continue path sets the next value to 0");
+    expect(cci::cciCallContinueByteSkips(0u)
+               && !cci::cciCallContinueByteSkips(1u)
+               && !cci::cciCallContinueByteSkips(2u)
+               && !cci::cciCallContinueByteSkips(0xffu),
+           "a zero CCI byte skips the next continue compare");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

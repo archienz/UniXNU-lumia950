@@ -391,6 +391,14 @@ bool workIndexAllows(u32 index);
 // does not start a transfer.
 bool workCallbackPresent(u32 callback);
 
+// When the callback is present, the platform creates the work item.
+// The create result is compared with 0. The compare is signed. A
+// nonnegative result passes and the call continues toward the queue.
+// A negative result does not queue the item. The value returned on
+// that path is not this result. This records the decision. It does
+// not create the item and does not start a transfer.
+bool workCreateAccepts(u32 created);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

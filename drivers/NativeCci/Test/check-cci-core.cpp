@@ -575,6 +575,13 @@ int main()
                && cci::workCallbackPresent(4u)
                && cci::workCallbackPresent(0xffffffffu),
            "a camera-I2C work item is refused when the selected callback is null");
+    expect(cci::workCreateAccepts(0u)
+               && cci::workCreateAccepts(1u)
+               && cci::workCreateAccepts(0x7fffffffu)
+               && !cci::workCreateAccepts(0x80000000u)
+               && !cci::workCreateAccepts(0xffffffffu)
+               && !cci::workCreateAccepts(0xc0000001u),
+           "a camera-I2C work item is not queued when the create result is negative");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

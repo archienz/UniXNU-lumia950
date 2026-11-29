@@ -1435,6 +1435,13 @@ int main()
                && !cci::cciCallSixWordContinues(0xffffffffu)
                && !cci::cciCallSixWordContinues(0x80000000u),
            "after that CCI loop the path continues while the loaded word is positive");
+    expect(cci::cciCallSixStayAdds(1u, 1u, 0u)
+               && cci::cciCallSixStayAdds(3u, 1u, 2u)
+               && cci::cciCallSixStayAdds(0u, 0xffffffffu, 1u)
+               && cci::cciCallSixStayAdds(0xfffffffeu, 0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSixStayAdds(2u, 1u, 2u)
+               && !cci::cciCallSixStayAdds(1u, 0xffffffffu, 1u),
+           "on the CCI stay the stored result is increased by the other loaded word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

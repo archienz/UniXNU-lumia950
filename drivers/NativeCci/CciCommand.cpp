@@ -1284,6 +1284,11 @@ bool cciCallSixWordContinues(u32 word)
     return static_cast<int>(word) > 0;
 }
 
+bool cciCallSixStayAdds(u32 sum, u32 stored, u32 word)
+{
+    return sum == stored + word;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

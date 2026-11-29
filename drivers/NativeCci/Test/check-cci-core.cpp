@@ -1263,6 +1263,12 @@ int main()
                && !cci::cciCallZeroStrides(1u, 0u, 1u)
                && !cci::cciCallZeroStrides(8u, 1u, 1u),
            "the CCI product is taken four bytes at a time");
+    expect(cci::cciCallZeroPasses(0x10u, 0x10u, 3u, 3u)
+               && cci::cciCallZeroPasses(0u, 0u, 0u, 0u)
+               && cci::cciCallZeroPasses(0xffffffffu, 0xffffffffu, 1u, 1u)
+               && !cci::cciCallZeroPasses(0x11u, 0x10u, 3u, 3u)
+               && !cci::cciCallZeroPasses(0x10u, 0x10u, 4u, 3u),
+           "the CCI call passes a pointer and then a word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

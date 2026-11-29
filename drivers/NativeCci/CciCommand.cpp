@@ -1129,6 +1129,11 @@ bool cciCallZeroStrides(u32 address, u32 base, u32 product)
     return address == base + (product << 2);
 }
 
+bool cciCallZeroPasses(u32 first, u32 pointer, u32 second, u32 word)
+{
+    return first == pointer && second == word;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

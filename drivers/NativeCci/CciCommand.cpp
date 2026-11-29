@@ -1134,6 +1134,11 @@ bool cciCallZeroPasses(u32 first, u32 pointer, u32 second, u32 word)
     return first == pointer && second == word;
 }
 
+bool cciCallZeroAdds(u32 value, u32 word)
+{
+    return value == word + 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

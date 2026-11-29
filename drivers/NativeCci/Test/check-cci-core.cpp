@@ -1269,6 +1269,13 @@ int main()
                && !cci::cciCallZeroPasses(0x11u, 0x10u, 3u, 3u)
                && !cci::cciCallZeroPasses(0x10u, 0x10u, 4u, 3u),
            "the CCI call passes a pointer and then a word");
+    expect(cci::cciCallZeroAdds(1u, 0u)
+               && cci::cciCallZeroAdds(2u, 1u)
+               && cci::cciCallZeroAdds(0x100u, 0xffu)
+               && cci::cciCallZeroAdds(0u, 0xffffffffu)
+               && !cci::cciCallZeroAdds(0xffu, 0xffu)
+               && !cci::cciCallZeroAdds(0xffffffffu, 0xffffffffu),
+           "after that CCI call a word is increased by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

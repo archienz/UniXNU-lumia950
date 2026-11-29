@@ -1309,6 +1309,11 @@ bool cciCallSixStayCountByte(u32 kept, u32 value)
     return kept == (value & 0xffu);
 }
 
+bool cciCallSixStayIndex(u32 index, u32 byte)
+{
+    return index == byte;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

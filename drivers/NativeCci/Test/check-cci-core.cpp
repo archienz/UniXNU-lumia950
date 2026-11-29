@@ -1470,6 +1470,13 @@ int main()
                && !cci::cciCallSixStayCountByte(0x100u, 0x100u)
                && !cci::cciCallSixStayCountByte(0u, 1u),
            "after that CCI increase the count keeps the low eight bits");
+    expect(cci::cciCallSixStayIndex(0u, 0u)
+               && cci::cciCallSixStayIndex(1u, 1u)
+               && cci::cciCallSixStayIndex(0xffu, 0xffu)
+               && !cci::cciCallSixStayIndex(1u, 0u)
+               && !cci::cciCallSixStayIndex(0u, 1u)
+               && !cci::cciCallSixStayIndex(0x100u, 0xffu),
+           "that CCI byte is copied to the index");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

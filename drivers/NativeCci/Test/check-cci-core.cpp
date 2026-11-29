@@ -1902,6 +1902,12 @@ int main()
                && !cci::cciCallLimitJoinByteSkips(0xffffffffu)
                && !cci::cciCallLimitJoinByteSkips(0xffffff80u),
            "a zero signed CCI byte skips the walk body");
+    expect(cci::cciCallLimitJoinDecreases(5u, 4u)
+               && cci::cciCallLimitJoinDecreases(1u, 0u)
+               && cci::cciCallLimitJoinDecreases(0u, 0xffffffffu)
+               && !cci::cciCallLimitJoinDecreases(5u, 5u)
+               && !cci::cciCallLimitJoinDecreases(0u, 0u),
+           "after that loaded CCI byte the limit is decreased by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

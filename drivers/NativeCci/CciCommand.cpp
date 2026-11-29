@@ -1663,6 +1663,11 @@ bool cciCallLimitJoinByteSkips(u32 value)
     return value == 0;
 }
 
+bool cciCallLimitJoinDecreases(u32 limit, u32 decreased)
+{
+    return decreased == limit - 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -999,6 +999,11 @@ bool cciCallPairIndexes(u32 index, u32 first)
     return index == first;
 }
 
+bool cciCallPairAdvances(u32 stored, u32 index)
+{
+    return stored == index + 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

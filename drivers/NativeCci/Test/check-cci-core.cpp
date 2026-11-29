@@ -1117,6 +1117,12 @@ int main()
                && !cci::cciCallPairIndexes(5u, 4u)
                && !cci::cciCallPairIndexes(0u, 1u),
            "a smaller CCI word loads one word at that index");
+    expect(cci::cciCallPairAdvances(1u, 0u)
+               && cci::cciCallPairAdvances(5u, 4u)
+               && cci::cciCallPairAdvances(0u, 0xffffffffu)
+               && !cci::cciCallPairAdvances(4u, 4u)
+               && !cci::cciCallPairAdvances(6u, 4u),
+           "the CCI index is increased by 1 and stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -15,6 +15,7 @@ boot route, register maps, driver rungs, and checks.
 
 ### Changed
 
+- <mark><strong>BLSP1 is selected for the next link.</strong></mark> <code>qcom,sps-dma@f9904000</code> is the DMA for the first serial engine, the block that carries that engine's UART, I2C, and SPI. BLSP2 is already in the measured kernel. This node is not. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46203766144">46203766144</a> built revision <code>fefedf3</code>.
 - <mark><strong>Phone has not booted a kernel from this fork.</strong></mark> <code>example = true</code> remains, so the build driver still refuses a boot image.
 - <mark><strong>Measured kernel now includes the sensor controller, the resize block, and the JPEG encoder.</strong></mark> Camera I2C (<code>qcom,cci@fda0c000</code>) is how exposure, gain, and mode reach the image sensor. Resize (<code>qcom,cpp@fda04000</code>) scales the frame. JPEG (<code>qcom,jpeg@fda1c000</code>) compresses it. Those drivers identify the block, so a picture still does not move. Kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46203766144">46203766144</a> built revision <code>fefedf3</code>.
 - <mark><strong>Same kernel carries the blocks that move data and talk to the other chips.</strong></mark> USB and its DMA, the touch controller's bus, the loudspeaker codec's control bus, the PMIC arbiter for rails and the battery, the crypto engine, the SLIMbus audio link, the CSI decoder for raw frames, and the packet accelerator. Each of those drivers stops once it has identified the block.
@@ -30,6 +31,7 @@ boot route, register maps, driver rungs, and checks.
 
 ### In progress
 
+- <mark><strong>BLSP1 is the next kernel link.</strong></mark> <code>qcom,sps-dma@f9904000</code> moves bytes for the first serial engine. The measured kernel has BLSP2 and does not have this node yet.
 - <mark><strong>Sensor controller is in the measured kernel and does not yet send exposure or mode to a sensor.</strong></mark>
 - <mark><strong>Usable-phone gaps are Wi-Fi, the loudspeaker amplifier, a battery reading, and a sensor driver.</strong></mark> No network, no sound from the speaker, no charge level, and no photo.
 - <mark><strong>Linked drivers identify the chip and stop.</strong></mark> USB is not up, the touch chip is not read, the screen is not drawn, and no frame is scaled or compressed.
@@ -40,7 +42,7 @@ Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/Uni
 
 - <mark><strong>Fork links a kernel and the drivers above. Upstream stops at the skeleton.</strong></mark>
 - <mark><strong>Storage driver is built and is not in the kernel link.</strong></mark> This kernel has no block-storage class for it. Latest measured image is revision <code>fefedf3</code>. The phone has not loaded it. <code>example = true</code> remains.
-- <mark><strong>BLSP1, the other serial DMA (<code>qcom,sps-dma@f9904000</code>), is built and not linked.</strong></mark> BLSP2 is already in the kernel. BLSP1 is the one still waiting.
+- <mark><strong>BLSP1 (<code>qcom,sps-dma@f9904000</code>) is selected and that selection is not measured yet.</strong></mark> BLSP2 is already in the measured kernel.
 
 ## The boot route
 
@@ -231,6 +233,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | JPEG codec | Kernel run 46203766144 on revision `fefedf3`. `nm` count is 28. `qcom,jpeg@fda1c000` is present. The image is not loaded. Host checks: 23 |
 | Camera post-processor | Kernel run 46203766144 on revision `fefedf3`. `nm` count is 28. `qcom,cpp@fda04000` is present. The image is not loaded. Host checks: 29 |
 | Camera I2C | Kernel run 46203766144 on revision `fefedf3`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 23 |
+| BLSP1 BAM | Archive compiled by run 46203766144. `nm` count is 0. This revision selects the archive for the kernel link. That selection has not been measured. Host checks: 34 |
 | XNU kernel | Latest linked image is revision `fefedf3`, [run 46203766144](https://github.com/archienz/UniXNU-lumia950/actions/runs/46203766144). sha256 `2afd0014…`, 56,377,344 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 28, `NativeJpeg` 28, `NativeCpp` 28, `NativeCci` 28, `NativeBlsp1Bam` 0, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
 | XNU entry | the GICv2 interrupt path exists, accepts the ADT's `qcom,msm-qgic2` node and boots under QEMU (see "The interrupt controller"); the phone stages a kernel, its ADT sidecar and the loader entry with `scripts/stage-kernel.py`, so the first flash waits on EL1 and on a display driver |
@@ -1420,9 +1423,12 @@ window ends at `0xf991d000`, so the UART at `0xf991e000` and the touch QUP
 at `0xf9923000` are outside it. BLSP2 at `0xf9944000` is a different node.
 The match string is the node name `qcom,sps-dma@f9904000`.
 
-The archive is listed in `board.toml`. It is not on the force-load line, and
-the kernel table has no row for it. Kernel run 46178464937 compiled the
-archive. `nm` of that image shows `NativeBlsp1Bam` 0.
+The archive is listed in `board.toml`. This revision puts `libNativeBlsp1Bam.a`
+on the force-load line and adds a kernel-table row whose match string is
+`qcom,sps-dma@f9904000`. Kernel run 46203766144 compiled the archive before
+that selection. `nm` of that image shows `NativeBlsp1Bam` 0. The selection
+has not been measured. Host checks: 34. The match is the node name, not the
+shared compatible `qcom,sps-dma`.
 
 ## The USB DMA engine
 

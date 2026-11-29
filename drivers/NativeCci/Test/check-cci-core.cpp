@@ -1534,6 +1534,14 @@ int main()
                && !cci::cciCallSixLeaveIndex(0u, 1u)
                && !cci::cciCallSixLeaveIndex(0x100u, 0xffu),
            "on the nonzero CCI stay that byte is copied to the index");
+    expect(cci::cciCallSixLeaveDiffers(0u, 1u)
+               && cci::cciCallSixLeaveDiffers(1u, 0u)
+               && cci::cciCallSixLeaveDiffers(0xffu, 0x100u)
+               && cci::cciCallSixLeaveDiffers(0u, 0xffffffffu)
+               && !cci::cciCallSixLeaveDiffers(0u, 0u)
+               && !cci::cciCallSixLeaveDiffers(1u, 1u)
+               && !cci::cciCallSixLeaveDiffers(0xffu, 0xffu),
+           "the CCI loop continues while the count differs from the loaded word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

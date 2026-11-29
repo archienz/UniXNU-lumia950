@@ -134,6 +134,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceRequestOp;
     } else if (code == kServiceSettleCode) {
         *kind = kServiceSettleOp;
+    } else if (code == kServiceCopyCode) {
+        *kind = kServiceCopyOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -271,6 +273,25 @@ bool settleAccepts(u32 recordPresent, u32 innerPresent, u32 busy,
         return true;
     }
     return waitResult == 0u;
+}
+
+bool copyWord(u32 present, u32 value, u32 *out, u32 *wrote)
+{
+    if (wrote) {
+        *wrote = 0u;
+    }
+    if (!wrote) {
+        return false;
+    }
+    if (present == 0u) {
+        return true;
+    }
+    if (!out) {
+        return false;
+    }
+    *out = value;
+    *wrote = 1u;
+    return true;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

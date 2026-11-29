@@ -356,6 +356,23 @@ int main()
                && !cci::settleAccepts(1u, 1u, 1u, 1u)
                && !cci::settleAccepts(1u, 1u, 1u, 4u),
            "code 0x23203f finishes at once when the interface is idle");
+    cci::u32 copied = 7u;
+    cci::u32 didCopy = 7u;
+    expect(cci::kServiceCopyCode == 0x23202fu
+               && cci::serviceCode(cci::kServiceCopyCode, &kind) && kind == cci::kServiceCopyOp
+               && cci::serviceCode(0x23202eu, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232030u, &kind) && kind == cci::kServiceUnclassified
+               && cci::copyWord(0u, 0x11u, &copied, &didCopy)
+               && copied == 7u && didCopy == 0u
+               && cci::copyWord(1u, 0u, &copied, &didCopy)
+               && copied == 0u && didCopy == 1u
+               && cci::copyWord(2u, 0xffffffffu, &copied, &didCopy)
+               && copied == 0xffffffffu && didCopy == 1u
+               && cci::copyWord(0u, 5u, 0, &didCopy) && didCopy == 0u
+               && !cci::copyWord(1u, 1u, 0, &didCopy)
+               && copied == 0xffffffffu && didCopy == 0u
+               && !cci::copyWord(1u, 1u, &copied, 0),
+           "code 0x23202f copies one dword only when the caller pointer is present");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

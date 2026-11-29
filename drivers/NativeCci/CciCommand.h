@@ -69,7 +69,8 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // failure without starting a transfer. The named codes are the read,
 // the write, the two step walks, the type-4 append, the length
 // check, the record wait, the table index, the 8-byte length, the
-// byte slot, the request gate, and the settle check. Any other code in the span is unclassified: some are empty
+// byte slot, the request gate, the settle check, and the saved-word
+// copy. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -86,6 +87,7 @@ constexpr u32 kServiceEightCode = 0x232027u;
 constexpr u32 kServiceByteCode = 0x23202bu;
 constexpr u32 kServiceRequestCode = 0x23203bu;
 constexpr u32 kServiceSettleCode = 0x23203fu;
+constexpr u32 kServiceCopyCode = 0x23202fu;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -102,6 +104,7 @@ constexpr u32 kServiceEightOp = 11u;
 constexpr u32 kServiceByteOp = 12u;
 constexpr u32 kServiceRequestOp = 13u;
 constexpr u32 kServiceSettleOp = 14u;
+constexpr u32 kServiceCopyOp = 15u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -200,6 +203,13 @@ bool requestReady(u32 transferPresent, u32 recordPresent, u32 request,
 // lock, copy the record, or start a transfer.
 bool settleAccepts(u32 recordPresent, u32 innerPresent, u32 busy,
                    u32 waitResult);
+
+// Code 0x23202f copies one saved dword from the service object to the
+// caller pointer. present is 0 when that pointer is null. A null
+// pointer returns success and writes nothing. A present pointer
+// receives value, and wrote becomes 1. This records the copy. It does
+// not read the service object and does not start a transfer.
+bool copyWord(u32 present, u32 value, u32 *out, u32 *wrote);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

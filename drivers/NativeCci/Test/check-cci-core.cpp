@@ -1368,6 +1368,12 @@ int main()
                && !cci::cciCallSixStores(0u, 1u)
                && !cci::cciCallSixStores(2u, 1u),
            "the CCI call result is stored through the object");
+    expect(cci::cciCallSixStoresAgain(1u, 1u)
+               && cci::cciCallSixStoresAgain(0u, 0u)
+               && cci::cciCallSixStoresAgain(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSixStoresAgain(0u, 1u)
+               && !cci::cciCallSixStoresAgain(2u, 1u),
+           "the CCI call result is stored again");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

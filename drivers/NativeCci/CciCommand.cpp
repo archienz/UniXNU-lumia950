@@ -1234,6 +1234,11 @@ bool cciCallSixStores(u32 stored, u32 result)
     return stored == result;
 }
 
+bool cciCallSixStoresAgain(u32 stored, u32 result)
+{
+    return stored == result;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

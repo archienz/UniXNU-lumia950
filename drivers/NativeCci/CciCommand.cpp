@@ -634,6 +634,16 @@ bool powerRegisterAccepts(u32 status)
     return status < 0x80000000u;
 }
 
+bool powerLatency(u32 low, u32 high, u32 *outLow, u32 *outHigh)
+{
+    if (!outLow || !outHigh) {
+        return false;
+    }
+    *outLow = low + 1u;
+    *outHigh = high + ((low == 0xffffffffu) ? 1u : 0u);
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

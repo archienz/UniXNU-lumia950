@@ -732,6 +732,19 @@ int main()
                && !cci::powerRegisterAccepts(0xffffffffu)
                && !cci::powerRegisterAccepts(cci::kPowerAllocFail),
            "a negative camera power registration does not start power management");
+    cci::u32 latencyLow = 7u;
+    cci::u32 latencyHigh = 7u;
+    expect(cci::powerLatency(0u, 0u, &latencyLow, &latencyHigh)
+               && latencyLow == 1u && latencyHigh == 0u
+               && cci::powerLatency(5u, 2u, &latencyLow, &latencyHigh)
+               && latencyLow == 6u && latencyHigh == 2u
+               && cci::powerLatency(0xffffffffu, 0u, &latencyLow, &latencyHigh)
+               && latencyLow == 0u && latencyHigh == 1u
+               && cci::powerLatency(0xffffffffu, 0xffffffffu, &latencyLow, &latencyHigh)
+               && latencyLow == 0u && latencyHigh == 0u
+               && !cci::powerLatency(1u, 1u, 0, &latencyHigh)
+               && !cci::powerLatency(1u, 1u, &latencyLow, 0),
+           "camera power latency is the caller's value plus one");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

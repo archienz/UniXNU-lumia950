@@ -1692,6 +1692,13 @@ int main()
                && !cci::cciCallFollowStayCountByte(0x100u, 0x100u)
                && !cci::cciCallFollowStayCountByte(0u, 1u),
            "after that following CCI growth the count keeps the low eight bits");
+    expect(cci::cciCallFollowStayIndex(0u, 0u)
+               && cci::cciCallFollowStayIndex(1u, 1u)
+               && cci::cciCallFollowStayIndex(0xffu, 0xffu)
+               && !cci::cciCallFollowStayIndex(1u, 0u)
+               && !cci::cciCallFollowStayIndex(0u, 1u)
+               && !cci::cciCallFollowStayIndex(0x100u, 0xffu),
+           "after that following CCI growth that byte is copied to the index");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

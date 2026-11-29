@@ -149,6 +149,13 @@ int main()
                && !cci::packType1(0x100u, 0u, &word) && word == 0u
                && !cci::packType1(0u, 0u, 0),
            "a type-1 command keeps two bytes and drops bit 0 of the second");
+    expect(cci::fillerType1(0u, &word) && word == 1u
+               && cci::fillerType1(0x11u, &word) && word == 0x81u
+               && cci::fillerType1(1u, &word) && word == 1u
+               && cci::fillerType1(0xffu, &word) && word == 0x7f1u
+               && !cci::fillerType1(0x100u, &word) && word == 0u
+               && !cci::fillerType1(0u, 0),
+           "the filler type-1 word keeps a zero first byte");
     expect(cci::packType0x20(0u, &word) && word == 1u
                && cci::packType0x20(1u, &word) && word == 0x11u
                && cci::packType0x20(2u, &word) && word == 0x21u

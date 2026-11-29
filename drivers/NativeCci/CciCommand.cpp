@@ -32,6 +32,11 @@ bool packType1(u32 first, u32 second, u32 *word)
     return true;
 }
 
+bool fillerType1(u32 transferByte, u32 *word)
+{
+    return packType1(0u, transferByte, word);
+}
+
 bool packType0x20(u32 value, u32 *word)
 {
     if (!ready(word) || value >= kCommandByteLimit) {

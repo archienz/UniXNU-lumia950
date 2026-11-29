@@ -17,6 +17,13 @@ namespace cci {
 // The low two bits of the first byte land in bits 18..19.
 bool packType1(u32 first, u32 second, u32 *word);
 
+// The filler that prepares a transfer stores the type-1 first byte as 0
+// and copies one transfer byte into the second. The write, the read, and
+// the type-4 append each pack that pair. Bit 0 of the copied byte is
+// still dropped. A value above 255 is not that byte. This does not queue
+// the command.
+bool fillerType1(u32 transferByte, u32 *word);
+
 // Type field 0x20. The low two bits of value land in bits 4..5.
 // Bit 0 of the word is set. The builder refuses a value that is not
 // below kCommandByteLimit.

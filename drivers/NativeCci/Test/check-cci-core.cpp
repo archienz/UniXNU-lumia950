@@ -636,6 +636,16 @@ int main()
                && cci::traceContextPresent(4u)
                && cci::traceContextPresent(0xffffffffu),
            "the camera platform trace callback skips a missing context");
+    cci::u32 traceAction = 7u;
+    expect(cci::kTraceOff == 0u
+               && cci::kTraceOn == 1u
+               && cci::traceEnable(0u, &traceAction) && traceAction == cci::kTraceClear
+               && cci::traceEnable(1u, &traceAction) && traceAction == cci::kTraceStore
+               && !cci::traceEnable(2u, &traceAction) && traceAction == cci::kTraceIgnore
+               && !cci::traceEnable(0xffffffffu, &traceAction)
+               && !cci::traceEnable(0x80000000u, &traceAction)
+               && !cci::traceEnable(0u, 0),
+           "the camera platform trace callback clears on zero and stores on one");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

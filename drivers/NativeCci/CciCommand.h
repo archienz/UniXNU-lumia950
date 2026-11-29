@@ -458,6 +458,19 @@ bool tableOutputPresent(u32 output);
 // not start a transfer.
 bool traceContextPresent(u32 context);
 
+// When the context is present, the callback looks at the enable
+// value. Zero clears the saved trace state. One stores the level and
+// the keyword mask the trace session asked for. Any other value
+// leaves the state unchanged. A later keyword walk is separate. This
+// records the choice. It does not change the trace state and does
+// not start a transfer.
+constexpr u32 kTraceOff = 0u;
+constexpr u32 kTraceOn = 1u;
+constexpr u32 kTraceIgnore = 0u;
+constexpr u32 kTraceClear = 1u;
+constexpr u32 kTraceStore = 2u;
+bool traceEnable(u32 enabled, u32 *action);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

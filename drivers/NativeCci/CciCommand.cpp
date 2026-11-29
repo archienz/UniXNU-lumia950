@@ -536,6 +536,25 @@ bool traceContextPresent(u32 context)
     return context != 0u;
 }
 
+bool traceEnable(u32 enabled, u32 *action)
+{
+    if (action) {
+        *action = kTraceIgnore;
+    }
+    if (!action) {
+        return false;
+    }
+    if (enabled == kTraceOff) {
+        *action = kTraceClear;
+        return true;
+    }
+    if (enabled == kTraceOn) {
+        *action = kTraceStore;
+        return true;
+    }
+    return false;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

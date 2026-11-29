@@ -88,6 +88,13 @@ constexpr u32 kServiceFailOp = 6u;
 constexpr u32 kServiceUnclassified = 7u;
 bool serviceCode(u32 code, u32 *kind);
 
+// The read and the write share one record selector. The type-4 append
+// reads a second selector and applies the same rule. 0 uses the first
+// opened record. 1 uses the second. A value above 1 fails before the
+// transfer. The two step walks do not consult this selector. This does
+// not start the transfer.
+bool recordSelector(u32 selector);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

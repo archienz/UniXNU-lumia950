@@ -126,6 +126,11 @@ bool serviceCode(u32 code, u32 *kind)
     return true;
 }
 
+bool recordSelector(u32 selector)
+{
+    return selector <= 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

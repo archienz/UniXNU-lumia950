@@ -217,6 +217,12 @@ int main()
                && cci::serviceCode(0x232004u, &kind) && kind == cci::kServiceUnclassified
                && !cci::serviceCode(cci::kServiceReadCode, 0),
            "the service switch names the read, the write, the step walks, and the type-4 append");
+    expect(cci::recordSelector(0u)
+               && cci::recordSelector(1u)
+               && !cci::recordSelector(2u)
+               && !cci::recordSelector(0xffffu)
+               && !cci::recordSelector(0x10000u),
+           "a record selector must be the first or the second opened record");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

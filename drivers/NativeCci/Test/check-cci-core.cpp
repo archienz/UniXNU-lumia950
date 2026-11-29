@@ -1758,6 +1758,13 @@ int main()
                && !cci::cciCallFollowPositiveZero(0xffu)
                && !cci::cciCallFollowPositiveZero(0x100u),
            "on that positive CCI stay the same zero is stored");
+    expect(cci::cciCallFollowPositiveCounts(1u, 0u)
+               && cci::cciCallFollowPositiveCounts(2u, 1u)
+               && cci::cciCallFollowPositiveCounts(0x100u, 0xffu)
+               && cci::cciCallFollowPositiveCounts(0u, 0xffffffffu)
+               && !cci::cciCallFollowPositiveCounts(0xffu, 0xffu)
+               && !cci::cciCallFollowPositiveCounts(0xffffffffu, 0xffffffffu),
+           "after that positive CCI store the count grows by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

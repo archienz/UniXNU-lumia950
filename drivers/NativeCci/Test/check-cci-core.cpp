@@ -1477,6 +1477,16 @@ int main()
                && !cci::cciCallSixStayIndex(0u, 1u)
                && !cci::cciCallSixStayIndex(0x100u, 0xffu),
            "that CCI byte is copied to the index");
+    expect(cci::cciCallSixStayBelow(0u, 1u)
+               && cci::cciCallSixStayBelow(1u, 2u)
+               && cci::cciCallSixStayBelow(0xffu, 0x100u)
+               && cci::cciCallSixStayBelow(5u, 0x7fffffffu)
+               && !cci::cciCallSixStayBelow(1u, 1u)
+               && !cci::cciCallSixStayBelow(2u, 1u)
+               && !cci::cciCallSixStayBelow(0u, 0u)
+               && !cci::cciCallSixStayBelow(0u, 0xffffffffu)
+               && !cci::cciCallSixStayBelow(1u, 0x80000000u),
+           "the CCI loop continues while the count is below the loaded word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

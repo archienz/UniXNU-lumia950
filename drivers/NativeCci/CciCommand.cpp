@@ -722,6 +722,15 @@ bool powerControlBlockPresent(u32 block)
     return block != 0u;
 }
 
+bool powerControlIrqlWord(u32 irql, u32 block, u32 *stored)
+{
+    if (!stored) {
+        return false;
+    }
+    *stored = (irql == 0u) ? 0u : block;
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

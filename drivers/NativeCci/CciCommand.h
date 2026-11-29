@@ -655,6 +655,11 @@ bool powerControlCountActive(u32 count);
 // the choice. It does not allocate and does not send the request.
 bool powerControlBlockPresent(u32 block);
 
+// At passive level the block stores zero. At any raised level it stores
+// the block's own address. This records that value. It does not send the
+// request and does not change power.
+bool powerControlIrqlWord(u32 irql, u32 block, u32 *stored);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

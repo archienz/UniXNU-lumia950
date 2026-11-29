@@ -816,6 +816,15 @@ int main()
                && cci::powerControlBlockPresent(1u)
                && cci::powerControlBlockPresent(0xffffffffu),
            "a camera power-control block of 24 bytes must be present");
+    cci::u32 stored = 7u;
+    expect(cci::powerControlIrqlWord(0u, 0x20u, &stored)
+               && stored == 0u
+               && cci::powerControlIrqlWord(1u, 0x20u, &stored)
+               && stored == 0x20u
+               && cci::powerControlIrqlWord(2u, 0x11u, &stored)
+               && stored == 0x11u
+               && !cci::powerControlIrqlWord(0u, 1u, 0),
+           "passive level stores zero and a raised level stores the block");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -1554,6 +1554,11 @@ bool cciCallFollowPositiveReturns()
     return true;
 }
 
+bool cciCallTailZero(u32 passed)
+{
+    return passed == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

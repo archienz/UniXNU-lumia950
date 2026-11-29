@@ -811,6 +811,11 @@ bool cciByteContinues(u32 value)
     return value == 1u || value == 2u;
 }
 
+bool cciBadParamResult(u32 result)
+{
+    return result == kCciBadParam;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

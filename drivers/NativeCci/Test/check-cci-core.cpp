@@ -914,6 +914,12 @@ int main()
                && !cci::cciByteContinues(3u)
                && !cci::cciByteContinues(0xffu),
            "a CCI byte continues only for 1 or 2");
+    expect(cci::kCciBadParam == 0x20u
+               && cci::cciBadParamResult(cci::kCciBadParam)
+               && !cci::cciBadParamResult(0u)
+               && !cci::cciBadParamResult(0x40u)
+               && !cci::cciBadParamResult(0xffffffffu),
+           "the CCI bad-parameter failure returns 0x20");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

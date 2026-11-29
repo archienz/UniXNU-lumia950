@@ -846,6 +846,14 @@ bool cciNextContinues(u32 result)
     return result == 0u;
 }
 
+u32 cciKeepSmaller(u32 first, u32 second)
+{
+    if (static_cast<int>(second) < static_cast<int>(first)) {
+        return second;
+    }
+    return first;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

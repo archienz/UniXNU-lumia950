@@ -952,6 +952,12 @@ int main()
                && !cci::cciNextContinues(0x20u)
                && !cci::cciNextContinues(0xffffffffu),
            "the next CCI call continues only when the result is zero");
+    expect(cci::cciKeepSmaller(5u, 3u) == 3u
+               && cci::cciKeepSmaller(3u, 5u) == 3u
+               && cci::cciKeepSmaller(4u, 4u) == 4u
+               && cci::cciKeepSmaller(2u, 0xffffffffu) == 0xffffffffu
+               && cci::cciKeepSmaller(0xffffffffu, 2u) == 0xffffffffu,
+           "a zero CCI result keeps the smaller signed value");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -680,6 +680,11 @@ bool powerControlReplyThree(u32 word);
 // send the request.
 bool powerControlReplyOne(u32 word);
 
+// That wait repeats while the iteration is below 1000. An iteration of
+// 1000 stops. This records the cap. It does not wait and does not send
+// the request.
+bool powerControlWaitContinues(u32 iteration);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

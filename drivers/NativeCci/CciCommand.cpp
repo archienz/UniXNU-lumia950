@@ -756,6 +756,11 @@ bool powerControlReplyOne(u32 word)
     return word == 1u;
 }
 
+bool powerControlWaitContinues(u32 iteration)
+{
+    return iteration < 1000u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

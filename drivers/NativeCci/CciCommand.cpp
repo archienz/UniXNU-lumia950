@@ -1569,6 +1569,11 @@ bool cciCallThirdStores(u32 stored, u32 argument)
     return stored == argument;
 }
 
+bool cciCallFirstKept(u32 kept, u32 argument)
+{
+    return kept == argument;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

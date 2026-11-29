@@ -1427,6 +1427,10 @@ bool cciCallLimitLowDiffers(u32 result, u32 decreased);
 // byte. It does not make the call.
 bool cciCallLimitLowEqualZero(u32 stored);
 
+// After that stored zero, the path continues. This records that
+// continuation. It does not make the call.
+bool cciCallLimitLowEqualContinues();
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

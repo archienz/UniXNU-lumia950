@@ -1629,6 +1629,11 @@ bool cciCallLimitLowEqualZero(u32 stored)
     return stored == 0u;
 }
 
+bool cciCallLimitLowEqualContinues()
+{
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -1241,6 +1241,11 @@ int main()
                && !cci::cciCallZeroFollowSkips(2u)
                && !cci::cciCallZeroFollowSkips(0xffffffffu),
            "on the zero CCI path a following word skips");
+    expect(cci::cciCallZeroPathNextSkips(0u)
+               && !cci::cciCallZeroPathNextSkips(1u)
+               && !cci::cciCallZeroPathNextSkips(2u)
+               && !cci::cciCallZeroPathNextSkips(0xffffffffu),
+           "the next word on that CCI path skips");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

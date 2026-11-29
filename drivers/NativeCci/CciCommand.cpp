@@ -1109,6 +1109,11 @@ bool cciCallSecondReturns(u32 result, u32 word)
     return word != 0u && result == word;
 }
 
+bool cciCallZeroFollowSkips(u32 word)
+{
+    return word == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -1236,6 +1236,11 @@ int main()
                && !cci::cciCallSecondReturns(0u, 1u)
                && !cci::cciCallSecondReturns(2u, 1u),
            "a nonzero word through the second CCI argument is returned");
+    expect(cci::cciCallZeroFollowSkips(0u)
+               && !cci::cciCallZeroFollowSkips(1u)
+               && !cci::cciCallZeroFollowSkips(2u)
+               && !cci::cciCallZeroFollowSkips(0xffffffffu),
+           "on the zero CCI path a following word skips");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

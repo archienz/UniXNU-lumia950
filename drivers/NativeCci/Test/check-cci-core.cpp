@@ -892,6 +892,12 @@ int main()
                && !cci::cciNullArgument(0x20u)
                && !cci::cciNullArgument(0xffffffffu),
            "a null second argument is the CCI null-pointer failure");
+    expect(cci::kCciNullPointer == 0x40u
+               && cci::cciNullPointerResult(cci::kCciNullPointer)
+               && !cci::cciNullPointerResult(0u)
+               && !cci::cciNullPointerResult(0x20u)
+               && !cci::cciNullPointerResult(0xffffffffu),
+           "the CCI null-pointer failure returns 0x40");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

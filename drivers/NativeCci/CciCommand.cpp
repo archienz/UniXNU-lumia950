@@ -791,6 +791,11 @@ bool cciNullArgument(u32 argument)
     return argument == 0u;
 }
 
+bool cciNullPointerResult(u32 result)
+{
+    return result == kCciNullPointer;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

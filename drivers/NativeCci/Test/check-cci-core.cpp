@@ -1644,6 +1644,14 @@ int main()
                && !cci::cciCallFirstStayCounts(0xffu, 0xffu)
                && !cci::cciCallFirstStayCounts(0xffffffffu, 0xffffffffu),
            "after that CCI store the count grows by 1");
+    expect(cci::cciCallFirstStayCountByte(0u, 0u)
+               && cci::cciCallFirstStayCountByte(1u, 1u)
+               && cci::cciCallFirstStayCountByte(0u, 0x100u)
+               && cci::cciCallFirstStayCountByte(0xffu, 0xffu)
+               && cci::cciCallFirstStayCountByte(0xffu, 0x1ffu)
+               && !cci::cciCallFirstStayCountByte(0x100u, 0x100u)
+               && !cci::cciCallFirstStayCountByte(0u, 1u),
+           "after that CCI growth the count keeps the low eight bits");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

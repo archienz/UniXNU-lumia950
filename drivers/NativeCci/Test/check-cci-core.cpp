@@ -1129,6 +1129,12 @@ int main()
                && !cci::cciCallPairPassesIndex(5u, 4u)
                && !cci::cciCallPairPassesIndex(0u, 1u),
            "the CCI call's third argument is the index");
+    expect(cci::cciCallPairAddsOne(1u, 0u)
+               && cci::cciCallPairAddsOne(6u, 5u)
+               && cci::cciCallPairAddsOne(0u, 0xffffffffu)
+               && !cci::cciCallPairAddsOne(5u, 5u)
+               && !cci::cciCallPairAddsOne(7u, 5u),
+           "after the CCI call the word is increased by 1 and stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

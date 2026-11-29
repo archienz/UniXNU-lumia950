@@ -1469,6 +1469,10 @@ bool cciCallLimitJoinRemainderHigh(u32 limit);
 // not make the call.
 bool cciCallLimitJoinExhaustZero(u32 value);
 
+// On the other path, the limit minus the remainder is formed. This
+// records that difference. It does not make the call.
+bool cciCallLimitJoinRemainderDiff(u32 result, u32 limit, u32 remainder);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

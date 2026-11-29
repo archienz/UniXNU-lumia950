@@ -1920,6 +1920,12 @@ int main()
                && !cci::cciCallLimitJoinExhaustZero(1u)
                && !cci::cciCallLimitJoinExhaustZero(0xffffffffu),
            "on that exhausted CCI stay zero is set");
+    expect(cci::cciCallLimitJoinRemainderDiff(0x7fffffffu, ~0x80000000u, 0u)
+               && cci::cciCallLimitJoinRemainderDiff(0x7ffffffeu, ~0x80000000u, 1u)
+               && cci::cciCallLimitJoinRemainderDiff(0u, 5u, 5u)
+               && !cci::cciCallLimitJoinRemainderDiff(0u, ~0x80000000u, 0u)
+               && !cci::cciCallLimitJoinRemainderDiff(1u, 5u, 5u),
+           "on the other CCI path the limit minus the remainder is formed");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

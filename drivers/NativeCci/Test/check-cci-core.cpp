@@ -1492,6 +1492,13 @@ int main()
                && !cci::cciCallSixLeaveSkips(2u)
                && !cci::cciCallSixLeaveSkips(0xffffffffu),
            "after the CCI loop leaves a loaded word skips when it is zero");
+    expect(cci::cciCallSixLeaveAdds(1u, 1u, 0u)
+               && cci::cciCallSixLeaveAdds(3u, 1u, 2u)
+               && cci::cciCallSixLeaveAdds(0u, 0xffffffffu, 1u)
+               && cci::cciCallSixLeaveAdds(0xfffffffeu, 0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSixLeaveAdds(2u, 1u, 2u)
+               && !cci::cciCallSixLeaveAdds(1u, 0xffffffffu, 1u),
+           "on the nonzero CCI stay the stored result is increased by the other loaded word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

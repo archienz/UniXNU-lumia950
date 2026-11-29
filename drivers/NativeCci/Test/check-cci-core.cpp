@@ -1818,6 +1818,11 @@ int main()
                && !cci::cciCallHighBitLimit(0u)
                && !cci::cciCallHighBitLimit(0xffffffffu),
            "the CCI limit is the bitwise not of the high bit");
+    expect(cci::cciCallLimitSkips(0u)
+               && !cci::cciCallLimitSkips(1u)
+               && !cci::cciCallLimitSkips(0xffu)
+               && !cci::cciCallLimitSkips(0xffffffffu),
+           "after that CCI limit the second argument skips when it is zero");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

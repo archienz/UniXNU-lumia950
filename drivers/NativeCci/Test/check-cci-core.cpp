@@ -1059,6 +1059,14 @@ int main()
                && cci::cciCallWordSkips(0xffffffffu)
                && !cci::cciCallWordSkips(0u),
            "a nonzero CCI word takes the other path");
+    expect(cci::cciCallZeroSumContinues(3u, 2u, 5u)
+               && cci::cciCallZeroSumContinues(3u, 2u, 4u)
+               && cci::cciCallZeroSumContinues(0u, 0u, 0u)
+               && cci::cciCallZeroSumContinues(1u, 0xffffffffu, 0u)
+               && !cci::cciCallZeroSumContinues(3u, 2u, 6u)
+               && !cci::cciCallZeroSumContinues(0u, 0u, 1u)
+               && !cci::cciCallZeroSumContinues(1u, 0xffffffffu, 1u),
+           "a zero CCI word continues when the sum covers the later word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

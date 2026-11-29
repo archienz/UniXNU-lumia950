@@ -953,6 +953,11 @@ bool cciCallWordSkips(u32 value)
     return value != 0u;
 }
 
+bool cciCallZeroSumContinues(u32 earlier, u32 added, u32 later)
+{
+    return earlier + added >= later;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

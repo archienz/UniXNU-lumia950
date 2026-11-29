@@ -445,6 +445,12 @@ bool platformCommand(u32 command, u32 *kind);
 // records the decision. It does not write the interface.
 bool privateOutputPresent(u32 output);
 
+// Command 0x2326ab writes the function table only when the output
+// pointer is present. A null pointer skips that write, so the caller
+// does not receive the table. A present pointer continues into the
+// write. This records the decision. It does not write the table.
+bool tableOutputPresent(u32 output);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

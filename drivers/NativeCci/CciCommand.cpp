@@ -526,6 +526,11 @@ bool privateOutputPresent(u32 output)
     return output != 0u;
 }
 
+bool tableOutputPresent(u32 output)
+{
+    return output != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

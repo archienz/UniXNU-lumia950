@@ -626,6 +626,11 @@ int main()
                && cci::privateOutputPresent(4u)
                && cci::privateOutputPresent(0xffffffffu),
            "command 0x2326a7 skips the private interface when the output pointer is null");
+    expect(!cci::tableOutputPresent(0u)
+               && cci::tableOutputPresent(1u)
+               && cci::tableOutputPresent(4u)
+               && cci::tableOutputPresent(0xffffffffu),
+           "command 0x2326ab skips the function table when the output pointer is null");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

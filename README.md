@@ -37,11 +37,11 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>Usable-phone gaps are Wi-Fi, the loudspeaker amplifier, a battery reading, and a sensor driver.</strong></mark> No network, no sound from the speaker, no charge level, and no photo.
 - <mark><strong>Linked drivers identify the chip and stop.</strong></mark> USB is not up, the touch chip is not read, the screen is not drawn, and no frame is scaled or compressed.
 - <mark><strong>Touch glass and the pointer range are different sizes.</strong></mark> Duke glass is 1440 by 2560, so the Linux clip ends at pixel 1439, 2559. The 950 UEFI build stores a pointer maximum of 1440 by 2660, and the 950 XL build stores that same pair. The touch driver still does not read the controller.
-- <mark><strong>Windows touch driver for this handset is the Synaptics 3708AR controller driver.</strong></mark> <code>SynapticsTouch.sys</code> selects an RMI page, which is a write, before it reads the product id. This tree decodes that answer on the host and still does not read the chip.
+- <mark><strong>Windows touch driver for this handset is the Synaptics 3708AR controller driver.</strong></mark> <code>SynapticsTouch.sys</code> selects an RMI page, which is a write, before it reads the product id. This tree decodes that answer on the host and still does not read the chip. The product id stops at the first byte that is not printable text. A query with no printable character is absent. The host records that stop and does not read the chip.
 
 ## Difference from upstream
 
-Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 201 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 202 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
 
 - <mark><strong>Upstream builds the eMMC, GPU, and display archives and force-loads only the legacy display stub.</strong></mark> `CONFIG_XNU_NATIVE_SDHCI`, `CONFIG_XNU_NATIVE_ADRENO418`, and `CONFIG_XNU_NATIVE_MDSS` are `y` there. The kernel patch on that revision has no Lumia `IONameMatch` for those blocks.
 - <mark><strong>This fork's measured kernel is run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.</strong></mark> `nm` shows the identity readers. The phone has not loaded that file. <code>example = true</code> remains on both trees, so the build driver still refuses a boot image.
@@ -256,7 +256,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | SDHCI core logic (84 checks) | `scripts\test-core.bat` (Windows) or the `g++` line inside it | all pass |
 | Adreno 418 core logic (244 checks) | same runner: the second block compiles and runs `check-adreno-core` | all pass |
 | Display core logic (114 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
-| Touch core logic (31 checks) | same runner: the fourth block compiles and runs `check-rmi-core` | all pass on the host. The validate job does not run this test |
+| Touch core logic (45 checks) | same runner: the fourth block compiles and runs `check-rmi-core` | all pass on the host. The validate job does not run this test |
 | PMIC arbiter core logic (16 checks) | same runner: the fifth block compiles and runs `check-spmi-core` | all pass on the host. The validate job does not run this test |
 | USB core logic (30 checks) | same runner: the sixth block compiles and runs `check-dwc-core` | all pass on the host. The validate job does not run this test |
 | Crypto core logic (27 checks) | same runner: the seventh block compiles and runs `check-qce-core` | all pass on the host. The validate job does not run this test |

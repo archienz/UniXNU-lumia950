@@ -95,6 +95,24 @@ int main()
     query[0] = 0xFF;
     expect(!rmi::productQuery(query, 20, &product), "manufacturer 0xFF is an empty query");
     expect(!rmi::productQuery(query, 19, &product), "a short query is not a product id");
+    rmi::u8 cutBytes[20] = {};
+    cutBytes[0] = 0x02;
+    cutBytes[rmi::kRmiProductOffset] = 'S';
+    cutBytes[rmi::kRmiProductOffset + 1] = '3';
+    cutBytes[rmi::kRmiProductOffset + 2] = 0x7f;
+    cutBytes[rmi::kRmiProductOffset + 3] = 'A';
+    rmi::u8 blankBytes[20] = {};
+    blankBytes[0] = 0x02;
+    blankBytes[rmi::kRmiProductOffset] = 0x1f;
+    rmi::ProductQuery cut{};
+    rmi::ProductQuery blank{};
+    expect(rmi::productQuery(cutBytes, 20, &cut)
+               && std::strcmp(cut.id, "S3") == 0
+               && cut.present
+               && !rmi::productQuery(blankBytes, 20, &blank)
+               && blank.id[0] == 0
+               && !blank.present,
+           "a product id stops at the first non-printable byte");
 
     if (failures) {
         std::printf("%d of %d checks failed\n", failures, checks);

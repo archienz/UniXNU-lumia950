@@ -1474,6 +1474,11 @@ bool cciCallFollowStayCounts(u32 value, u32 count)
     return value == count + 1u;
 }
 
+bool cciCallFollowStayCountByte(u32 kept, u32 value)
+{
+    return kept == (value & 0xffu);
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

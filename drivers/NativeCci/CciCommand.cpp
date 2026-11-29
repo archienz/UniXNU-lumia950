@@ -938,6 +938,11 @@ bool cciCallContinueStores(u32 stored)
     return stored == kCciCallContinue;
 }
 
+bool cciCallContinueClears(u32 value)
+{
+    return value == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

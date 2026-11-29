@@ -1044,6 +1044,11 @@ int main()
                && !cci::cciCallContinueStores(0x20u)
                && !cci::cciCallContinueStores(0xffffffffu),
            "the CCI continue path stores 1");
+    expect(cci::cciCallContinueClears(0u)
+               && !cci::cciCallContinueClears(1u)
+               && !cci::cciCallContinueClears(0x20u)
+               && !cci::cciCallContinueClears(0xffffffffu),
+           "the CCI continue path sets the next value to 0");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

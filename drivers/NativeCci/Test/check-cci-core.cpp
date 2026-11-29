@@ -1414,6 +1414,14 @@ int main()
                && !cci::cciCallSixCounts(0xffu, 0xffu)
                && !cci::cciCallSixCounts(0xffffffffu, 0xffffffffu),
            "the CCI count is increased by 1");
+    expect(cci::cciCallSixCountByte(0u, 0u)
+               && cci::cciCallSixCountByte(1u, 1u)
+               && cci::cciCallSixCountByte(0u, 0x100u)
+               && cci::cciCallSixCountByte(0xffu, 0xffu)
+               && cci::cciCallSixCountByte(0xffu, 0x1ffu)
+               && !cci::cciCallSixCountByte(0x100u, 0x100u)
+               && !cci::cciCallSixCountByte(0u, 1u),
+           "the increased CCI count keeps the low eight bits");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

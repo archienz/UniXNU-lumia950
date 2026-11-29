@@ -1542,6 +1542,11 @@ int main()
                && !cci::cciCallSixLeaveDiffers(1u, 1u)
                && !cci::cciCallSixLeaveDiffers(0xffu, 0xffu),
            "the CCI loop continues while the count differs from the loaded word");
+    expect(cci::cciCallSixNextSkips(0u)
+               && !cci::cciCallSixNextSkips(1u)
+               && !cci::cciCallSixNextSkips(2u)
+               && !cci::cciCallSixNextSkips(0xffffffffu),
+           "after that CCI loop a loaded word skips when it is zero");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

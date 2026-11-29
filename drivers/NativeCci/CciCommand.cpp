@@ -1359,6 +1359,11 @@ bool cciCallSixLeaveDiffers(u32 count, u32 word)
     return count != word;
 }
 
+bool cciCallSixNextSkips(u32 word)
+{
+    return word == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

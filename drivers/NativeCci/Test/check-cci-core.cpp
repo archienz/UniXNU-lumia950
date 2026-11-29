@@ -1765,6 +1765,14 @@ int main()
                && !cci::cciCallFollowPositiveCounts(0xffu, 0xffu)
                && !cci::cciCallFollowPositiveCounts(0xffffffffu, 0xffffffffu),
            "after that positive CCI store the count grows by 1");
+    expect(cci::cciCallFollowPositiveCountByte(0u, 0u)
+               && cci::cciCallFollowPositiveCountByte(1u, 1u)
+               && cci::cciCallFollowPositiveCountByte(0u, 0x100u)
+               && cci::cciCallFollowPositiveCountByte(0xffu, 0xffu)
+               && cci::cciCallFollowPositiveCountByte(0xffu, 0x1ffu)
+               && !cci::cciCallFollowPositiveCountByte(0x100u, 0x100u)
+               && !cci::cciCallFollowPositiveCountByte(0u, 1u),
+           "after that positive CCI growth the count keeps the low eight bits");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

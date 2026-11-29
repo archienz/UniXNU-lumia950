@@ -898,6 +898,11 @@ int main()
                && !cci::cciNullPointerResult(0x20u)
                && !cci::cciNullPointerResult(0xffffffffu),
            "the CCI null-pointer failure returns 0x40");
+    expect(cci::cciCallContinues(0u)
+               && !cci::cciCallContinues(1u)
+               && !cci::cciCallContinues(0x40u)
+               && !cci::cciCallContinues(0xffffffffu),
+           "a present CCI call continues only when the result is zero");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

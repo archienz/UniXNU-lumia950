@@ -452,6 +452,29 @@ bool clockSkips(u32 force, u32 timing, u32 master, u32 existing)
     return (existing & bit) != 0u;
 }
 
+bool clockMerge(u32 existing, u32 timing, u32 master, u32 *field)
+{
+    if (field) {
+        *field = 0u;
+    }
+    if (!field || master > 9u) {
+        return false;
+    }
+    u32 code = 0u;
+    if (timing == 100u) {
+        code = 1u;
+    } else if (timing == 400u) {
+        code = 2u;
+    } else if (timing == 1000u) {
+        code = 4u;
+    } else {
+        return false;
+    }
+    u32 shift = master * 3u;
+    *field = (existing & ~(7u << shift)) | (code << shift);
+    return true;
+}
+
 bool unpackRead(const u32 *words, u32 nwords, u32 count, unsigned char *out)
 {
     if (!words || !out || count == 0u || count > kChunkCap) {

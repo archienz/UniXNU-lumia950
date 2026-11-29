@@ -368,6 +368,17 @@ int main()
                && !cci::clockSkips(0u, 100u, 0u, 0u)
                && cci::clockSkips(0u, 100u, 0u, 0xffffffffu),
            "an unforced clock skips when its own bits are already set");
+    expect(cci::clockMerge(0u, 100u, 0u, &field) && field == 1u
+               && cci::clockMerge(0u, 400u, 0u, &field) && field == 2u
+               && cci::clockMerge(0u, 1000u, 0u, &field) && field == 4u
+               && cci::clockMerge(0x20000000u, 400u, 0u, &field) && field == 0x20000002u
+               && cci::clockMerge(2u, 100u, 1u, &field) && field == 0xau
+               && cci::clockMerge(0x3fu, 1000u, 0u, &field) && field == 0x3cu
+               && cci::clockMerge(7u, 100u, 0u, &field) && field == 1u
+               && !cci::clockMerge(1u, 200u, 0u, &field) && field == 0u
+               && !cci::clockMerge(1u, 100u, 10u, &field)
+               && !cci::clockMerge(1u, 100u, 0u, 0),
+           "an accepted clock replaces one master's three bits");
     {
         cci::u32 dataWords[3] = {0xaabbccddu, 0x11223344u, 0x55667788u};
         unsigned char got[8] = {};

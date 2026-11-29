@@ -199,6 +199,14 @@ bool clockBusy(u32 master, u32 flags);
 // above 9 does not fit. This does not program the clock.
 bool clockSkips(u32 force, u32 timing, u32 master, u32 existing);
 
+// The store that follows an accepted program replaces that master's
+// three bits and leaves every other master in the same dword. 100
+// writes 1, 400 writes 2, and 1000 writes 4, at the same stride of 3.
+// A timing outside those three is refused. A master above 9 does not
+// fit. The skip path does not perform this store. This does not
+// program the clock.
+bool clockMerge(u32 existing, u32 timing, u32 master, u32 *field);
+
 // Bytes copied out of the data words of a read. The first word skips
 // its low byte and supplies the next three, low to high. Each later word
 // supplies four bytes, low byte first. count is 1..kChunkCap. One word

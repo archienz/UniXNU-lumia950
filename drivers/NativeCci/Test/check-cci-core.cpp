@@ -1400,6 +1400,13 @@ int main()
                && !cci::cciCallSixLoopStores(0u, 1u)
                && !cci::cciCallSixLoopStores(2u, 1u),
            "that CCI sum is stored");
+    expect(cci::cciCallSixGrows(0u, 0u, 0u)
+               && cci::cciCallSixGrows(3u, 1u, 2u)
+               && cci::cciCallSixGrows(0u, 0xffffffffu, 1u)
+               && cci::cciCallSixGrows(0xfffffffeu, 0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSixGrows(2u, 1u, 2u)
+               && !cci::cciCallSixGrows(1u, 0xffffffffu, 1u),
+           "the running CCI word is increased by another word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -942,6 +942,11 @@ int main()
                && !cci::cciSetupStoresZero(0x20u)
                && !cci::cciSetupStoresZero(0xffffffffu),
            "the CCI setup stores 0 after the copy");
+    expect(cci::cciSetupClearsPair(0u, 0u)
+               && !cci::cciSetupClearsPair(0u, 1u)
+               && !cci::cciSetupClearsPair(1u, 0u)
+               && !cci::cciSetupClearsPair(1u, 1u),
+           "the CCI setup stores 0 in both words before the copy");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

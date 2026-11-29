@@ -928,6 +928,11 @@ bool cciCallSumStores(u32 stored)
     return stored == kCciBadParam;
 }
 
+bool cciCallSumResult(u32 result)
+{
+    return result == kCciBadParam;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

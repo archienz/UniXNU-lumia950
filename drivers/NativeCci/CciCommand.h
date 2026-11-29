@@ -829,6 +829,10 @@ bool cciCallSumContinues(u32 later, u32 earlier, u32 added);
 // not store.
 bool cciCallSumStores(u32 stored);
 
+// That failure returns 0x20. This records the result. It does not
+// make the call.
+bool cciCallSumResult(u32 result);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

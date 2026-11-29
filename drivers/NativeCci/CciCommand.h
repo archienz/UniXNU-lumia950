@@ -1388,6 +1388,11 @@ bool cciCallHighBitLimit(u32 limit);
 // records that skip. It does not make the call.
 bool cciCallLimitSkips(u32 word);
 
+// After that skip, a value above the limit takes the high path. An
+// equal value stays low. This records that compare. It does not make
+// the call.
+bool cciCallLimitHigh(u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

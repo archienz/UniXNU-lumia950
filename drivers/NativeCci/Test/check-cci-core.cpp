@@ -1823,6 +1823,12 @@ int main()
                && !cci::cciCallLimitSkips(0xffu)
                && !cci::cciCallLimitSkips(0xffffffffu),
            "after that CCI limit the second argument skips when it is zero");
+    expect(cci::cciCallLimitHigh(0x80000000u)
+               && cci::cciCallLimitHigh(0xffffffffu)
+               && !cci::cciCallLimitHigh(0x7fffffffu)
+               && !cci::cciCallLimitHigh(0u)
+               && !cci::cciCallLimitHigh(1u),
+           "after that CCI skip a value above the limit takes the high path");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

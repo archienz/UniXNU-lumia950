@@ -931,6 +931,12 @@ int main()
                && !cci::cciSetupSkips(3u)
                && !cci::cciSetupSkips(0xffffffffu),
            "the CCI setup skips the next call when the first word is 2");
+    expect(cci::cciSetupCopies(32u, 32u)
+               && !cci::cciSetupCopies(31u, 32u)
+               && !cci::cciSetupCopies(32u, 31u)
+               && !cci::cciSetupCopies(0u, 0u)
+               && !cci::cciSetupCopies(32u, 64u),
+           "the CCI setup copies 32 bytes into a 32-byte destination");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

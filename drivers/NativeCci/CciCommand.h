@@ -68,7 +68,7 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // 121 codes in the span, 92 do the same. kServiceFailCode returns
 // failure without starting a transfer. The named codes are the read,
 // the write, the two step walks, the type-4 append, the length
-// check, and the record wait. Any other code in the span is unclassified: some are empty
+// check, the record wait, and the table index. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -80,6 +80,7 @@ constexpr u32 kServiceSteps1Code = 0x232043u;
 constexpr u32 kServiceType4Code = 0x232057u;
 constexpr u32 kServiceLengthCode = 0x23204bu;
 constexpr u32 kServiceWaitCode = 0x23204fu;
+constexpr u32 kServiceIndexCode = 0x232047u;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -91,6 +92,7 @@ constexpr u32 kServiceFailOp = 6u;
 constexpr u32 kServiceUnclassified = 7u;
 constexpr u32 kServiceLengthOp = 8u;
 constexpr u32 kServiceWaitOp = 9u;
+constexpr u32 kServiceIndexOp = 10u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -138,6 +140,16 @@ constexpr u32 kWaitTimeoutRaw = 0x102u;
 constexpr u32 kWaitTimeoutCode = 0xcu;
 bool waitDeadline(u32 timeoutMs, u32 *low, u32 *high, u32 *limited);
 bool waitResult(u32 raw, u32 *mapped);
+
+// Code 0x232047 stores one dword when the index is accepted. present
+// is 0 when the transfer pointer is null. A null transfer returns
+// success and stores nothing. The compare is signed against
+// kIndexLimit. Indexes 0 through 5 are accepted. An index of 6, and
+// every larger value whose high bit is clear, is refused. A value
+// with the high bit set passes the compare. This records the decision
+// and does not store.
+constexpr u32 kIndexLimit = 6u;
+bool indexAccepts(u32 present, u32 index);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

@@ -124,6 +124,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceLengthOp;
     } else if (code == kServiceWaitCode) {
         *kind = kServiceWaitOp;
+    } else if (code == kServiceIndexCode) {
+        *kind = kServiceIndexOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -207,6 +209,14 @@ bool waitResult(u32 raw, u32 *mapped)
         *mapped = 1u;
     }
     return *mapped == 0u;
+}
+
+bool indexAccepts(u32 present, u32 index)
+{
+    if (present == 0u) {
+        return true;
+    }
+    return index < kIndexLimit || index >= 0x80000000u;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

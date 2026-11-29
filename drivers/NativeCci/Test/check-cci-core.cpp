@@ -277,6 +277,20 @@ int main()
                && !cci::waitDeadline(1u, &waitLow, &waitHigh, 0)
                && !cci::waitResult(0u, 0),
            "code 0x23204f waits on the selected record and accepts only a finished wait");
+    expect(cci::kServiceIndexCode == 0x232047u && cci::kIndexLimit == 6u
+               && cci::serviceCode(cci::kServiceIndexCode, &kind) && kind == cci::kServiceIndexOp
+               && cci::serviceCode(0x232046u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232048u, &kind) && kind == cci::kServiceUnclassified
+               && cci::indexAccepts(0u, 6u)
+               && cci::indexAccepts(0u, 0xffffffffu)
+               && cci::indexAccepts(1u, 0u)
+               && cci::indexAccepts(1u, 5u)
+               && cci::indexAccepts(1u, 0x80000000u)
+               && cci::indexAccepts(1u, 0xffffffffu)
+               && !cci::indexAccepts(1u, 6u)
+               && !cci::indexAccepts(1u, 7u)
+               && !cci::indexAccepts(2u, 0x7fffffffu),
+           "code 0x232047 accepts indexes 0 through 5 and a null transfer");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

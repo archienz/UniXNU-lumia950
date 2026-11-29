@@ -524,6 +524,17 @@ int main()
                && !cci::gyroStampZeroAccepts(0xffffffffu)
                && !cci::gyroStampZeroAccepts(0xc0000001u),
            "code 0x232067 accepts gyro timestamp-message action 0 when the result is nonnegative");
+    cci::u32 gpioCalled = 7u;
+    expect(cci::kServiceGpioWriteCode == 0x232017u
+               && cci::kServiceGpioWriteOp == 27u
+               && cci::serviceCode(cci::kServiceGpioWriteCode, &kind) && kind == cci::kServiceGpioWriteOp
+               && cci::serviceCode(0x232016u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232018u, &kind) && kind == cci::kServiceUnclassified
+               && cci::gpioWriteReports(0u, &gpioCalled) && gpioCalled == 0u
+               && cci::gpioWriteReports(1u, &gpioCalled) && gpioCalled == 1u
+               && cci::gpioWriteReports(4u, &gpioCalled) && gpioCalled == 1u
+               && !cci::gpioWriteReports(1u, 0),
+           "code 0x232017 reports success for a GPIO write and skips a null transfer");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

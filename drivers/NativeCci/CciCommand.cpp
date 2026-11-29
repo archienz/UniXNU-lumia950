@@ -158,6 +158,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceGyroStampOp;
     } else if (code == kServiceGyroStampZeroCode) {
         *kind = kServiceGyroStampZeroOp;
+    } else if (code == kServiceGpioWriteCode) {
+        *kind = kServiceGpioWriteOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -422,6 +424,20 @@ bool gyroStampAccepts(u32 result)
 bool gyroStampZeroAccepts(u32 result)
 {
     return result < 0x80000000u;
+}
+
+bool gpioWriteReports(u32 present, u32 *called)
+{
+    if (called) {
+        *called = 0u;
+    }
+    if (!called) {
+        return false;
+    }
+    if (present != 0u) {
+        *called = 1u;
+    }
+    return true;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

@@ -402,6 +402,19 @@ int main()
                && !cci::opensAccept(1u, 0u, 0u, 1u)
                && !cci::opensAccept(1u, 0x40u, 0u, 0u),
            "code 0x232003 opens three records and a null transfer opens none");
+    cci::u32 releaseN = 7u;
+    expect(cci::kServiceReleaseCode == 0x232007u
+               && cci::serviceCode(cci::kServiceReleaseCode, &kind) && kind == cci::kServiceReleaseOp
+               && cci::serviceCode(0x232006u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232008u, &kind) && kind == cci::kServiceUnclassified
+               && cci::releaseCount(0u, 0u, 0u, &releaseN) && releaseN == 0u
+               && cci::releaseCount(1u, 0u, 0u, &releaseN) && releaseN == 1u
+               && cci::releaseCount(0u, 1u, 0u, &releaseN) && releaseN == 1u
+               && cci::releaseCount(0u, 0u, 2u, &releaseN) && releaseN == 1u
+               && cci::releaseCount(1u, 1u, 1u, &releaseN) && releaseN == 3u
+               && cci::releaseCount(4u, 5u, 6u, &releaseN) && releaseN == 3u
+               && !cci::releaseCount(1u, 1u, 1u, 0),
+           "code 0x232007 releases each present record and still succeeds");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

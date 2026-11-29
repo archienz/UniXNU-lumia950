@@ -70,7 +70,8 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // the write, the two step walks, the type-4 append, the length
 // check, the record wait, the table index, the 8-byte length, the
 // byte slot, the request gate, the settle check, the saved-word
-// copy, the record-word copy, and the three-record open. Any other code in the span is unclassified: some are empty
+// copy, the record-word copy, the three-record open, and the
+// three-record release. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -90,6 +91,7 @@ constexpr u32 kServiceSettleCode = 0x23203fu;
 constexpr u32 kServiceCopyCode = 0x23202fu;
 constexpr u32 kServiceRecordCopyCode = 0x232033u;
 constexpr u32 kServiceOpenCode = 0x232003u;
+constexpr u32 kServiceReleaseCode = 0x232007u;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -109,6 +111,7 @@ constexpr u32 kServiceSettleOp = 14u;
 constexpr u32 kServiceCopyOp = 15u;
 constexpr u32 kServiceRecordCopyOp = 16u;
 constexpr u32 kServiceOpenOp = 17u;
+constexpr u32 kServiceReleaseOp = 18u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -230,6 +233,15 @@ bool copyRecordWord(u32 present, u32 value, u32 *out, u32 *wrote);
 // transfer. This records the decision and does not open a record.
 constexpr u32 kOpenThirdIndex = 0u;
 bool opensAccept(u32 present, u32 first, u32 second, u32 third);
+
+// Code 0x232007 walks the three opened records. Each argument is 0
+// when that record pointer is null and any other value when it is
+// present. A null record is skipped. A present record is passed to
+// the release path. count is how many of the three are present. The
+// service returns success even when every record is null, and it does
+// not use the release result. This records the count. It does not
+// release a record.
+bool releaseCount(u32 first, u32 second, u32 third, u32 *count);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

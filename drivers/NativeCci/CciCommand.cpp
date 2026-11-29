@@ -140,6 +140,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceRecordCopyOp;
     } else if (code == kServiceOpenCode) {
         *kind = kServiceOpenOp;
+    } else if (code == kServiceReleaseCode) {
+        *kind = kServiceReleaseOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -323,6 +325,28 @@ bool opensAccept(u32 present, u32 first, u32 second, u32 third)
         return true;
     }
     return first == 0u && second == 0u && third == 0u;
+}
+
+bool releaseCount(u32 first, u32 second, u32 third, u32 *count)
+{
+    if (count) {
+        *count = 0u;
+    }
+    if (!count) {
+        return false;
+    }
+    u32 present = 0u;
+    if (first != 0u) {
+        present += 1u;
+    }
+    if (second != 0u) {
+        present += 1u;
+    }
+    if (third != 0u) {
+        present += 1u;
+    }
+    *count = present;
+    return true;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

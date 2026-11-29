@@ -1829,6 +1829,13 @@ int main()
                && !cci::cciCallLimitHigh(0u)
                && !cci::cciCallLimitHigh(1u),
            "after that CCI skip a value above the limit takes the high path");
+    expect(cci::cciCallLimitLowDecreases(1u, 0u)
+               && cci::cciCallLimitLowDecreases(2u, 1u)
+               && cci::cciCallLimitLowDecreases(0u, 0xffffffffu)
+               && cci::cciCallLimitLowDecreases(0x80000000u, 0x7fffffffu)
+               && !cci::cciCallLimitLowDecreases(1u, 1u)
+               && !cci::cciCallLimitLowDecreases(0u, 0u),
+           "on the low CCI path the value is decreased by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -1589,6 +1589,11 @@ bool cciCallLimitHigh(u32 word)
     return word > ~0x80000000u;
 }
 
+bool cciCallLimitLowDecreases(u32 value, u32 decreased)
+{
+    return decreased == value - 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

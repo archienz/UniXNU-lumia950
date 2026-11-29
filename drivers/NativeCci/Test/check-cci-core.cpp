@@ -772,6 +772,12 @@ int main()
     expect(cci::powerControlInputPresent(input)
                && !cci::powerControlInputPresent(0u),
            "a missing camera power-control input returns success and stops");
+    expect(cci::powerControlInputSized(0x14u)
+               && !cci::powerControlInputSized(0u)
+               && !cci::powerControlInputSized(0x13u)
+               && !cci::powerControlInputSized(0x15u)
+               && !cci::powerControlInputSized(0xffffffffu),
+           "a camera power-control input must be 20 bytes");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

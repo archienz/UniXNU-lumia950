@@ -128,6 +128,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceIndexOp;
     } else if (code == kServiceEightCode) {
         *kind = kServiceEightOp;
+    } else if (code == kServiceByteCode) {
+        *kind = kServiceByteOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -226,6 +228,26 @@ bool eightAccepts(u32 transferPresent, u32 objectPresent, u32 savedPresent,
 {
     return transferPresent != 0u && length == kEightLength && objectPresent != 0u
         && savedPresent != 0u;
+}
+
+bool byteSlot(u32 transferPresent, u32 objectPresent, u32 savedPresent,
+              u32 byte, u32 *slot, u32 *clears)
+{
+    if (slot) {
+        *slot = 0u;
+    }
+    if (clears) {
+        *clears = 0u;
+    }
+    if (!slot || !clears || transferPresent == 0u || objectPresent == 0u
+        || savedPresent == 0u || byte > 0xffu) {
+        return false;
+    }
+    if (byte < kByteSlots) {
+        *slot = byte;
+        *clears = 1u;
+    }
+    return true;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

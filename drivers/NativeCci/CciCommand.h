@@ -68,8 +68,8 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // 121 codes in the span, 92 do the same. kServiceFailCode returns
 // failure without starting a transfer. The named codes are the read,
 // the write, the two step walks, the type-4 append, the length
-// check, the record wait, the table index, and the 8-byte length.
-// Any other code in the span is unclassified: some are empty
+// check, the record wait, the table index, the 8-byte length, and
+// the byte slot. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -83,6 +83,7 @@ constexpr u32 kServiceLengthCode = 0x23204bu;
 constexpr u32 kServiceWaitCode = 0x23204fu;
 constexpr u32 kServiceIndexCode = 0x232047u;
 constexpr u32 kServiceEightCode = 0x232027u;
+constexpr u32 kServiceByteCode = 0x23202bu;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -96,6 +97,7 @@ constexpr u32 kServiceLengthOp = 8u;
 constexpr u32 kServiceWaitOp = 9u;
 constexpr u32 kServiceIndexOp = 10u;
 constexpr u32 kServiceEightOp = 11u;
+constexpr u32 kServiceByteOp = 12u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -162,6 +164,17 @@ bool indexAccepts(u32 present, u32 index);
 constexpr u32 kEightLength = 8u;
 bool eightAccepts(u32 transferPresent, u32 objectPresent, u32 savedPresent,
                   u32 length);
+
+// Code 0x23202b runs when the transfer, the service object, and its
+// saved pointer are present. The first byte of the transfer selects a
+// slot. A byte below kByteSlots names that slot and would clear it. A
+// byte of 4 through 255 names no slot. A value above 255 is not that
+// byte. A missing pointer returns failure. When the pointers are
+// present the service returns success. This records the slot and does
+// not clear it.
+constexpr u32 kByteSlots = 4u;
+bool byteSlot(u32 transferPresent, u32 objectPresent, u32 savedPresent,
+              u32 byte, u32 *slot, u32 *clears);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

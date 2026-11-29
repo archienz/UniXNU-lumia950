@@ -305,6 +305,28 @@ int main()
                && !cci::eightAccepts(1u, 1u, 1u, 9u)
                && !cci::eightAccepts(1u, 1u, 1u, 0xffffffffu),
            "code 0x232027 continues only for a present transfer whose length is 8");
+    cci::u32 byteSlotIndex = 7u;
+    cci::u32 byteClears = 7u;
+    expect(cci::kServiceByteCode == 0x23202bu && cci::kByteSlots == 4u
+               && cci::serviceCode(cci::kServiceByteCode, &kind) && kind == cci::kServiceByteOp
+               && cci::serviceCode(0x23202au, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x23202cu, &kind) && kind == cci::kServiceUnclassified
+               && cci::byteSlot(1u, 1u, 1u, 0u, &byteSlotIndex, &byteClears)
+               && byteSlotIndex == 0u && byteClears == 1u
+               && cci::byteSlot(1u, 1u, 1u, 3u, &byteSlotIndex, &byteClears)
+               && byteSlotIndex == 3u && byteClears == 1u
+               && cci::byteSlot(1u, 1u, 1u, 4u, &byteSlotIndex, &byteClears)
+               && byteSlotIndex == 0u && byteClears == 0u
+               && cci::byteSlot(1u, 1u, 1u, 0xffu, &byteSlotIndex, &byteClears)
+               && byteSlotIndex == 0u && byteClears == 0u
+               && !cci::byteSlot(0u, 1u, 1u, 0u, &byteSlotIndex, &byteClears)
+               && byteSlotIndex == 0u && byteClears == 0u
+               && !cci::byteSlot(1u, 0u, 1u, 1u, &byteSlotIndex, &byteClears)
+               && !cci::byteSlot(1u, 1u, 0u, 1u, &byteSlotIndex, &byteClears)
+               && !cci::byteSlot(1u, 1u, 1u, 0x100u, &byteSlotIndex, &byteClears)
+               && !cci::byteSlot(1u, 1u, 1u, 0u, 0, &byteClears)
+               && !cci::byteSlot(1u, 1u, 1u, 0u, &byteSlotIndex, 0),
+           "code 0x23202b clears one of four slots for a byte below 4");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

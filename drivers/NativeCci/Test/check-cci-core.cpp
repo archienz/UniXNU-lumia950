@@ -1288,6 +1288,8 @@ int main()
                && !cci::cciCallZeroClears(1u)
                && !cci::cciCallZeroClears(0xffffffffu),
            "after the increased CCI word a zero is stored");
+    expect(cci::cciCallZeroCopyBarrier(),
+           "a system barrier runs before another CCI word is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

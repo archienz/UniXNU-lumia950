@@ -358,6 +358,13 @@ bool gpioWriteReports(u32 present, u32 *called);
 // read a GPIO and does not start a transfer.
 bool gpioReadReports(u32 present, u32 *called);
 
+// Registering the camera I2C interrupt returns the registration
+// result. A nonnegative result is success. A negative result is
+// failure. The high bit is the sign. A failed spinlock is logged and
+// is not this result. This records the decision. It does not register
+// the interrupt and does not start a transfer.
+bool interruptAccepts(u32 registered);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

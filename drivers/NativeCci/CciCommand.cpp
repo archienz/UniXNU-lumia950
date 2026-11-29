@@ -456,6 +456,11 @@ bool gpioReadReports(u32 present, u32 *called)
     return true;
 }
 
+bool interruptAccepts(u32 registered)
+{
+    return registered < 0x80000000u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

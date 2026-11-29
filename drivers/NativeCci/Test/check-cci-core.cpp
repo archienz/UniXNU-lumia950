@@ -546,6 +546,13 @@ int main()
                && cci::gpioReadReports(4u, &gpioRead) && gpioRead == 1u
                && !cci::gpioReadReports(1u, 0),
            "code 0x232053 reports success for a GPIO read and skips a null pointer");
+    expect(cci::interruptAccepts(0u)
+               && cci::interruptAccepts(1u)
+               && cci::interruptAccepts(0x7fffffffu)
+               && !cci::interruptAccepts(0x80000000u)
+               && !cci::interruptAccepts(0xffffffffu)
+               && !cci::interruptAccepts(0xc0000001u),
+           "registering the camera I2C interrupt accepts a nonnegative result");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

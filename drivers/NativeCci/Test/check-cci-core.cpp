@@ -1869,6 +1869,11 @@ int main()
                && !cci::cciCallLimitLowDiffers(1u, 1u)
                && !cci::cciCallLimitLowDiffers(0x7fffffffu, 0x7fffffffu),
            "on that low CCI path a differing result leaves");
+    expect(cci::cciCallLimitLowEqualZero(0u)
+               && !cci::cciCallLimitLowEqualZero(1u)
+               && !cci::cciCallLimitLowEqualZero(0xffu)
+               && !cci::cciCallLimitLowEqualZero(0xffffffffu),
+           "on that equal CCI fall-through a zero byte is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

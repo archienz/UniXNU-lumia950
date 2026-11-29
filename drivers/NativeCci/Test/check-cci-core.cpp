@@ -920,6 +920,11 @@ int main()
                && !cci::cciBadParamResult(0x40u)
                && !cci::cciBadParamResult(0xffffffffu),
            "the CCI bad-parameter failure returns 0x20");
+    expect(cci::cciAcceptedPassesZero(0u)
+               && !cci::cciAcceptedPassesZero(1u)
+               && !cci::cciAcceptedPassesZero(2u)
+               && !cci::cciAcceptedPassesZero(0xffffffffu),
+           "the accepted CCI path passes 0 to the setup");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

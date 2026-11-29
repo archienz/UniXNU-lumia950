@@ -816,6 +816,11 @@ bool cciBadParamResult(u32 result)
     return result == kCciBadParam;
 }
 
+bool cciAcceptedPassesZero(u32 flag)
+{
+    return flag == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

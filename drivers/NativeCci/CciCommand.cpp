@@ -1574,6 +1574,11 @@ bool cciCallFirstKept(u32 kept, u32 argument)
     return kept == argument;
 }
 
+bool cciCallHighBitLimit(u32 limit)
+{
+    return limit == ~0x80000000u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

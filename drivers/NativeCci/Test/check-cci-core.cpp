@@ -1813,6 +1813,11 @@ int main()
                && !cci::cciCallFirstKept(1u, 0u)
                && !cci::cciCallFirstKept(0xffu, 0x100u),
            "the first CCI argument is kept");
+    expect(cci::cciCallHighBitLimit(0x7fffffffu)
+               && !cci::cciCallHighBitLimit(0x80000000u)
+               && !cci::cciCallHighBitLimit(0u)
+               && !cci::cciCallHighBitLimit(0xffffffffu),
+           "the CCI limit is the bitwise not of the high bit");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

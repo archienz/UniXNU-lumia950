@@ -994,6 +994,11 @@ bool cciCallZeroFollowSkips(u32 word);
 // word stays. This records the choice. It does not load the word.
 bool cciCallZeroPathNextSkips(u32 word);
 
+// When that word is nonzero, the loaded index is multiplied by 5.
+// The product wraps. This records that product. It does not make
+// the call.
+bool cciCallZeroScales(u32 product, u32 index);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

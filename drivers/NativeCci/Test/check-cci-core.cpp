@@ -1246,6 +1246,14 @@ int main()
                && !cci::cciCallZeroPathNextSkips(2u)
                && !cci::cciCallZeroPathNextSkips(0xffffffffu),
            "the next word on that CCI path skips");
+    expect(cci::cciCallZeroScales(0u, 0u)
+               && cci::cciCallZeroScales(5u, 1u)
+               && cci::cciCallZeroScales(10u, 2u)
+               && cci::cciCallZeroScales(0xfffffffbu, 0xffffffffu)
+               && cci::cciCallZeroScales(0x40000000u, 0x40000000u)
+               && !cci::cciCallZeroScales(4u, 1u)
+               && !cci::cciCallZeroScales(0u, 1u),
+           "the loaded CCI index is multiplied by 5");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

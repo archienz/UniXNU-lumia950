@@ -1753,6 +1753,11 @@ int main()
                && !cci::cciCallFollowLeavePositive(0xffffffffu)
                && !cci::cciCallFollowLeavePositive(0x80000000u),
            "after the below-2 CCI loop the path continues while the loaded word is positive");
+    expect(cci::cciCallFollowPositiveZero(0u)
+               && !cci::cciCallFollowPositiveZero(1u)
+               && !cci::cciCallFollowPositiveZero(0xffu)
+               && !cci::cciCallFollowPositiveZero(0x100u),
+           "on that positive CCI stay the same zero is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

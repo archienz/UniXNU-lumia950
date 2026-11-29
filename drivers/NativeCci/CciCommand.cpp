@@ -1524,6 +1524,11 @@ bool cciCallFollowLeavePositive(u32 word)
     return static_cast<int>(word) > 0;
 }
 
+bool cciCallFollowPositiveZero(u32 stored)
+{
+    return stored == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

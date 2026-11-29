@@ -1881,6 +1881,12 @@ int main()
                && !cci::cciCallLimitJoinSkips(0xffffffffu)
                && !cci::cciCallLimitJoinSkips(0x7fffffffu),
            "after that CCI continuation a missing kept argument skips");
+    expect(cci::cciCallLimitJoinCopies(0u, 0u)
+               && cci::cciCallLimitJoinCopies(~0x80000000u, ~0x80000000u)
+               && cci::cciCallLimitJoinCopies(1u, 1u)
+               && !cci::cciCallLimitJoinCopies(0u, 1u)
+               && !cci::cciCallLimitJoinCopies(1u, 0u),
+           "on that CCI stay the limit is copied");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

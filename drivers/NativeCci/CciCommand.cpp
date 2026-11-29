@@ -398,6 +398,34 @@ bool type4AppendAccepts(u32 start, u32 length)
     return true;
 }
 
+bool clockField(u32 timing, u32 master, u32 *field, u32 *source)
+{
+    if (field) {
+        *field = 0u;
+    }
+    if (source) {
+        *source = 0u;
+    }
+    if (!field || !source || master > 9u) {
+        return false;
+    }
+    u32 code = 0u;
+    u32 which = 0u;
+    if (timing == 100u) {
+        code = 1u;
+    } else if (timing == 400u) {
+        code = 2u;
+    } else if (timing == 1000u) {
+        code = 4u;
+        which = 1u;
+    } else {
+        return false;
+    }
+    *field = code << (master * 3u);
+    *source = which;
+    return true;
+}
+
 bool unpackRead(const u32 *words, u32 nwords, u32 count, unsigned char *out)
 {
     if (!words || !out || count == 0u || count > kChunkCap) {

@@ -177,6 +177,14 @@ bool chunkPass(u32 start, u32 length, u32 longChunk,
 // and is packed by packType4. This does not queue the command.
 bool type4AppendAccepts(u32 start, u32 length);
 
+// The clock setter accepts only 100, 400, and 1000. storedTiming still
+// keeps every value from 100 through 1000, so 200 survives the filler
+// and is rejected here. Each master owns three bits at master*3.
+// 100 stores 1, 400 stores 2, and 1000 stores 4, shifted by that stride.
+// source is 1 for 1000 and 0 for the other two. A master above 9 does
+// not fit in one dword. This does not program the clock.
+bool clockField(u32 timing, u32 master, u32 *field, u32 *source);
+
 // Bytes copied out of the data words of a read. The first word skips
 // its low byte and supplies the next three, low to high. Each later word
 // supplies four bytes, low byte first. count is 1..kChunkCap. One word

@@ -325,6 +325,20 @@ int main()
                && !cci::type4AppendAccepts(0u, 0u)
                && !cci::type4AppendAccepts(0x100u, 1u),
            "a type-4 append allows a zero start only through 10 bytes");
+    cci::u32 field = 7u;
+    cci::u32 source = 7u;
+    expect(cci::clockField(100u, 0u, &field, &source) && field == 1u && source == 0u
+               && cci::clockField(400u, 0u, &field, &source) && field == 2u && source == 0u
+               && cci::clockField(1000u, 0u, &field, &source) && field == 4u && source == 1u
+               && cci::clockField(100u, 1u, &field, &source) && field == 8u && source == 0u
+               && cci::clockField(400u, 1u, &field, &source) && field == 16u
+               && cci::clockField(1000u, 2u, &field, &source) && field == 256u && source == 1u
+               && cci::clockField(1000u, 9u, &field, &source) && field == 0x20000000u
+               && !cci::clockField(200u, 0u, &field, &source) && field == 0u && source == 0u
+               && !cci::clockField(400u, 10u, &field, &source)
+               && !cci::clockField(100u, 0u, 0, &source)
+               && !cci::clockField(100u, 0u, &field, 0),
+           "the camera-I2C clock accepts 100, 400, and 1000");
     {
         cci::u32 dataWords[3] = {0xaabbccddu, 0x11223344u, 0x55667788u};
         unsigned char got[8] = {};

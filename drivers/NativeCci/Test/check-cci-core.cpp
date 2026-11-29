@@ -373,6 +373,24 @@ int main()
                && copied == 0xffffffffu && didCopy == 0u
                && !cci::copyWord(1u, 1u, &copied, 0),
            "code 0x23202f copies one dword only when the caller pointer is present");
+    copied = 7u;
+    didCopy = 7u;
+    expect(cci::kServiceRecordCopyCode == 0x232033u
+               && cci::serviceCode(cci::kServiceRecordCopyCode, &kind)
+               && kind == cci::kServiceRecordCopyOp
+               && cci::serviceCode(0x232032u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232034u, &kind) && kind == cci::kServiceUnclassified
+               && cci::copyRecordWord(0u, 0x22u, &copied, &didCopy)
+               && copied == 7u && didCopy == 0u
+               && cci::copyRecordWord(1u, 0u, &copied, &didCopy)
+               && copied == 0u && didCopy == 1u
+               && cci::copyRecordWord(3u, 0xffffffffu, &copied, &didCopy)
+               && copied == 0xffffffffu && didCopy == 1u
+               && cci::copyRecordWord(0u, 9u, 0, &didCopy) && didCopy == 0u
+               && !cci::copyRecordWord(1u, 1u, 0, &didCopy)
+               && copied == 0xffffffffu && didCopy == 0u
+               && !cci::copyRecordWord(1u, 1u, &copied, 0),
+           "code 0x232033 copies the record dword only when the caller pointer is present");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

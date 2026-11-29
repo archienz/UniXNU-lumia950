@@ -1190,6 +1190,8 @@ int main()
                && !cci::cciCallZeroNextStores(1u, 5u, 5u)
                && !cci::cciCallZeroNextStores(0u, 4u, 5u),
            "a zero next CCI word stores 0 beside the other word");
+    expect(cci::cciCallZeroNextRepeats(),
+           "after that store the CCI path returns to the compare");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

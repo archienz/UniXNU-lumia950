@@ -989,6 +989,12 @@ int main()
                && !cci::cciPositiveClearsPair(1u, 0u)
                && !cci::cciPositiveClearsPair(6u, 1u),
            "the positive CCI path stores 0 in both words before the compare");
+    expect(cci::cciSignHalf(0u) == 0u
+               && cci::cciSignHalf(1u) == 1u
+               && cci::cciSignHalf(0x7fffu) == 0x7fffu
+               && cci::cciSignHalf(0x8000u) == 0xffff8000u
+               && cci::cciSignHalf(0xffffu) == 0xffffffffu,
+           "the positive CCI path stores a halfword as a signed value");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

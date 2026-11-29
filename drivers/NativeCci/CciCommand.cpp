@@ -884,6 +884,15 @@ bool cciPositiveClearsPair(u32 first, u32 second)
     return first == 0u && second == 0u;
 }
 
+u32 cciSignHalf(u32 half)
+{
+    const u32 low = half & 0xffffu;
+    if (low >= 0x8000u) {
+        return low | 0xffff0000u;
+    }
+    return low;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

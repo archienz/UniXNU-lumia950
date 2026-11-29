@@ -1724,6 +1724,14 @@ int main()
                && !cci::cciCallFollowLeaveCounts(0xffu, 0xffu)
                && !cci::cciCallFollowLeaveCounts(0xffffffffu, 0xffffffffu),
            "after that repeated CCI store the count grows by 1");
+    expect(cci::cciCallFollowLeaveCountByte(0u, 0u)
+               && cci::cciCallFollowLeaveCountByte(1u, 1u)
+               && cci::cciCallFollowLeaveCountByte(0u, 0x100u)
+               && cci::cciCallFollowLeaveCountByte(0xffu, 0xffu)
+               && cci::cciCallFollowLeaveCountByte(0xffu, 0x1ffu)
+               && !cci::cciCallFollowLeaveCountByte(0x100u, 0x100u)
+               && !cci::cciCallFollowLeaveCountByte(0u, 1u),
+           "after that repeated CCI growth the count keeps the low eight bits");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

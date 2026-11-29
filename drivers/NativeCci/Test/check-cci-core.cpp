@@ -995,6 +995,11 @@ int main()
                && cci::cciSignHalf(0x8000u) == 0xffff8000u
                && cci::cciSignHalf(0xffffu) == 0xffffffffu,
            "the positive CCI path stores a halfword as a signed value");
+    expect(cci::cciCallFirstMissing(0u)
+               && !cci::cciCallFirstMissing(1u)
+               && !cci::cciCallFirstMissing(6u)
+               && !cci::cciCallFirstMissing(0xffffffffu),
+           "the CCI call stops when its first argument is missing");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

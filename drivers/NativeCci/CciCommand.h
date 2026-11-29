@@ -1080,6 +1080,10 @@ bool cciCallStoresSecondAgain(u32 stored, u32 second);
 // This records the choice. It does not load the word.
 bool cciCallObjectWordSkips(u32 word);
 
+// On the stay, the path returns. This records that return. It does
+// not make the call.
+bool cciCallObjectStayReturns();
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

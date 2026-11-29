@@ -1355,6 +1355,8 @@ int main()
                && cci::cciCallObjectWordSkips(2u)
                && cci::cciCallObjectWordSkips(0xffffffffu),
            "a nonzero word loaded from the CCI object skips");
+    expect(cci::cciCallObjectStayReturns(),
+           "on the CCI stay the path returns");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

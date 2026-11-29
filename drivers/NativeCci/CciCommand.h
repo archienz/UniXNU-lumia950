@@ -675,6 +675,11 @@ bool powerControlSendFrees(u32 status, u32 block, u32 *freed, u32 *tag);
 // request and does not change power.
 bool powerControlReplyThree(u32 word);
 
+// After a reply other than 3, a word of 1 waits. Any other value returns
+// the send result. This records the choice. It does not wait and does not
+// send the request.
+bool powerControlReplyOne(u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

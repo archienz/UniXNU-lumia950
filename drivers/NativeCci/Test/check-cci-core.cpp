@@ -847,6 +847,12 @@ int main()
                && !cci::powerControlReplyThree(4u)
                && !cci::powerControlReplyThree(0xffffffffu),
            "a camera power-control reply of 3 finishes the request");
+    expect(cci::powerControlReplyOne(1u)
+               && !cci::powerControlReplyOne(0u)
+               && !cci::powerControlReplyOne(2u)
+               && !cci::powerControlReplyOne(3u)
+               && !cci::powerControlReplyOne(0xffffffffu),
+           "a camera power-control reply of 1 waits");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

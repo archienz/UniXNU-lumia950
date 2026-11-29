@@ -751,6 +751,11 @@ bool powerControlReplyThree(u32 word)
     return word == 3u;
 }
 
+bool powerControlReplyOne(u32 word)
+{
+    return word == 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

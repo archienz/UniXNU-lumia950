@@ -925,6 +925,12 @@ int main()
                && !cci::cciAcceptedPassesZero(2u)
                && !cci::cciAcceptedPassesZero(0xffffffffu),
            "the accepted CCI path passes 0 to the setup");
+    expect(cci::cciSetupSkips(2u)
+               && !cci::cciSetupSkips(0u)
+               && !cci::cciSetupSkips(1u)
+               && !cci::cciSetupSkips(3u)
+               && !cci::cciSetupSkips(0xffffffffu),
+           "the CCI setup skips the next call when the first word is 2");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -1166,6 +1166,13 @@ int main()
                && !cci::cciCallNonzeroWordSkips(2u)
                && !cci::cciCallNonzeroWordSkips(0xffffffffu),
            "a zero word through the third CCI argument skips");
+    expect(cci::cciCallZeroSubtracts(2u, 5u, 3u)
+               && cci::cciCallZeroSubtracts(0u, 0u, 0u)
+               && cci::cciCallZeroSubtracts(0xfffffffeu, 3u, 5u)
+               && cci::cciCallZeroSubtracts(0xffffffffu, 0u, 1u)
+               && !cci::cciCallZeroSubtracts(3u, 5u, 3u)
+               && !cci::cciCallZeroSubtracts(0u, 1u, 0u),
+           "the zero CCI word subtracts the second word from the first");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

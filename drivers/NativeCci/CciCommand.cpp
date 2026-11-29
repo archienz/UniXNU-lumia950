@@ -1044,6 +1044,11 @@ bool cciCallNonzeroWordSkips(u32 word)
     return word == 0u;
 }
 
+bool cciCallZeroSubtracts(u32 difference, u32 first, u32 second)
+{
+    return difference == first - second;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

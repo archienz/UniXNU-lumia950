@@ -804,6 +804,11 @@ bool cciCallFirstMissing(u32 argument);
 // make the call.
 bool cciCallSecondMissing(u32 argument);
 
+// That failure returns 1. This records the result. It does not make
+// the call.
+constexpr u32 kCciCallMissing = 1u;
+bool cciCallMissingResult(u32 result);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

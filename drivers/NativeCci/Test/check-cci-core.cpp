@@ -1005,6 +1005,12 @@ int main()
                && !cci::cciCallSecondMissing(6u)
                && !cci::cciCallSecondMissing(0xffffffffu),
            "a missing second CCI argument is the same failure");
+    expect(cci::kCciCallMissing == 1u
+               && cci::cciCallMissingResult(cci::kCciCallMissing)
+               && !cci::cciCallMissingResult(0u)
+               && !cci::cciCallMissingResult(0x20u)
+               && !cci::cciCallMissingResult(0xffffffffu),
+           "the missing CCI argument failure returns 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -903,6 +903,11 @@ bool cciCallSecondMissing(u32 argument)
     return argument == 0u;
 }
 
+bool cciCallMissingResult(u32 result)
+{
+    return result == kCciCallMissing;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

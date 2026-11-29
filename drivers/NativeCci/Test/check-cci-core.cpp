@@ -1707,6 +1707,11 @@ int main()
                && !cci::cciCallFollowStayDiffers(1u, 1u)
                && !cci::cciCallFollowStayDiffers(0xffu, 0xffu),
            "after that following CCI copy the loop continues while the count differs from the loaded word");
+    expect(cci::cciCallFollowLeaveZero(0u)
+               && !cci::cciCallFollowLeaveZero(1u)
+               && !cci::cciCallFollowLeaveZero(0xffu)
+               && !cci::cciCallFollowLeaveZero(0x100u),
+           "after that CCI loop the same zero is stored through the first argument");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -1258,6 +1258,10 @@ bool cciCallFirstZero(u32 stored);
 // make the call.
 bool cciCallFirstZeroAgain(u32 stored);
 
+// A word from the second argument skips when it is zero. This records
+// that skip. It does not make the call.
+bool cciCallFirstSkips(u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

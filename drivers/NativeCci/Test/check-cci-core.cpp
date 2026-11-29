@@ -1627,6 +1627,11 @@ int main()
                && !cci::cciCallFirstZeroAgain(0xffu)
                && !cci::cciCallFirstZeroAgain(0x100u),
            "the same CCI zero is stored again");
+    expect(cci::cciCallFirstSkips(0u)
+               && !cci::cciCallFirstSkips(1u)
+               && !cci::cciCallFirstSkips(0xffu)
+               && !cci::cciCallFirstSkips(0xffffffffu),
+           "a word from the second CCI argument skips when it is zero");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

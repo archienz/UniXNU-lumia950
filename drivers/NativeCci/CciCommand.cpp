@@ -841,6 +841,11 @@ bool cciSetupClearsPair(u32 first, u32 second)
     return first == 0u && second == 0u;
 }
 
+bool cciNextContinues(u32 result)
+{
+    return result == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

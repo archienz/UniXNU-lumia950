@@ -1215,6 +1215,8 @@ int main()
                && !cci::cciCallNextStoresByte(0x100u, 0xffu)
                && !cci::cciCallNextStoresByte(0xffu, 0xffu),
            "that CCI byte is stored back");
+    expect(cci::cciCallNextEntersCompare(),
+           "after the stored byte the CCI path continues into the compare");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

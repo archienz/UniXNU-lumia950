@@ -494,6 +494,14 @@ bool outputLengthAccepts(u32 length, u32 result)
     return result < 0x80000000u;
 }
 
+bool inputLengthAccepts(u32 length, u32 result)
+{
+    if (length == 0u) {
+        return true;
+    }
+    return result < 0x80000000u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

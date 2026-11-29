@@ -596,6 +596,15 @@ int main()
                && !cci::outputLengthAccepts(8u, 0xffffffffu)
                && !cci::outputLengthAccepts(4u, 0xc0000001u),
            "a zero output length skips the camera platform buffer retrieve");
+    expect(cci::inputLengthAccepts(0u, 0u)
+               && cci::inputLengthAccepts(0u, 0xc0000001u)
+               && cci::inputLengthAccepts(1u, 0u)
+               && cci::inputLengthAccepts(8u, 1u)
+               && cci::inputLengthAccepts(4u, 0x7fffffffu)
+               && !cci::inputLengthAccepts(1u, 0x80000000u)
+               && !cci::inputLengthAccepts(8u, 0xffffffffu)
+               && !cci::inputLengthAccepts(4u, 0xc0000001u),
+           "a zero input length skips the camera platform buffer retrieve");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

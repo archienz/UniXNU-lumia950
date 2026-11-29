@@ -415,6 +415,19 @@ int main()
                && cci::releaseCount(4u, 5u, 6u, &releaseN) && releaseN == 3u
                && !cci::releaseCount(1u, 1u, 1u, 0),
            "code 0x232007 releases each present record and still succeeds");
+    expect(cci::kServiceListCode == 0x23207bu
+               && cci::serviceCode(cci::kServiceListCode, &kind) && kind == cci::kServiceListOp
+               && cci::serviceCode(0x23207au, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x23207cu, &kind) && kind == cci::kServiceOutside
+               && cci::listAccepts(1u, 1u, 1u, 0u, 0u)
+               && cci::listAccepts(2u, 3u, 4u, 0u, 0u)
+               && !cci::listAccepts(0u, 1u, 1u, 0u, 0u)
+               && !cci::listAccepts(1u, 0u, 1u, 0u, 0u)
+               && !cci::listAccepts(1u, 1u, 0u, 0u, 0u)
+               && !cci::listAccepts(1u, 1u, 1u, 1u, 0u)
+               && !cci::listAccepts(1u, 1u, 1u, 0u, 1u)
+               && !cci::listAccepts(1u, 1u, 1u, 0xffffffffu, 0u),
+           "code 0x23207b accepts a command list only when both result words are zero");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

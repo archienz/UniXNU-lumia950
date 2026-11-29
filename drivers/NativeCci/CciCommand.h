@@ -70,8 +70,8 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // the write, the two step walks, the type-4 append, the length
 // check, the record wait, the table index, the 8-byte length, the
 // byte slot, the request gate, the settle check, the saved-word
-// copy, the record-word copy, the three-record open, and the
-// three-record release. Any other code in the span is unclassified: some are empty
+// copy, the record-word copy, the three-record open, the three-record release, and the command-list
+// gate. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -92,6 +92,7 @@ constexpr u32 kServiceCopyCode = 0x23202fu;
 constexpr u32 kServiceRecordCopyCode = 0x232033u;
 constexpr u32 kServiceOpenCode = 0x232003u;
 constexpr u32 kServiceReleaseCode = 0x232007u;
+constexpr u32 kServiceListCode = 0x23207bu;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -112,6 +113,7 @@ constexpr u32 kServiceCopyOp = 15u;
 constexpr u32 kServiceRecordCopyOp = 16u;
 constexpr u32 kServiceOpenOp = 17u;
 constexpr u32 kServiceReleaseOp = 18u;
+constexpr u32 kServiceListOp = 19u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -242,6 +244,16 @@ bool opensAccept(u32 present, u32 first, u32 second, u32 third);
 // not use the release result. This records the count. It does not
 // release a record.
 bool releaseCount(u32 first, u32 second, u32 third, u32 *count);
+
+// Code 0x23207b builds one command list for a transfer on an opened
+// record. A missing transfer, a missing record, or a null pointer
+// inside that record is refused. primary and fallback are the two
+// result words the platform keeps after the build. A nonzero primary
+// is refused, and the fallback is not consulted. A zero primary is
+// accepted only when the fallback is also zero. This records the
+// decision. It does not build the list and does not start a transfer.
+bool listAccepts(u32 transferPresent, u32 recordPresent, u32 innerPresent,
+                 u32 primary, u32 fallback);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

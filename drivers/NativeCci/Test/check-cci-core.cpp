@@ -1296,6 +1296,14 @@ int main()
                && !cci::cciCallZeroCopies(0u, 1u)
                && !cci::cciCallZeroCopies(2u, 1u),
            "the loaded CCI word is stored through the pointer");
+    expect(cci::cciCallZeroScalesAgain(0u, 0u)
+               && cci::cciCallZeroScalesAgain(5u, 1u)
+               && cci::cciCallZeroScalesAgain(10u, 2u)
+               && cci::cciCallZeroScalesAgain(0xfffffffbu, 0xffffffffu)
+               && cci::cciCallZeroScalesAgain(0x40000000u, 0x40000000u)
+               && !cci::cciCallZeroScalesAgain(4u, 1u)
+               && !cci::cciCallZeroScalesAgain(0u, 1u),
+           "the loaded CCI index is multiplied by 5 again");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

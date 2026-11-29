@@ -1313,6 +1313,12 @@ int main()
                && !cci::cciCallZeroStridesAgain(1u, 0u, 1u)
                && !cci::cciCallZeroStridesAgain(8u, 1u, 1u),
            "the CCI product is the call's second argument");
+    expect(cci::cciCallZeroStoresResult(1u, 1u)
+               && cci::cciCallZeroStoresResult(0u, 0u)
+               && cci::cciCallZeroStoresResult(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallZeroStoresResult(0u, 1u)
+               && !cci::cciCallZeroStoresResult(2u, 1u),
+           "the CCI call result is stored through the second argument");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

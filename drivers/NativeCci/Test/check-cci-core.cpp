@@ -213,7 +213,7 @@ int main()
                && cci::serviceCode(cci::kServiceFailCode, &kind) && kind == cci::kServiceFailOp
                && cci::serviceCode(0x232002u, &kind) && kind == cci::kServiceOutside
                && cci::serviceCode(0x23207cu, &kind) && kind == cci::kServiceOutside
-               && cci::serviceCode(0x232003u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232003u, &kind) && kind == cci::kServiceOpenOp
                && cci::serviceCode(0x232004u, &kind) && kind == cci::kServiceUnclassified
                && !cci::serviceCode(cci::kServiceReadCode, 0),
            "the service switch names the read, the write, the step walks, and the type-4 append");
@@ -391,6 +391,17 @@ int main()
                && copied == 0xffffffffu && didCopy == 0u
                && !cci::copyRecordWord(1u, 1u, &copied, 0),
            "code 0x232033 copies the record dword only when the caller pointer is present");
+    expect(cci::kServiceOpenCode == 0x232003u && cci::kOpenThirdIndex == 0u
+               && cci::serviceCode(cci::kServiceOpenCode, &kind) && kind == cci::kServiceOpenOp
+               && cci::serviceCode(0x232004u, &kind) && kind == cci::kServiceUnclassified
+               && cci::opensAccept(0u, 1u, 1u, 1u)
+               && cci::opensAccept(1u, 0u, 0u, 0u)
+               && cci::opensAccept(2u, 0u, 0u, 0u)
+               && !cci::opensAccept(1u, 1u, 0u, 0u)
+               && !cci::opensAccept(1u, 0u, 1u, 0u)
+               && !cci::opensAccept(1u, 0u, 0u, 1u)
+               && !cci::opensAccept(1u, 0x40u, 0u, 0u),
+           "code 0x232003 opens three records and a null transfer opens none");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

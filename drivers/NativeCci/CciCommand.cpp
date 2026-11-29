@@ -138,6 +138,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceCopyOp;
     } else if (code == kServiceRecordCopyCode) {
         *kind = kServiceRecordCopyOp;
+    } else if (code == kServiceOpenCode) {
+        *kind = kServiceOpenOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -313,6 +315,14 @@ bool copyRecordWord(u32 present, u32 value, u32 *out, u32 *wrote)
     *out = value;
     *wrote = 1u;
     return true;
+}
+
+bool opensAccept(u32 present, u32 first, u32 second, u32 third)
+{
+    if (present == 0u) {
+        return true;
+    }
+    return first == 0u && second == 0u && third == 0u;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

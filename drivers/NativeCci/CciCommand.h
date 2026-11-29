@@ -69,8 +69,8 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // failure without starting a transfer. The named codes are the read,
 // the write, the two step walks, the type-4 append, the length
 // check, the record wait, the table index, the 8-byte length, the
-// byte slot, the request gate, the settle check, and the saved-word
-// copy, and the record-word copy. Any other code in the span is unclassified: some are empty
+// byte slot, the request gate, the settle check, the saved-word
+// copy, the record-word copy, and the three-record open. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -89,6 +89,7 @@ constexpr u32 kServiceRequestCode = 0x23203bu;
 constexpr u32 kServiceSettleCode = 0x23203fu;
 constexpr u32 kServiceCopyCode = 0x23202fu;
 constexpr u32 kServiceRecordCopyCode = 0x232033u;
+constexpr u32 kServiceOpenCode = 0x232003u;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -107,6 +108,7 @@ constexpr u32 kServiceRequestOp = 13u;
 constexpr u32 kServiceSettleOp = 14u;
 constexpr u32 kServiceCopyOp = 15u;
 constexpr u32 kServiceRecordCopyOp = 16u;
+constexpr u32 kServiceOpenOp = 17u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -219,6 +221,15 @@ bool copyWord(u32 present, u32 value, u32 *out, u32 *wrote);
 // receives value, and wrote becomes 1. This records the copy. It does
 // not read the record block and does not start a transfer.
 bool copyRecordWord(u32 present, u32 value, u32 *out, u32 *wrote);
+
+// Code 0x232003 opens three camera records. present is 0 when the
+// transfer is null. A null transfer returns success and opens nothing,
+// and the three results are ignored. Otherwise each result is the
+// value returned by one open. All three have to be 0. The third open
+// is always passed index 0. The first two indexes come from the
+// transfer. This records the decision and does not open a record.
+constexpr u32 kOpenThirdIndex = 0u;
+bool opensAccept(u32 present, u32 first, u32 second, u32 third);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

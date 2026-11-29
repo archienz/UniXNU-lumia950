@@ -1209,6 +1209,12 @@ int main()
                && !cci::cciCallNextAddsByte(0xffu, 0xffu)
                && !cci::cciCallNextAddsByte(0u, 0xffu),
            "the CCI byte is then increased by 1");
+    expect(cci::cciCallNextStoresByte(1u, 0u)
+               && cci::cciCallNextStoresByte(2u, 1u)
+               && cci::cciCallNextStoresByte(0u, 0xffu)
+               && !cci::cciCallNextStoresByte(0x100u, 0xffu)
+               && !cci::cciCallNextStoresByte(0xffu, 0xffu),
+           "that CCI byte is stored back");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

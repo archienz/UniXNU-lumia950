@@ -964,6 +964,10 @@ bool cciCallNextStoresOne(u32 stored);
 // does not make the call.
 bool cciCallNextAddsByte(u32 value, u32 byte);
 
+// That byte is stored back. The stored byte keeps the low eight
+// bits. This records that stored byte. It does not make the call.
+bool cciCallNextStoresByte(u32 stored, u32 byte);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

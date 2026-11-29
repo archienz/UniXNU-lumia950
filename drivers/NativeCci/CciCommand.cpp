@@ -1614,6 +1614,11 @@ bool cciCallLimitLowNegative(u32 result)
     return static_cast<int>(result) < 0;
 }
 
+bool cciCallLimitLowHigher(u32 result, u32 decreased)
+{
+    return result > decreased;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

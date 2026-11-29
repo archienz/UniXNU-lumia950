@@ -1853,6 +1853,15 @@ int main()
                && !cci::cciCallLimitLowNegative(1u)
                && !cci::cciCallLimitLowNegative(0x7fffffffu),
            "after that CCI call a negative result takes the branch");
+    expect(cci::cciCallLimitLowHigher(2u, 1u)
+               && cci::cciCallLimitLowHigher(0xffffffffu, 0u)
+               && cci::cciCallLimitLowHigher(0x80000000u, 0x7fffffffu)
+               && !cci::cciCallLimitLowHigher(1u, 1u)
+               && !cci::cciCallLimitLowHigher(0u, 0u)
+               && !cci::cciCallLimitLowHigher(0u, 1u)
+               && !cci::cciCallLimitLowHigher(1u, 0xffffffffu)
+               && !cci::cciCallLimitLowHigher(0x7fffffffu, 0x80000000u),
+           "on that CCI stay a result above the decreased value takes the high path");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

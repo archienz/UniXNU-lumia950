@@ -1594,6 +1594,11 @@ bool cciCallLimitLowDecreases(u32 value, u32 decreased)
     return decreased == value - 1u;
 }
 
+bool cciCallLimitLowCopied(u32 copied, u32 decreased)
+{
+    return copied == decreased;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

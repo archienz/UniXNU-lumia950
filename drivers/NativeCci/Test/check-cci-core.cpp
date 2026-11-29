@@ -1836,6 +1836,13 @@ int main()
                && !cci::cciCallLimitLowDecreases(1u, 1u)
                && !cci::cciCallLimitLowDecreases(0u, 0u),
            "on the low CCI path the value is decreased by 1");
+    expect(cci::cciCallLimitLowCopied(0u, 0u)
+               && cci::cciCallLimitLowCopied(1u, 1u)
+               && cci::cciCallLimitLowCopied(0xffffffffu, 0xffffffffu)
+               && cci::cciCallLimitLowCopied(0x7fffffffu, 0x7fffffffu)
+               && !cci::cciCallLimitLowCopied(0u, 1u)
+               && !cci::cciCallLimitLowCopied(2u, 1u),
+           "after that CCI decrease the decreased value is copied");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

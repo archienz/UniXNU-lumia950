@@ -577,6 +577,14 @@ bool powerRegisterAccepts(u32 status);
 // latency and does not start a transfer.
 bool powerLatency(u32 low, u32 high, u32 *outLow, u32 *outHigh);
 
+// When registration succeeds, the platform also adds one to the
+// caller's residency before it gives that number to the power
+// framework. Residency is how long the component should stay awake.
+// The add carries into the high half of the 64-bit value. This
+// records the sum. It does not set the residency and does not start
+// a transfer.
+bool powerResidency(u32 low, u32 high, u32 *outLow, u32 *outHigh);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

@@ -745,6 +745,19 @@ int main()
                && !cci::powerLatency(1u, 1u, 0, &latencyHigh)
                && !cci::powerLatency(1u, 1u, &latencyLow, 0),
            "camera power latency is the caller's value plus one");
+    cci::u32 residencyLow = 7u;
+    cci::u32 residencyHigh = 7u;
+    expect(cci::powerResidency(0u, 0u, &residencyLow, &residencyHigh)
+               && residencyLow == 1u && residencyHigh == 0u
+               && cci::powerResidency(5u, 2u, &residencyLow, &residencyHigh)
+               && residencyLow == 6u && residencyHigh == 2u
+               && cci::powerResidency(0xffffffffu, 0u, &residencyLow, &residencyHigh)
+               && residencyLow == 0u && residencyHigh == 1u
+               && cci::powerResidency(0xffffffffu, 0xffffffffu, &residencyLow, &residencyHigh)
+               && residencyLow == 0u && residencyHigh == 0u
+               && !cci::powerResidency(1u, 1u, 0, &residencyHigh)
+               && !cci::powerResidency(1u, 1u, &residencyLow, 0),
+           "camera power residency is the caller's value plus one");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

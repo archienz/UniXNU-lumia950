@@ -1147,6 +1147,14 @@ int main()
                && !cci::cciCallPairResult(0x20u)
                && !cci::cciCallPairResult(0xffffffffu),
            "the CCI leave path returns 0");
+    expect(cci::cciCallNonzeroSumContinues(3u, 2u, 5u)
+               && cci::cciCallNonzeroSumContinues(3u, 2u, 4u)
+               && cci::cciCallNonzeroSumContinues(0u, 0u, 0u)
+               && cci::cciCallNonzeroSumContinues(1u, 0xffffffffu, 0u)
+               && !cci::cciCallNonzeroSumContinues(3u, 2u, 6u)
+               && !cci::cciCallNonzeroSumContinues(0u, 0u, 1u)
+               && !cci::cciCallNonzeroSumContinues(1u, 0xffffffffu, 1u),
+           "a nonzero CCI word continues when the sum covers the later word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

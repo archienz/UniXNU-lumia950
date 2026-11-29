@@ -1000,6 +1000,11 @@ int main()
                && !cci::cciCallFirstMissing(6u)
                && !cci::cciCallFirstMissing(0xffffffffu),
            "the CCI call stops when its first argument is missing");
+    expect(cci::cciCallSecondMissing(0u)
+               && !cci::cciCallSecondMissing(1u)
+               && !cci::cciCallSecondMissing(6u)
+               && !cci::cciCallSecondMissing(0xffffffffu),
+           "a missing second CCI argument is the same failure");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

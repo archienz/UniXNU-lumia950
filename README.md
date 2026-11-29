@@ -1438,8 +1438,9 @@ caller in `CCI.c` then queues the word 6, a payload, a chunk word whose low
 four bits are `0xA`, and the word 7. `CciCommand.cpp` reproduces those
 words on the host. It does not submit the queue. The platform writes each
 word at offset `0x310` plus `0x100` times a queue index, counting from the
-generation word at offset 0. The index is 0, 1, 2, 3, 4, or 6. The kernel
-driver does not write that word and does not start a transfer.
+generation word at offset 0. The index is 0, 1, 2, 3, 4, or 6. The caller
+in `CCI.c` uses index 3, so that sequence is written at offset `0x610`.
+The kernel driver does not write that word and does not start a transfer.
 `scripts/build-arm-driver.py` does not compile the packer.
 
 The archive is listed in `board.toml`. The force-load line includes

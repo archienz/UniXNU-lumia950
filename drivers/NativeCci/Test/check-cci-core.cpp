@@ -483,6 +483,21 @@ int main()
                && !cci::gyroActionAccepts(1u, 0xffffffffu)
                && !cci::gyroActionAccepts(1u, 0xc0000001u),
            "code 0x23206f accepts gyro start-stop action 1 when the result is nonnegative");
+    expect(cci::kServiceGyroActionTwoCode == 0x232073u
+               && cci::kServiceGyroActionTwoOp == 24u
+               && cci::kGyroActionTwo == 2u
+               && cci::serviceCode(cci::kServiceGyroActionTwoCode, &kind) && kind == cci::kServiceGyroActionTwoOp
+               && cci::serviceCode(0x232072u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232074u, &kind) && kind == cci::kServiceUnclassified
+               && cci::gyroActionTwoAccepts(0u, 0xffffffffu)
+               && cci::gyroActionTwoAccepts(0u, 0x80000000u)
+               && cci::gyroActionTwoAccepts(1u, 0u)
+               && cci::gyroActionTwoAccepts(2u, 1u)
+               && cci::gyroActionTwoAccepts(1u, 0x7fffffffu)
+               && !cci::gyroActionTwoAccepts(1u, 0x80000000u)
+               && !cci::gyroActionTwoAccepts(1u, 0xffffffffu)
+               && !cci::gyroActionTwoAccepts(1u, 0xc0000001u),
+           "code 0x232073 accepts gyro start-stop action 2 when the result is nonnegative");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -685,6 +685,11 @@ bool powerControlReplyOne(u32 word);
 // the request.
 bool powerControlWaitContinues(u32 iteration);
 
+// Inside that wait, the loop continues only while the watched value is
+// 1. Any other value leaves the loop. This records the choice. It does
+// not wait and does not send the request.
+bool powerControlWaitSeesOne(u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

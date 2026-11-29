@@ -859,6 +859,12 @@ int main()
                && !cci::powerControlWaitContinues(1000u)
                && !cci::powerControlWaitContinues(1001u),
            "a camera power-control wait stops at 1000 iterations");
+    expect(cci::powerControlWaitSeesOne(1u)
+               && !cci::powerControlWaitSeesOne(0u)
+               && !cci::powerControlWaitSeesOne(2u)
+               && !cci::powerControlWaitSeesOne(3u)
+               && !cci::powerControlWaitSeesOne(0xffffffffu),
+           "a camera power-control wait continues only while the value is 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

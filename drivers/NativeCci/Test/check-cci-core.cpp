@@ -1038,6 +1038,12 @@ int main()
                && !cci::cciCallSumResult(1u)
                && !cci::cciCallSumResult(0xffffffffu),
            "a failing CCI compare returns the bad-parameter value");
+    expect(cci::kCciCallContinue == 1u
+               && cci::cciCallContinueStores(cci::kCciCallContinue)
+               && !cci::cciCallContinueStores(0u)
+               && !cci::cciCallContinueStores(0x20u)
+               && !cci::cciCallContinueStores(0xffffffffu),
+           "the CCI continue path stores 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

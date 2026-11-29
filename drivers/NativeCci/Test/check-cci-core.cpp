@@ -1135,6 +1135,8 @@ int main()
                && !cci::cciCallPairAddsOne(5u, 5u)
                && !cci::cciCallPairAddsOne(7u, 5u),
            "after the CCI call the word is increased by 1 and stored");
+    expect(cci::cciCallPairRepeats(),
+           "the CCI path returns to the compare");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

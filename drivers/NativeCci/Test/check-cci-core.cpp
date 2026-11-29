@@ -1350,6 +1350,11 @@ int main()
                && !cci::cciCallStoresSecondAgain(0u, 1u)
                && !cci::cciCallStoresSecondAgain(2u, 1u),
            "the CCI second argument is stored through the object again");
+    expect(!cci::cciCallObjectWordSkips(0u)
+               && cci::cciCallObjectWordSkips(1u)
+               && cci::cciCallObjectWordSkips(2u)
+               && cci::cciCallObjectWordSkips(0xffffffffu),
+           "a nonzero word loaded from the CCI object skips");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

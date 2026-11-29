@@ -1179,6 +1179,11 @@ int main()
                && !cci::cciCallZeroStoresDifference(2u, 4u, 5u, 3u)
                && !cci::cciCallZeroStoresDifference(3u, 3u, 5u, 3u),
            "the zero CCI path stores the difference and the second word");
+    expect(cci::cciCallNextWordSkips(1u)
+               && cci::cciCallNextWordSkips(2u)
+               && cci::cciCallNextWordSkips(0xffffffffu)
+               && !cci::cciCallNextWordSkips(0u),
+           "a nonzero next CCI word skips");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

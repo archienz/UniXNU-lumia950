@@ -659,6 +659,13 @@ int main()
                && !cci::traceLevelKeeps(5u, 2u)
                && !cci::traceLevelKeeps(255u, 1u),
            "a camera trace event stays eligible at or below the session level");
+    expect(cci::traceZeroKeywordKeeps(0u, 0u)
+               && !cci::traceZeroKeywordKeeps(1u, 0u)
+               && !cci::traceZeroKeywordKeeps(0u, 1u)
+               && !cci::traceZeroKeywordKeeps(1u, 1u)
+               && !cci::traceZeroKeywordKeeps(0xffffffffu, 0u)
+               && !cci::traceZeroKeywordKeeps(0u, 0xffffffffu),
+           "a camera trace event with a zero keyword stays eligible");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

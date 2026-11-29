@@ -568,6 +568,11 @@ bool traceLevelKeeps(u32 entryLevel, u32 sessionLevel)
     return sessionLevel == 0u;
 }
 
+bool traceZeroKeywordKeeps(u32 low, u32 high)
+{
+    return (low | high) == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

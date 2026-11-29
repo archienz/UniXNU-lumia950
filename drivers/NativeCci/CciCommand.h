@@ -488,6 +488,12 @@ bool traceCountContinues(u32 count);
 // transfer.
 bool traceLevelKeeps(u32 entryLevel, u32 sessionLevel);
 
+// An event whose keyword is zero stays eligible without looking at
+// the session masks. A nonzero keyword continues into the mask test.
+// The mask test is separate. This records the choice. It does not
+// update the keywords and does not start a transfer.
+bool traceZeroKeywordKeeps(u32 low, u32 high);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

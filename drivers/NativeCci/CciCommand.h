@@ -593,6 +593,14 @@ bool powerResidency(u32 low, u32 high, u32 *outLow, u32 *outHigh);
 // handle the request and does not change power.
 bool powerControlClearsCount(u32 *bytesReturned);
 
+// After the byte count is cleared, the callback looks at the power
+// control code. That code names which request the power engine sent.
+// A null code returns 0xc0000001, unsuccessful, and does not look at
+// the request. A present code continues. This records the choice. It
+// does not handle the request and does not change power.
+constexpr u32 kPowerControlMissing = 0xc0000001u;
+bool powerControlCodePresent(u32 code);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

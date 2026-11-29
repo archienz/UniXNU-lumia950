@@ -763,6 +763,11 @@ int main()
                && returned == 0u
                && !cci::powerControlClearsCount(0),
            "camera power control clears a present byte count");
+    expect(cci::kPowerControlMissing == 0xc0000001u
+               && !cci::powerControlCodePresent(0u)
+               && cci::powerControlCodePresent(1u)
+               && cci::powerControlCodePresent(0xffffffffu),
+           "a missing camera power-control code is unsuccessful");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -782,6 +782,12 @@ int main()
                && !cci::powerControlWordClear(1u)
                && !cci::powerControlWordClear(0xffffffffu),
            "a camera power-control request word must be clear");
+    expect(cci::powerControlWordTwo(2u)
+               && !cci::powerControlWordTwo(0u)
+               && !cci::powerControlWordTwo(1u)
+               && !cci::powerControlWordTwo(3u)
+               && !cci::powerControlWordTwo(0xffffffffu),
+           "a camera power-control request continues when the next word is 2");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

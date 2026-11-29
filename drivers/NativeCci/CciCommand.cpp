@@ -683,6 +683,11 @@ bool powerControlWordClear(u32 word)
     return word == 0u;
 }
 
+bool powerControlWordTwo(u32 word)
+{
+    return word == 2u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

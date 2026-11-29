@@ -148,6 +148,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceGyroOp;
     } else if (code == kServiceGyroCloseCode) {
         *kind = kServiceGyroCloseOp;
+    } else if (code == kServiceGyroInfoCode) {
+        *kind = kServiceGyroInfoOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -380,6 +382,11 @@ bool gyroCloseAccepts(u32 present, u32 result)
     if (present == 0u) {
         return true;
     }
+    return result < 0x80000000u;
+}
+
+bool gyroInfoAccepts(u32 result)
+{
     return result < 0x80000000u;
 }
 

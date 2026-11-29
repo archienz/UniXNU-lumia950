@@ -979,6 +979,11 @@ int main()
                && !cci::cciPositiveStores(0u, 1u)
                && !cci::cciPositiveStores(7u, 2u),
            "the positive CCI path stores 6 and 1");
+    expect(cci::cciPositiveClears(0u)
+               && !cci::cciPositiveClears(1u)
+               && !cci::cciPositiveClears(6u)
+               && !cci::cciPositiveClears(0xffffffffu),
+           "the positive CCI path stores 0 beside 6 and 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

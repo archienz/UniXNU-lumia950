@@ -1436,9 +1436,11 @@ set, drops bit 0 of the second byte, places bits 1..7 of that byte in bits
 4..10, and places the low two bits of the first byte in bits 18..19. The
 caller in `CCI.c` then queues the word 6, a payload, a chunk word whose low
 four bits are `0xA`, and the word 7. `CciCommand.cpp` reproduces those
-words on the host. It does not submit the queue, and the register that
-would receive the word is not in this driver. `scripts/build-arm-driver.py`
-does not compile it.
+words on the host. It does not submit the queue. The platform writes each
+word at offset `0x310` plus `0x100` times a queue index, counting from the
+generation word at offset 0. The index is 0, 1, 2, 3, 4, or 6. The kernel
+driver does not write that word and does not start a transfer.
+`scripts/build-arm-driver.py` does not compile the packer.
 
 The archive is listed in `board.toml`. The force-load line includes
 `libNativeCci.a`, and the kernel table matches `qcom,cci@fda0c000`.

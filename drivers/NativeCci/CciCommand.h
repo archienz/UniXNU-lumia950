@@ -374,6 +374,16 @@ bool interruptAccepts(u32 registered);
 constexpr u32 kDispatchLevel = 2u;
 bool workLevelAllows(u32 level);
 
+// The same work item then compares the callback index with 6. The
+// compare is signed. Indexes 0 through 5 pass. An index of 6, and
+// every larger nonnegative index, is refused before the item is
+// created. An index with the high bit set passes that compare. A
+// later check that the selected callback is present is separate.
+// This records the index check. It does not create the item and
+// does not start a transfer.
+constexpr u32 kWorkIndexLimit = 6u;
+bool workIndexAllows(u32 index);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

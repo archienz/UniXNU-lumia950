@@ -560,6 +560,16 @@ int main()
                && cci::workLevelAllows(3u)
                && cci::workLevelAllows(0xffffffffu),
            "a camera-I2C work item is refused when the processor level is below dispatch");
+    expect(cci::kWorkIndexLimit == 6u
+               && cci::workIndexAllows(0u)
+               && cci::workIndexAllows(1u)
+               && cci::workIndexAllows(5u)
+               && !cci::workIndexAllows(6u)
+               && !cci::workIndexAllows(7u)
+               && !cci::workIndexAllows(0x7fffffffu)
+               && cci::workIndexAllows(0x80000000u)
+               && cci::workIndexAllows(0xffffffffu),
+           "a camera-I2C work item refuses a callback index of 6 or more");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

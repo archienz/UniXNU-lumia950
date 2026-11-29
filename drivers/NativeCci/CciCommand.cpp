@@ -1264,6 +1264,11 @@ bool cciCallSixGrows(u32 sum, u32 word, u32 added)
     return sum == word + added;
 }
 
+bool cciCallSixCounts(u32 value, u32 count)
+{
+    return value == count + 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -1407,6 +1407,13 @@ int main()
                && !cci::cciCallSixGrows(2u, 1u, 2u)
                && !cci::cciCallSixGrows(1u, 0xffffffffu, 1u),
            "the running CCI word is increased by another word");
+    expect(cci::cciCallSixCounts(1u, 0u)
+               && cci::cciCallSixCounts(2u, 1u)
+               && cci::cciCallSixCounts(0x100u, 0xffu)
+               && cci::cciCallSixCounts(0u, 0xffffffffu)
+               && !cci::cciCallSixCounts(0xffu, 0xffu)
+               && !cci::cciCallSixCounts(0xffffffffu, 0xffffffffu),
+           "the CCI count is increased by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

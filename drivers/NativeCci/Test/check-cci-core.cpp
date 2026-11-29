@@ -1103,6 +1103,14 @@ int main()
                && !cci::cciCallCoveringCopies(0u, 1u)
                && !cci::cciCallCoveringCopies(1u, 0u),
            "the covering CCI path copies the following word");
+    expect(cci::cciCallPairLeaves(5u, 5u)
+               && cci::cciCallPairLeaves(6u, 5u)
+               && cci::cciCallPairLeaves(0u, 0u)
+               && cci::cciCallPairLeaves(0xffffffffu, 0u)
+               && !cci::cciCallPairLeaves(4u, 5u)
+               && !cci::cciCallPairLeaves(0u, 1u)
+               && !cci::cciCallPairLeaves(0u, 0xffffffffu),
+           "the CCI pair compare leaves when the first word covers the second");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -989,6 +989,11 @@ bool cciCallCoveringCopies(u32 stored, u32 word)
     return stored == word;
 }
 
+bool cciCallPairLeaves(u32 first, u32 second)
+{
+    return first >= second;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -41,6 +41,13 @@ bool packSelect5(u32 field, u32 *word);
 // Low four bits of nibble land in bits 4..7. The low bits of the word are 0x308.
 bool packNibble(u32 nibble, u32 *word);
 
+// Type field 4. scale is the builder field at offset 0x18, not a byte of the step.
+// value is the step's second word and must be at most 13000000.
+// A zero scale is refused. The Windows builder traps on that scale.
+// scale * value must fit in 32 bits. The word is the low 32 bits of that
+// product shifted left by 4, with the low bits set to 2.
+bool packType4(u32 scale, u32 value, u32 *word);
+
 } // namespace cci
 
 #endif

@@ -190,6 +190,16 @@ int main()
                && cci::packNibble(0x1fu, &word) && word == 0x3f8u
                && !cci::packNibble(0u, 0),
            "a nibble word keeps four bits beside 0x308");
+    expect(cci::packType4(1u, 0u, &word) && word == 2u
+               && cci::packType4(1u, 1u, &word) && word == 0x12u
+               && cci::packType4(2u, 5u, &word) && word == 0xa2u
+               && cci::packType4(1u, 0xc65d40u, &word) && word == 0xc65d402u
+               && cci::packType4(0xffffffffu, 1u, &word) && word == 0xfffffff2u
+               && !cci::packType4(0u, 1u, &word) && word == 0u
+               && !cci::packType4(1u, 0xc65d41u, &word) && word == 0u
+               && !cci::packType4(0x10001u, 0x10000u, &word) && word == 0u
+               && !cci::packType4(1u, 0u, 0),
+           "a type-4 command shifts a 32-bit product and keeps low bits 2");
     expect(!cci::packFixed(0xau, &word) && !cci::packType1(0x20u, 0u, 0),
            "the packer does not accept a chunk opcode as a fixed word");
 

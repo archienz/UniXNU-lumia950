@@ -91,4 +91,17 @@ bool packNibble(u32 nibble, u32 *word)
     return true;
 }
 
+bool packType4(u32 scale, u32 value, u32 *word)
+{
+    if (!ready(word) || scale == 0u || value > 0xc65d40u) {
+        return false;
+    }
+    unsigned long long product = (unsigned long long)scale * value;
+    if (product > 0xffffffffull) {
+        return false;
+    }
+    *word = ((u32)product << 4) | 2u;
+    return true;
+}
+
 } // namespace cci

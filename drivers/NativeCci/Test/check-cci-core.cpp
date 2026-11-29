@@ -1512,6 +1512,13 @@ int main()
                && !cci::cciCallSixLeaveGrows(2u, 1u, 2u)
                && !cci::cciCallSixLeaveGrows(1u, 0xffffffffu, 1u),
            "after that nonzero-stay CCI store the running word is increased by another loaded word");
+    expect(cci::cciCallSixLeaveCounts(1u, 0u)
+               && cci::cciCallSixLeaveCounts(2u, 1u)
+               && cci::cciCallSixLeaveCounts(0x100u, 0xffu)
+               && cci::cciCallSixLeaveCounts(0u, 0xffffffffu)
+               && !cci::cciCallSixLeaveCounts(0xffu, 0xffu)
+               && !cci::cciCallSixLeaveCounts(0xffffffffu, 0xffffffffu),
+           "after that nonzero-stay CCI add the count is increased by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

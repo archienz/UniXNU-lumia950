@@ -601,6 +601,13 @@ bool powerControlClearsCount(u32 *bytesReturned);
 constexpr u32 kPowerControlMissing = 0xc0000001u;
 bool powerControlCodePresent(u32 code);
 
+// After the code is present, the callback looks at the input buffer. That
+// buffer is the request the power engine sent. A null buffer returns
+// success, 0, and does not look further. A present buffer continues. This
+// records the choice. It does not handle the request and does not change
+// power.
+bool powerControlInputPresent(u32 input);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

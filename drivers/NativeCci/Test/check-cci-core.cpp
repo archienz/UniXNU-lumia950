@@ -768,6 +768,10 @@ int main()
                && cci::powerControlCodePresent(1u)
                && cci::powerControlCodePresent(0xffffffffu),
            "a missing camera power-control code is unsuccessful");
+    cci::u32 input = 1u;
+    expect(cci::powerControlInputPresent(input)
+               && !cci::powerControlInputPresent(0u),
+           "a missing camera power-control input returns success and stops");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

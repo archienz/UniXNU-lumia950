@@ -207,6 +207,17 @@ int main()
                && !cci::packType0x20(16u, &word) && word == 0u
                && cci::packType4(1u, 1u, &word) && word == 0x12u,
            "the open path stores scale 192 and refuses a byte at the limit 16");
+    expect(cci::type4Quotient(0u) == 0u
+               && cci::type4Quotient(1u) == 0u
+               && cci::type4Quotient(9u) == 0u
+               && cci::type4Quotient(10u) == 1u
+               && cci::type4Quotient(1000u) == 100u
+               && cci::type4Quotient(0xffffffffu) == 429496729u
+               && cci::packType4(cci::kType4Scale, cci::type4Quotient(1u), &word)
+               && word == 2u
+               && cci::packType4(cci::kType4Scale, cci::type4Quotient(1000u), &word)
+               && word == 0x4b002u,
+           "flag 0x800 divides the stored type-4 value by 10");
     expect(cci::kChunkThreshold == 11u && cci::kChunkFactor == 10u
                && !cci::chunkSplits(1u, 10u)
                && !cci::chunkSplits(2u, 9u)

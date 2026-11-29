@@ -116,6 +116,11 @@ bool packType4(u32 scale, u32 value, u32 *word)
     return true;
 }
 
+u32 type4Quotient(u32 stored)
+{
+    return stored / 10u;
+}
+
 bool packType8(u32 index, u32 start, u32 limit, u32 byte15, u32 byte16,
                const unsigned char *payload, u32 nbytes,
                u32 *words, u32 *nwords, u32 *consumed)

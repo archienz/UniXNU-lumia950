@@ -63,6 +63,13 @@ constexpr u32 kCommandByteLimit = 16u;
 
 bool packType4(u32 scale, u32 value, u32 *word);
 
+// Flag bit 0x800 stores the type-4 value from the 8-byte record, with zero
+// written as 1, then divides that stored dword by 10. The quotient is the
+// value passed to packType4. The scale stays the builder scale. The divide
+// is unsigned and keeps no remainder. A stored 1 divides to 0, and the
+// type-4 word is then 2. This does not submit a queue.
+u32 type4Quotient(u32 stored);
+
 // Type field 8. One call of the payload builder.
 // index is the dword at descriptor offset 0xc.
 // start is the byte at offset 0x14. A value above 255 is not that byte.
@@ -106,7 +113,8 @@ bool chunkSplits(u32 start, u32 length);
 // Flag bit 0x800 calls this before the payload builder. length must be 0, 1,
 // or 2. records holds recordCount blocks of 8 bytes. The first block's
 // halfword is the index. Its dword at offset 4 is the type-4 value, and a
-// zero there is stored as 1. The later divide-by-10 is a different step.
+// zero there is stored as 1. type4Quotient divides that stored value by 10
+// before the type-4 packer.
 // Length 2 copies byte 3 and then byte 2. Length 1 copies byte 2 once.
 // saved is the dword the filler stored at request offset 0x1c. A value of 1
 // stops after one record. Flag bit 0x1000 gathers more records while each

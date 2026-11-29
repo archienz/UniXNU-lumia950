@@ -1291,6 +1291,10 @@ bool cciCallFirstDifferSkips(u32 word);
 // records that store. It does not make the call.
 bool cciCallFollowStayZero(u32 stored);
 
+// After that following store, the count grows by 1. The sum wraps.
+// This records that increase. It does not make the call.
+bool cciCallFollowStayCounts(u32 value, u32 count);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

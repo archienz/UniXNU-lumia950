@@ -1677,6 +1677,13 @@ int main()
                && !cci::cciCallFollowStayZero(0xffu)
                && !cci::cciCallFollowStayZero(0x100u),
            "on the following nonzero CCI stay the same zero is stored");
+    expect(cci::cciCallFollowStayCounts(1u, 0u)
+               && cci::cciCallFollowStayCounts(2u, 1u)
+               && cci::cciCallFollowStayCounts(0x100u, 0xffu)
+               && cci::cciCallFollowStayCounts(0u, 0xffffffffu)
+               && !cci::cciCallFollowStayCounts(0xffu, 0xffu)
+               && !cci::cciCallFollowStayCounts(0xffffffffu, 0xffffffffu),
+           "after that following CCI store the count grows by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

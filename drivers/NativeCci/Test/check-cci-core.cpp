@@ -1847,6 +1847,12 @@ int main()
            "after that CCI copy an address is prepared");
     expect(cci::cciCallLimitLowContinues(),
            "after that CCI preparation the path continues by a call");
+    expect(cci::cciCallLimitLowNegative(0xffffffffu)
+               && cci::cciCallLimitLowNegative(0x80000000u)
+               && !cci::cciCallLimitLowNegative(0u)
+               && !cci::cciCallLimitLowNegative(1u)
+               && !cci::cciCallLimitLowNegative(0x7fffffffu),
+           "after that CCI call a negative result takes the branch");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

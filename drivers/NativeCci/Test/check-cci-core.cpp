@@ -1442,6 +1442,12 @@ int main()
                && !cci::cciCallSixStayAdds(2u, 1u, 2u)
                && !cci::cciCallSixStayAdds(1u, 0xffffffffu, 1u),
            "on the CCI stay the stored result is increased by the other loaded word");
+    expect(cci::cciCallSixStayStores(0u, 0u)
+               && cci::cciCallSixStayStores(5u, 5u)
+               && cci::cciCallSixStayStores(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSixStayStores(1u, 0u)
+               && !cci::cciCallSixStayStores(0u, 1u),
+           "on the CCI stay that sum is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

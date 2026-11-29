@@ -1615,6 +1615,8 @@ int main()
                && !cci::cciCallSixSelectedByte(0xffu)
                && !cci::cciCallSixSelectedByte(0x100u),
            "after the selected CCI word is stored a zero byte is stored");
+    expect(cci::cciCallSixSelectedReturns(),
+           "after that CCI byte the path returns");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

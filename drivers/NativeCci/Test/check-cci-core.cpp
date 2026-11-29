@@ -807,6 +807,10 @@ int main()
                && state == 2u
                && !cci::powerControlStoresTwo(0),
            "the camera power-control path that finishes stores 2");
+    expect(!cci::powerControlCountActive(0u)
+               && cci::powerControlCountActive(1u)
+               && cci::powerControlCountActive(0xffffffffu),
+           "a camera power-control request needs an active component");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

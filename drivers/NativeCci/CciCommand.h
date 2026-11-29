@@ -644,6 +644,12 @@ bool powerControlFreesPointer(u32 pointer, u32 *block, u32 *tag);
 // state.
 bool powerControlStoresTwo(u32 *state);
 
+// The platform sends a power-control request only when the camera
+// component is already active. A count of zero returns 0xc0000001,
+// unsuccessful, and stops. A nonzero count continues. This records the
+// choice. It does not send the request and does not change power.
+bool powerControlCountActive(u32 count);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

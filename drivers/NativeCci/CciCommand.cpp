@@ -712,6 +712,11 @@ bool powerControlStoresTwo(u32 *state)
     return true;
 }
 
+bool powerControlCountActive(u32 count)
+{
+    return count != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

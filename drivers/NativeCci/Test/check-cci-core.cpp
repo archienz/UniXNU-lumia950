@@ -156,6 +156,19 @@ int main()
                && cci::packType0x20(4u, &word) && word == 1u
                && !cci::packType0x20(0u, 0),
            "a type-0x20 command keeps the low two bits");
+    expect(cci::packType2(1u, 1u, 0u, &word) && word == 0x13u
+               && cci::packType2(0u, 1u, 0u, &word) && word == 0x13u
+               && cci::packType2(0x4000u, 1u, 0x4000u, &word) && word == 0x13u
+               && cci::packType2(0x3fffu, 0xffffu, 0u, &word) && word == 0x3fff3u
+               && cci::packType0x40(0u, 1u, 0u, &word) && word == 3u
+               && cci::packType0x40(0x4000u, 2u, 0u, &word) && word == 3u
+               && cci::packType0x40(0x3fffu, 1u, 0u, &word) && word == 0x3fff3u
+               && !cci::packType2(0x4001u, 1u, 0u, &word) && word == 0u
+               && !cci::packType2(1u, 0u, 0u, &word)
+               && !cci::packType2(1u, 0x10000u, 0u, &word)
+               && !cci::packType0x40(1u, 1u, 0x4001u, &word)
+               && !cci::packType2(1u, 1u, 0u, 0),
+           "types 2 and 0x40 store a 14-bit field beside low bits 3");
     expect(cci::packType0x100(0u, 0u, &word) && word == 0x16u
                && cci::packType0x100(0u, 1u, &word) && word == 0x1016u
                && cci::packType0x100(1u, 1u, &word) && word == 0x2026u

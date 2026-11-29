@@ -22,6 +22,19 @@ bool packType1(u32 first, u32 second, u32 *word);
 // below kCommandByteLimit.
 bool packType0x20(u32 value, u32 *word);
 
+// Types 2 and 0x40 in the camera-I2C step builder. Both store a command
+// whose low bits are 3. field is the halfword at step offset 0xa. raw is
+// the dword at offset 4. half is the halfword at offset 8. field and raw
+// must be at most 0x4000. half must be 1..65535. raw is not placed in the
+// command. Bits above the low 14 of field are dropped, so 0 and 0x4000 both
+// leave that field clear. Type 2 rewrites a clear field as 1. Type 0x40
+// leaves it clear. The builder also stores half shifted left by 18 in the
+// descriptor word. A 32-bit shift keeps the low 14 bits of half. These two
+// types leave the low 18 bits of that descriptor clear. This does not
+// submit a queue.
+bool packType2(u32 field, u32 half, u32 raw, u32 *word);
+bool packType0x40(u32 field, u32 half, u32 raw, u32 *word);
+
 // Type field 0x100. selector is 0..4 and flag is 0 or 1.
 // Bits 1 and 2 of the word are set. Bits 0 and 3 are clear.
 bool packType0x100(u32 selector, u32 flag, u32 *word);

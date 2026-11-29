@@ -14,6 +14,11 @@ bool ready(u32 *word)
     return true;
 }
 
+bool low14Step(u32 field, u32 half, u32 raw, u32 *word)
+{
+    return ready(word) && field <= 0x4000u && half >= 1u && half <= 0xffffu && raw <= 0x4000u;
+}
+
 } // namespace
 
 bool packType1(u32 first, u32 second, u32 *word)
@@ -33,6 +38,28 @@ bool packType0x20(u32 value, u32 *word)
         return false;
     }
     *word = 1u | ((value & 3u) << 4);
+    return true;
+}
+
+bool packType2(u32 field, u32 half, u32 raw, u32 *word)
+{
+    if (!low14Step(field, half, raw, word)) {
+        return false;
+    }
+    u32 bits = field & 0x3fffu;
+    if (bits == 0u) {
+        bits = 1u;
+    }
+    *word = (bits << 4) | 3u;
+    return true;
+}
+
+bool packType0x40(u32 field, u32 half, u32 raw, u32 *word)
+{
+    if (!low14Step(field, half, raw, word)) {
+        return false;
+    }
+    *word = ((field & 0x3fffu) << 4) | 3u;
     return true;
 }
 

@@ -1324,6 +1324,10 @@ int main()
                && cci::cciCallZeroResultSkips(2u)
                && cci::cciCallZeroResultSkips(0xffffffffu),
            "after that store a nonzero CCI word skips");
+    expect(cci::cciCallZeroStayClears(0u)
+               && !cci::cciCallZeroStayClears(1u)
+               && !cci::cciCallZeroStayClears(0xffffffffu),
+           "on the CCI stay a zero is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

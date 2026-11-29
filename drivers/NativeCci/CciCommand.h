@@ -185,6 +185,13 @@ bool type4AppendAccepts(u32 start, u32 length);
 // not fit in one dword. This does not program the clock.
 bool clockField(u32 timing, u32 master, u32 *field, u32 *source);
 
+// Before the setter stores the field, it tests two busy bits. Master 1
+// watches bits 2 and 3. Every other master watches bits 0 and 1. Both
+// bits set refuses the clock. One bit set is still accepted. The timing
+// switch then replaces the pair, so this test is not the stored field.
+// This does not program the clock.
+bool clockBusy(u32 master, u32 flags);
+
 // Bytes copied out of the data words of a read. The first word skips
 // its low byte and supplies the next three, low to high. Each later word
 // supplies four bytes, low byte first. count is 1..kChunkCap. One word

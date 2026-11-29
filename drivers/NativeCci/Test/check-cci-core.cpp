@@ -339,6 +339,20 @@ int main()
                && !cci::clockField(100u, 0u, 0, &source)
                && !cci::clockField(100u, 0u, &field, 0),
            "the camera-I2C clock accepts 100, 400, and 1000");
+    expect(cci::clockBusy(0u, 0x3u)
+               && !cci::clockBusy(0u, 0x1u)
+               && !cci::clockBusy(0u, 0x2u)
+               && !cci::clockBusy(0u, 0u)
+               && cci::clockBusy(1u, 0xcu)
+               && !cci::clockBusy(1u, 0x4u)
+               && !cci::clockBusy(1u, 0x8u)
+               && !cci::clockBusy(1u, 0x3u)
+               && cci::clockBusy(2u, 0x3u)
+               && !cci::clockBusy(2u, 0xcu)
+               && cci::clockBusy(9u, 0xffffffffu)
+               && cci::clockBusy(10u, 0x3u)
+               && !cci::clockBusy(10u, 0x1u),
+           "master 1 is busy when bits 2 and 3 are both set");
     {
         cci::u32 dataWords[3] = {0xaabbccddu, 0x11223344u, 0x55667788u};
         unsigned char got[8] = {};

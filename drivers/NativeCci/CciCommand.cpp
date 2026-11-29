@@ -426,6 +426,13 @@ bool clockField(u32 timing, u32 master, u32 *field, u32 *source)
     return true;
 }
 
+bool clockBusy(u32 master, u32 flags)
+{
+    u32 shift = master == 1u ? 2u : 0u;
+    u32 mask = 3u << shift;
+    return (flags & mask) == mask;
+}
+
 bool unpackRead(const u32 *words, u32 nwords, u32 count, unsigned char *out)
 {
     if (!words || !out || count == 0u || count > kChunkCap) {

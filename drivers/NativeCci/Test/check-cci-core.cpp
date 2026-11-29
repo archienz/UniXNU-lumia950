@@ -315,6 +315,16 @@ int main()
                && !cci::chunkPass(1u, 0x10000u, 1u, &limit, &next, &took)
                && !cci::chunkPass(1u, 1u, 1u, 0, &next, &took),
            "a long chunk raises the payload limit from 10 to 11");
+    expect(cci::type4AppendAccepts(1u, 1u)
+               && cci::type4AppendAccepts(2u, 0xffffffffu)
+               && cci::type4AppendAccepts(3u, 1u)
+               && cci::type4AppendAccepts(0u, 1u)
+               && cci::type4AppendAccepts(0u, 10u)
+               && !cci::type4AppendAccepts(0u, 11u)
+               && !cci::type4AppendAccepts(1u, 0u)
+               && !cci::type4AppendAccepts(0u, 0u)
+               && !cci::type4AppendAccepts(0x100u, 1u),
+           "a type-4 append allows a zero start only through 10 bytes");
     {
         cci::u32 dataWords[3] = {0xaabbccddu, 0x11223344u, 0x55667788u};
         unsigned char got[8] = {};

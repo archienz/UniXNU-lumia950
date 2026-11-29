@@ -170,6 +170,13 @@ bool splitCovers(u32 span, u32 length);
 bool chunkPass(u32 start, u32 length, u32 longChunk,
                u32 *limitOut, u32 *nextStart, u32 *taken);
 
+// The operation that follows the payload with one type-4 command.
+// start is the byte the filler stored. A start of 0 accepts a length
+// of 1 through kChunkFactor. Any other start accepts a length of at
+// least 1 and does not apply that cap. The type-4 value is the caller's
+// and is packed by packType4. This does not queue the command.
+bool type4AppendAccepts(u32 start, u32 length);
+
 // Bytes copied out of the data words of a read. The first word skips
 // its low byte and supplies the next three, low to high. Each later word
 // supplies four bytes, low byte first. count is 1..kChunkCap. One word

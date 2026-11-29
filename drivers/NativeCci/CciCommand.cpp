@@ -387,6 +387,17 @@ bool chunkPass(u32 start, u32 length, u32 longChunk,
     return true;
 }
 
+bool type4AppendAccepts(u32 start, u32 length)
+{
+    if (start > 0xffu || length < 1u) {
+        return false;
+    }
+    if (start == 0u && length > kChunkFactor) {
+        return false;
+    }
+    return true;
+}
+
 bool unpackRead(const u32 *words, u32 nwords, u32 count, unsigned char *out)
 {
     if (!words || !out || count == 0u || count > kChunkCap) {

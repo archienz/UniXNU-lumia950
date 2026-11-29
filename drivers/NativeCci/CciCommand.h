@@ -665,6 +665,11 @@ bool powerControlIrqlWord(u32 irql, u32 block, u32 *stored);
 // choice. It does not send the request and does not change power.
 bool powerControlSendAccepts(u32 status);
 
+// A negative send frees the block with the power pool tag powp. A
+// nonnegative result does not free. This records the block and the tag.
+// It does not free memory and does not send the request.
+bool powerControlSendFrees(u32 status, u32 block, u32 *freed, u32 *tag);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

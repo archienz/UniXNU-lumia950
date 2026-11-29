@@ -736,6 +736,16 @@ bool powerControlSendAccepts(u32 status)
     return status < 0x80000000u;
 }
 
+bool powerControlSendFrees(u32 status, u32 block, u32 *freed, u32 *tag)
+{
+    if (status < 0x80000000u || !block || !freed || !tag) {
+        return false;
+    }
+    *freed = block;
+    *tag = kPowerPoolTag;
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

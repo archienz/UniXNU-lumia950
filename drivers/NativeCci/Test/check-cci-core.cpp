@@ -832,6 +832,14 @@ int main()
                && !cci::powerControlSendAccepts(0xc0000001u)
                && !cci::powerControlSendAccepts(0xffffffffu),
            "a camera power-control send continues when the result is nonnegative");
+    cci::u32 freed = 7u;
+    cci::u32 freeTag = 7u;
+    expect(cci::powerControlSendFrees(0xc0000001u, 0x20u, &freed, &freeTag)
+               && freed == 0x20u && freeTag == cci::kPowerPoolTag
+               && !cci::powerControlSendFrees(0u, 0x20u, &freed, &freeTag)
+               && freed == 0x20u && freeTag == cci::kPowerPoolTag
+               && !cci::powerControlSendFrees(0x80000000u, 0u, &freed, &freeTag),
+           "a negative camera power-control send frees the block with the powp tag");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

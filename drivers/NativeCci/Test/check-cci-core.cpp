@@ -1790,6 +1790,8 @@ int main()
                && !cci::cciCallFollowPositiveBelow(0u, 0xffffffffu)
                && !cci::cciCallFollowPositiveBelow(1u, 0x80000000u),
            "after that positive CCI copy the loop continues while the count is below the loaded word");
+    expect(cci::cciCallFollowPositiveReturns(),
+           "after that CCI compare the path returns");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

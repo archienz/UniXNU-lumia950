@@ -1658,6 +1658,11 @@ u32 cciCallLimitJoinSignByte(u32 byte)
     return low;
 }
 
+bool cciCallLimitJoinByteSkips(u32 value)
+{
+    return value == 0;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -41,11 +41,13 @@ boot route, register maps, driver rungs, and checks.
 
 ## Difference from upstream
 
-Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9`. This fork's `main` is ahead of that revision and is not behind it.
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 137 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
 
-- <mark><strong>Fork links a kernel and the drivers above. Upstream stops at the skeleton.</strong></mark>
-- <mark><strong>Storage driver is built and is not in the kernel link.</strong></mark> This kernel has no block-storage class for it. Latest measured image is revision <code>f8df13e</code>. The phone has not loaded it. <code>example = true</code> remains.
-- <mark><strong>BLSP1 and BLSP2 are both in the measured kernel.</strong></mark> They are the two serial DMA nodes. Neither one moves a byte yet.
+- <mark><strong>Upstream builds the eMMC, GPU, and display archives and force-loads only the legacy display stub.</strong></mark> `CONFIG_XNU_NATIVE_SDHCI`, `CONFIG_XNU_NATIVE_ADRENO418`, and `CONFIG_XNU_NATIVE_MDSS` are `y` there. The kernel patch on that revision has no Lumia `IONameMatch` for those blocks.
+- <mark><strong>This fork's measured kernel is run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.</strong></mark> `nm` shows the identity readers. The phone has not loaded that file. <code>example = true</code> remains on both trees, so the build driver still refuses a boot image.
+- <mark><strong>Readers added here identify the block and stop.</strong></mark> USB and its DMA carry packets once the link is up. Touch I2C is the bus to the Synaptics controller. The loudspeaker bus is the codec's control port. The PMIC arbiter is the path to the rails and the fuel gauge. Crypto, SLIMbus, the CSI decoder, and IPA are the cipher engine, the audio link, the raw-frame decoder, and the packet accelerator. BLSP1 and BLSP2 are the two serial DMA engines. JPEG compresses a frame. The resize block scales one. Camera I2C is the bus for exposure, gain, and mode. The same image also identifies the GIC distributor, the PRNG, the CoreSight ETF and TPDM, the JTAG fuse, the memory timer, and the cache-interconnect power sequencer. Display publishes no framebuffer. The GPU has no microcode and no service.
+- <mark><strong>Storage stays out of this fork's kernel link.</strong></mark> `NativeSdhci` is still built. This kernel has no `IOBlockStorageDevice`, so `CONFIG_XNU_NATIVE_SDHCI` is `n` here.
+- <mark><strong>Camera I2C command packing is host-only on this fork, 77 checks.</strong></mark> It names the Windows service operations, the record selector, the service reference count, and the length check that runs before the I2C clock would be programmed. `CciCommand.cpp` is not in the measured image. The kernel reader still only reads the CCI generation at offset 0.
 
 ## The boot route
 

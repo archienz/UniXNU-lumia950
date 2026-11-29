@@ -778,6 +778,10 @@ int main()
                && !cci::powerControlInputSized(0x15u)
                && !cci::powerControlInputSized(0xffffffffu),
            "a camera power-control input must be 20 bytes");
+    expect(cci::powerControlWordClear(0u)
+               && !cci::powerControlWordClear(1u)
+               && !cci::powerControlWordClear(0xffffffffu),
+           "a camera power-control request word must be clear");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

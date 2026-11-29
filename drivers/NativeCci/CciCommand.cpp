@@ -678,6 +678,11 @@ bool powerControlInputSized(u32 size)
     return size == 0x14u;
 }
 
+bool powerControlWordClear(u32 word)
+{
+    return word == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

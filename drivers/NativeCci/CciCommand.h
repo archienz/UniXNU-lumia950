@@ -818,6 +818,12 @@ bool cciCallMissingStores(u32 stored);
 // It does not load the byte.
 bool cciCallByteSkips(u32 value);
 
+// On a zero byte, the compare continues when the later word is at
+// least the sum of the earlier word and the added word. A smaller
+// word stops. The sum wraps. This records the compare. It does not
+// load the words.
+bool cciCallSumContinues(u32 later, u32 earlier, u32 added);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

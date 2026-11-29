@@ -1021,6 +1021,13 @@ int main()
                && cci::cciCallByteSkips(0xffu)
                && !cci::cciCallByteSkips(0u),
            "a nonzero CCI byte skips the next compare");
+    expect(cci::cciCallSumContinues(5u, 3u, 2u)
+               && cci::cciCallSumContinues(6u, 3u, 2u)
+               && cci::cciCallSumContinues(0u, 0u, 0u)
+               && cci::cciCallSumContinues(0xffffffffu, 1u, 0xffffffffu)
+               && !cci::cciCallSumContinues(4u, 3u, 2u)
+               && !cci::cciCallSumContinues(0u, 0u, 1u),
+           "a zero CCI byte continues when the later word covers the sum");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -293,6 +293,28 @@ int main()
                && !cci::splitCovers(5u, 8u)
                && !cci::splitCovers(9u, 0x10000u),
            "the split budget counts groups of 3, times 10, plus 3 or 7");
+    cci::u32 limit = 7u;
+    cci::u32 next = 7u;
+    cci::u32 took = 7u;
+    expect(cci::chunkPass(1u, 9u, 1u, &limit, &next, &took)
+               && limit == 10u && next == 1u && took == 9u
+               && cci::chunkPass(1u, 10u, 1u, &limit, &next, &took)
+               && limit == 11u && next == 0u && took == 10u
+               && cci::chunkPass(1u, 10u, 2u, &limit, &next, &took)
+               && limit == 11u && next == 0u && took == 10u
+               && cci::chunkPass(2u, 20u, 1u, &limit, &next, &took)
+               && limit == 11u && next == 0u && took == 9u
+               && cci::chunkPass(1u, 20u, 0u, &limit, &next, &took)
+               && limit == 10u && next == 1u && took == 9u
+               && cci::chunkPass(0u, 20u, 1u, &limit, &next, &took)
+               && limit == 11u && next == 0u && took == 11u
+               && cci::chunkPass(2u, 8u, 1u, &limit, &next, &took)
+               && limit == 10u && next == 2u && took == 8u
+               && !cci::chunkPass(3u, 1u, 1u, &limit, &next, &took)
+               && limit == 0u && next == 0u && took == 0u
+               && !cci::chunkPass(1u, 0x10000u, 1u, &limit, &next, &took)
+               && !cci::chunkPass(1u, 1u, 1u, 0, &next, &took),
+           "a long chunk raises the payload limit from 10 to 11");
     cci::u32 taken = 99u;
     expect(cci::kChunkCap == 15u
                && cci::clampChunk(1u, 1u, &taken) && taken == 1u

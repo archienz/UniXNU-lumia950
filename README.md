@@ -235,7 +235,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,spm@f9065000` is present. The image is not loaded. Host checks: 25 |
 | JPEG codec | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,jpeg@fda1c000` is present. The image is not loaded. Host checks: 23 |
 | Camera post-processor | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cpp@fda04000` is present. The image is not loaded. Host checks: 29 |
-| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 63 |
+| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 64 |
 | BLSP1 BAM | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,sps-dma@f9904000` is present. The image is not loaded. Host checks: 34 |
 | XNU kernel | Latest linked image is revision `f8df13e`, [run 46205318505](https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505). sha256 `bf813473…`, 56,385,536 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeBlsp1Bam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 28, `NativeJpeg` 28, `NativeCpp` 28, `NativeCci` 28, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
@@ -272,7 +272,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW core logic (25 checks) | same runner: the nineteenth block compiles and runs `check-saw-core` | all pass on the host. The validate job does not run this test |
 | JPEG codec core logic (23 checks) | same runner: the twentieth block compiles and runs `check-jpeg-core` | all pass on the host. The validate job does not run this test |
 | Camera post-processor core logic (29 checks) | same runner: the twenty-first block compiles and runs `check-cpp-core` | all pass on the host. The validate job does not run this test |
-| Camera I2C core logic (63 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
+| Camera I2C core logic (64 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
 | BLSP1 BAM core logic (34 checks) | same runner: the twenty-third block compiles and runs `check-bam1-core` | all pass on the host. The validate job does not run this test |
 | USB BAM core logic (35 checks) | same runner: the twenty-fourth block compiles and runs `check-usb-bam-core` | all pass on the host. The validate job does not run this test |
 | ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 31 mutants are rejected |
@@ -1492,7 +1492,13 @@ multiplies by 10. A remainder of 1 adds 3. A remainder of 2 adds 7. A span
 of 6 budgets 10. A span of 5 budgets 7. A span of 4 budgets 3. The try
 accepts a halfword length that this budget covers. A second try repeats the
 same arithmetic on a prepared value. The subtract is unsigned. The host
-records the budget and does not split the transfer. Flag bit 0x800 replaces the index from an 8-byte record. The
+records the budget and does not split the transfer. The payload limit inside
+the write is 10. A start plus a length above 10 raises that pass to 11
+when the setup has marked a long chunk, and the next pass uses a start of
+0. A start of 1 then copies 10 bytes. Without the mark the limit stays 10,
+and a start of 1 copies 9. This raise is separate from the split budget.
+The host records the limit and the byte count. It does not copy the payload.
+Flag bit 0x800 replaces the index from an 8-byte record. The
 length then has to be 0, 1, or 2. The record's dword at offset 4 is the
 type-4 value, and a zero there is stored as 1. Flag bit 0x800 then
 divides that stored value by 10. The quotient is what the type-4 packer
@@ -1528,7 +1534,7 @@ The image is not loaded. The reader does not write `CCI_RESET_CMD` and
 does not toggle GPIO 17, 18, 19, or 20. `NativeCpp`, `NativeJpeg`,
 `NativeSaw`, and the earlier linked readers are still 28 in that file.
 The older image from run 46202910547 shows `NativeCci` 0.
-Host checks: 63.
+Host checks: 64.
 
 ## The first serial-bus DMA engine
 

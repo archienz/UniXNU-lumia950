@@ -161,6 +161,15 @@ bool chunkSplits(u32 start, u32 length);
 u32 splitBudget(u32 span);
 bool splitCovers(u32 span, u32 length);
 
+// The payload limit starts at kChunkFactor. A start plus a length above
+// that limit raises this pass to kChunkThreshold when longChunk is set,
+// and the next pass then uses start 0. longChunk is the setup mark, not
+// the split decision. taken is the bytes this pass can copy: the smaller
+// of the length and the gap from start to the limit. start is 0, 1, or 2.
+// This does not copy the payload and does not submit a queue.
+bool chunkPass(u32 start, u32 length, u32 longChunk,
+               u32 *limitOut, u32 *nextStart, u32 *taken);
+
 // Flag bit 0x800 calls this before the payload builder. length must be 0, 1,
 // or 2. records holds recordCount blocks of 8 bytes. The first block's
 // halfword is the index. Its dword at offset 4 is the type-4 value, and a

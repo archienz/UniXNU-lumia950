@@ -359,6 +359,34 @@ bool splitCovers(u32 span, u32 length)
     return splitBudget(span) >= length;
 }
 
+bool chunkPass(u32 start, u32 length, u32 longChunk,
+               u32 *limitOut, u32 *nextStart, u32 *taken)
+{
+    if (limitOut) {
+        *limitOut = 0u;
+    }
+    if (nextStart) {
+        *nextStart = 0u;
+    }
+    if (taken) {
+        *taken = 0u;
+    }
+    if (!limitOut || !nextStart || !taken || start > 2u || length > 0xffffu) {
+        return false;
+    }
+    u32 limit = kChunkFactor;
+    u32 next = start;
+    if (start + length > kChunkFactor && longChunk != 0u) {
+        limit = kChunkThreshold;
+        next = 0u;
+    }
+    u32 room = limit - start;
+    *limitOut = limit;
+    *nextStart = next;
+    *taken = length < room ? length : room;
+    return true;
+}
+
 namespace {
 
 void zeroShort(u32 *index, u32 *type4, u32 *count)

@@ -64,6 +64,18 @@ bool packChunk(u32 length, u32 *word)
     return true;
 }
 
+bool clampChunk(u32 start, u32 length, u32 *taken)
+{
+    if (taken) {
+        *taken = 0u;
+    }
+    if (!taken || start < 1u || start > 2u || length < 1u || length > 0xffffu) {
+        return false;
+    }
+    *taken = length > kChunkCap ? kChunkCap : length;
+    return true;
+}
+
 bool packSelect4(u32 field, u32 *word)
 {
     if (!ready(word)) {

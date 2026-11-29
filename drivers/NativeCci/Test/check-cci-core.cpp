@@ -216,6 +216,19 @@ int main()
                && !cci::chunkSplits(3u, 9u)
                && !cci::chunkSplits(1u, 0x10000u),
            "a start plus a length above 11 takes the camera-I2C split");
+    cci::u32 taken = 99u;
+    expect(cci::kChunkCap == 15u
+               && cci::clampChunk(1u, 1u, &taken) && taken == 1u
+               && cci::clampChunk(2u, 15u, &taken) && taken == 15u
+               && cci::clampChunk(1u, 16u, &taken) && taken == 15u
+               && cci::clampChunk(2u, 0xffffu, &taken) && taken == 15u
+               && cci::packChunk(taken, &word) && word == 0xfau
+               && !cci::clampChunk(0u, 10u, &taken) && taken == 0u
+               && !cci::clampChunk(3u, 10u, &taken)
+               && !cci::clampChunk(1u, 0u, &taken)
+               && !cci::clampChunk(1u, 0x10000u, &taken)
+               && !cci::clampChunk(1u, 8u, 0),
+           "a camera-I2C chunk takes at most 15 bytes of the length");
     {
         cci::u32 words[3] = {1u, 1u, 1u};
         cci::u32 nwords = 7u;

@@ -32,6 +32,13 @@ bool packFixed(u32 code, u32 *word);
 // Chunk word. The low four bits are 0xA. length is 1..65535.
 bool packChunk(u32 length, u32 *word);
 
+// The transfer that queues word 6, a payload, one chunk, and word 7
+// requires a start of 1 or 2 and a length of at least 1. Each chunk takes
+// at most kChunkCap bytes of that length. The platform can still reject
+// the chunk after this clamp. This does not submit a queue.
+constexpr u32 kChunkCap = 15u;
+bool clampChunk(u32 start, u32 length, u32 *taken);
+
 // Low two bits of field land in bits 4..5. The low bits of the word are 4.
 bool packSelect4(u32 field, u32 *word);
 

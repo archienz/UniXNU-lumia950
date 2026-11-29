@@ -693,6 +693,16 @@ bool powerControlPointerPresent(u32 pointer)
     return pointer != 0u;
 }
 
+bool powerControlFreesPointer(u32 pointer, u32 *block, u32 *tag)
+{
+    if (!pointer || !block || !tag) {
+        return false;
+    }
+    *block = pointer;
+    *tag = kPowerPoolTag;
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

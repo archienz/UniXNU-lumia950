@@ -792,6 +792,16 @@ int main()
                && cci::powerControlPointerPresent(0xffffffffu)
                && !cci::powerControlPointerPresent(0u),
            "a present camera power-control pointer takes the call");
+    cci::u32 block = 9u;
+    cci::u32 tag = 9u;
+    expect(cci::kPowerPoolTag == 0x70776f70u
+               && cci::powerControlFreesPointer(0x20u, &block, &tag)
+               && block == 0x20u && tag == cci::kPowerPoolTag
+               && !cci::powerControlFreesPointer(0u, &block, &tag)
+               && block == 0x20u && tag == cci::kPowerPoolTag
+               && !cci::powerControlFreesPointer(1u, 0, &tag)
+               && !cci::powerControlFreesPointer(1u, &block, 0),
+           "a present camera power-control pointer is freed with the powp tag");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

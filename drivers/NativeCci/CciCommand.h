@@ -631,6 +631,13 @@ bool powerControlWordTwo(u32 word);
 // choice. It does not make the call and does not change power.
 bool powerControlPointerPresent(u32 pointer);
 
+// When that pointer is present, the callback frees the block with the
+// power pool tag powp, 0x70776f70. A null pointer does not free. This
+// records the block and the tag. It does not free memory and does not
+// change power.
+constexpr u32 kPowerPoolTag = 0x70776f70u;
+bool powerControlFreesPointer(u32 pointer, u32 *block, u32 *tag);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

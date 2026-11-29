@@ -1161,6 +1161,11 @@ int main()
                && !cci::cciCallNonzeroPasses(4u, 5u, 7u, 7u)
                && !cci::cciCallNonzeroPasses(5u, 5u, 6u, 7u),
            "the covering nonzero CCI call passes the object and the third argument");
+    expect(cci::cciCallNonzeroWordSkips(0u)
+               && !cci::cciCallNonzeroWordSkips(1u)
+               && !cci::cciCallNonzeroWordSkips(2u)
+               && !cci::cciCallNonzeroWordSkips(0xffffffffu),
+           "a zero word through the third CCI argument skips");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

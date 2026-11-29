@@ -1039,6 +1039,11 @@ bool cciCallNonzeroPasses(u32 first, u32 object, u32 second, u32 third)
     return first == object && second == third;
 }
 
+bool cciCallNonzeroWordSkips(u32 word)
+{
+    return word == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

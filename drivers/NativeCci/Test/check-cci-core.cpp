@@ -1773,6 +1773,13 @@ int main()
                && !cci::cciCallFollowPositiveCountByte(0x100u, 0x100u)
                && !cci::cciCallFollowPositiveCountByte(0u, 1u),
            "after that positive CCI growth the count keeps the low eight bits");
+    expect(cci::cciCallFollowPositiveIndex(0u, 0u)
+               && cci::cciCallFollowPositiveIndex(1u, 1u)
+               && cci::cciCallFollowPositiveIndex(0xffu, 0xffu)
+               && !cci::cciCallFollowPositiveIndex(1u, 0u)
+               && !cci::cciCallFollowPositiveIndex(0u, 1u)
+               && !cci::cciCallFollowPositiveIndex(0x100u, 0xffu),
+           "after that positive CCI growth that byte is copied to the index");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

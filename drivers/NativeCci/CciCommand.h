@@ -785,6 +785,10 @@ bool cciPositiveStores(u32 six, u32 one);
 // It does not store.
 bool cciPositiveClears(u32 value);
 
+// Before that compare, the positive path stores 0 in both words.
+// This records those zeros. It does not store.
+bool cciPositiveClearsPair(u32 first, u32 second);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

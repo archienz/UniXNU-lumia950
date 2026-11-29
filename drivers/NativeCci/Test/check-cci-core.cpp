@@ -327,6 +327,20 @@ int main()
                && !cci::byteSlot(1u, 1u, 1u, 0u, 0, &byteClears)
                && !cci::byteSlot(1u, 1u, 1u, 0u, &byteSlotIndex, 0),
            "code 0x23202b clears one of four slots for a byte below 4");
+    expect(cci::kServiceRequestCode == 0x23203bu
+               && cci::serviceCode(cci::kServiceRequestCode, &kind) && kind == cci::kServiceRequestOp
+               && cci::serviceCode(0x23203au, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x23203cu, &kind) && kind == cci::kServiceUnclassified
+               && cci::requestReady(1u, 1u, 1u, 0u, 0u)
+               && cci::requestReady(2u, 3u, 0xffffffffu, 0u, 0u)
+               && !cci::requestReady(0u, 1u, 1u, 0u, 0u)
+               && !cci::requestReady(1u, 0u, 1u, 0u, 0u)
+               && !cci::requestReady(1u, 1u, 0u, 0u, 0u)
+               && !cci::requestReady(1u, 1u, 1u, 1u, 0u)
+               && !cci::requestReady(1u, 1u, 1u, 0xffu, 0u)
+               && !cci::requestReady(1u, 1u, 1u, 0u, 1u)
+               && !cci::requestReady(1u, 1u, 1u, 0u, 0x20u),
+           "code 0x23203b accepts a request only when the record is open and the wait finished");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

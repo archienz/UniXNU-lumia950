@@ -68,8 +68,8 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // 121 codes in the span, 92 do the same. kServiceFailCode returns
 // failure without starting a transfer. The named codes are the read,
 // the write, the two step walks, the type-4 append, the length
-// check, the record wait, the table index, the 8-byte length, and
-// the byte slot. Any other code in the span is unclassified: some are empty
+// check, the record wait, the table index, the 8-byte length, the
+// byte slot, and the request gate. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -84,6 +84,7 @@ constexpr u32 kServiceWaitCode = 0x23204fu;
 constexpr u32 kServiceIndexCode = 0x232047u;
 constexpr u32 kServiceEightCode = 0x232027u;
 constexpr u32 kServiceByteCode = 0x23202bu;
+constexpr u32 kServiceRequestCode = 0x23203bu;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -98,6 +99,7 @@ constexpr u32 kServiceWaitOp = 9u;
 constexpr u32 kServiceIndexOp = 10u;
 constexpr u32 kServiceEightOp = 11u;
 constexpr u32 kServiceByteOp = 12u;
+constexpr u32 kServiceRequestOp = 13u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -175,6 +177,17 @@ bool eightAccepts(u32 transferPresent, u32 objectPresent, u32 savedPresent,
 constexpr u32 kByteSlots = 4u;
 bool byteSlot(u32 transferPresent, u32 objectPresent, u32 savedPresent,
               u32 byte, u32 *slot, u32 *clears);
+
+// Code 0x23203b decides whether one camera-I2C request may be handed
+// to the worker that builds the command list. A missing transfer is
+// refused. A missing opened record is refused. A request word of 0 is
+// refused. busy is 0 when the busy flag is clear and any other value
+// when that flag is set. A set flag is refused. waitResult is the
+// status from the wait that still runs after the flag is clear. Only
+// 0 is accepted. This records the decision. It does not wait, take the
+// lock, copy the record, or start the transfer.
+bool requestReady(u32 transferPresent, u32 recordPresent, u32 request,
+                  u32 busy, u32 waitResult);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

@@ -130,6 +130,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceEightOp;
     } else if (code == kServiceByteCode) {
         *kind = kServiceByteOp;
+    } else if (code == kServiceRequestCode) {
+        *kind = kServiceRequestOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -248,6 +250,13 @@ bool byteSlot(u32 transferPresent, u32 objectPresent, u32 savedPresent,
         *clears = 1u;
     }
     return true;
+}
+
+bool requestReady(u32 transferPresent, u32 recordPresent, u32 request,
+                  u32 busy, u32 waitResult)
+{
+    return transferPresent != 0u && recordPresent != 0u && request != 0u
+        && busy == 0u && waitResult == 0u;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

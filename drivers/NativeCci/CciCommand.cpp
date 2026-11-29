@@ -766,6 +766,11 @@ bool powerControlWaitSeesOne(u32 word)
     return word == 1u;
 }
 
+bool powerControlWaitStalls(u32 microseconds)
+{
+    return microseconds == 20u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

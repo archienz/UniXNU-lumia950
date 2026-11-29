@@ -690,6 +690,10 @@ bool powerControlWaitContinues(u32 iteration);
 // not wait and does not send the request.
 bool powerControlWaitSeesOne(u32 word);
 
+// Each pass of that wait asks for a 20-microsecond stall. This records
+// the length. It does not stall and does not send the request.
+bool powerControlWaitStalls(u32 microseconds);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

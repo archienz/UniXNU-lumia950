@@ -865,6 +865,12 @@ int main()
                && !cci::powerControlWaitSeesOne(3u)
                && !cci::powerControlWaitSeesOne(0xffffffffu),
            "a camera power-control wait continues only while the value is 1");
+    expect(cci::powerControlWaitStalls(20u)
+               && !cci::powerControlWaitStalls(0u)
+               && !cci::powerControlWaitStalls(19u)
+               && !cci::powerControlWaitStalls(21u)
+               && !cci::powerControlWaitStalls(0xffffffffu),
+           "a camera power-control wait stalls for 20 microseconds");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

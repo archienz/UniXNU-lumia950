@@ -518,6 +518,17 @@ bool traceMatchAll(u32 eventLow, u32 eventHigh, u32 maskLow, u32 maskHigh);
 // does not start a transfer.
 bool traceRegisterNeeded(u32 low, u32 high);
 
+// When the platform writes a trace event, a missing message is
+// reported as the word NULL. The length of that word, counting the
+// terminating zero, is 5. A present message keeps the caller's text,
+// and the length is the measured length plus the terminating zero.
+// This records the choice. It does not write the event and does not
+// start a transfer.
+constexpr u32 kTraceMissingLength = 5u;
+constexpr u32 kTraceMessageMissing = 1u;
+constexpr u32 kTraceMessagePresent = 2u;
+bool traceMessage(u32 present, u32 measured, u32 *kind, u32 *length);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

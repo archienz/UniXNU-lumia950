@@ -588,6 +588,27 @@ bool traceRegisterNeeded(u32 low, u32 high)
     return (low | high) == 0u;
 }
 
+bool traceMessage(u32 present, u32 measured, u32 *kind, u32 *length)
+{
+    if (kind) {
+        *kind = 0u;
+    }
+    if (length) {
+        *length = 0u;
+    }
+    if (!kind || !length) {
+        return false;
+    }
+    if (present == 0u) {
+        *kind = kTraceMessageMissing;
+        *length = kTraceMissingLength;
+        return true;
+    }
+    *kind = kTraceMessagePresent;
+    *length = measured + 1u;
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

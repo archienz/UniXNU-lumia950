@@ -691,6 +691,20 @@ int main()
                && !cci::traceRegisterNeeded(0xffffffffu, 0u)
                && !cci::traceRegisterNeeded(0u, 0xffffffffu),
            "the camera platform registers its trace provider only when the handle is empty");
+    cci::u32 messageKind = 7u;
+    cci::u32 messageLength = 7u;
+    expect(cci::kTraceMissingLength == 5u
+               && cci::traceMessage(0u, 99u, &messageKind, &messageLength)
+               && messageKind == cci::kTraceMessageMissing && messageLength == 5u
+               && cci::traceMessage(1u, 0u, &messageKind, &messageLength)
+               && messageKind == cci::kTraceMessagePresent && messageLength == 1u
+               && cci::traceMessage(1u, 4u, &messageKind, &messageLength)
+               && messageKind == cci::kTraceMessagePresent && messageLength == 5u
+               && cci::traceMessage(4u, 11u, &messageKind, &messageLength)
+               && messageLength == 12u
+               && !cci::traceMessage(0u, 0u, 0, &messageLength)
+               && !cci::traceMessage(1u, 1u, &messageKind, 0),
+           "a missing camera trace message is reported as the word NULL");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

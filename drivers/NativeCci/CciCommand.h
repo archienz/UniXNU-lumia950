@@ -1067,6 +1067,11 @@ bool cciCallStoreBarrier();
 // that store. It does not make the call.
 bool cciCallStoresSecond(u32 stored, u32 second);
 
+// The following function runs a system barrier before the second
+// argument is stored through the object. This records that barrier.
+// It does not store the word.
+bool cciCallStoreBarrierAgain();
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

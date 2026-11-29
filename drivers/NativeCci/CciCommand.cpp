@@ -1204,6 +1204,11 @@ bool cciCallStoresSecond(u32 stored, u32 second)
     return stored == second;
 }
 
+bool cciCallStoreBarrierAgain()
+{
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

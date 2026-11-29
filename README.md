@@ -235,7 +235,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,spm@f9065000` is present. The image is not loaded. Host checks: 25 |
 | JPEG codec | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,jpeg@fda1c000` is present. The image is not loaded. Host checks: 23 |
 | Camera post-processor | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cpp@fda04000` is present. The image is not loaded. Host checks: 29 |
-| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 40 |
+| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 48 |
 | BLSP1 BAM | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,sps-dma@f9904000` is present. The image is not loaded. Host checks: 34 |
 | XNU kernel | Latest linked image is revision `f8df13e`, [run 46205318505](https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505). sha256 `bf813473…`, 56,385,536 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeBlsp1Bam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 28, `NativeJpeg` 28, `NativeCpp` 28, `NativeCci` 28, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
@@ -272,7 +272,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW core logic (25 checks) | same runner: the nineteenth block compiles and runs `check-saw-core` | all pass on the host. The validate job does not run this test |
 | JPEG codec core logic (23 checks) | same runner: the twentieth block compiles and runs `check-jpeg-core` | all pass on the host. The validate job does not run this test |
 | Camera post-processor core logic (29 checks) | same runner: the twenty-first block compiles and runs `check-cpp-core` | all pass on the host. The validate job does not run this test |
-| Camera I2C core logic (40 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
+| Camera I2C core logic (48 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
 | BLSP1 BAM core logic (34 checks) | same runner: the twenty-third block compiles and runs `check-bam1-core` | all pass on the host. The validate job does not run this test |
 | USB BAM core logic (35 checks) | same runner: the twenty-fourth block compiles and runs `check-usb-bam-core` | all pass on the host. The validate job does not run this test |
 | ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 31 mutants are rejected |
@@ -520,6 +520,7 @@ lumia950/
     CciCore.{h,cpp}                 threshold 0x10020000; zero is the older generation; all ones stops
     SensorId.{h,cpp}                host-only SMIA address and module id; not in the kernel archive
     CciStatus.{h,cpp}               host-only one-hot status names; not in the kernel archive
+    CciCommand.{h,cpp}              host-only command words; not in the kernel archive
     NativeCci.{h,cpp}               IOKit driver: read the version, do not write CCI_RESET_CMD
     Info.plist                      match string `qcom,cci@fda0c000`; not a kernel-table row
     Test/check-cci-core.cpp         host test for the core
@@ -1429,6 +1430,16 @@ is one bit. `1` is master 0 read-done. `0x08000000` is a NACK on master 0
 queue 0. `0x01000000` is reset-done. Zero, all ones, and any mix of bits
 are not names. `CciStatus.cpp` is host-only and is not in the archive.
 
+The same builder stores one 32-bit word for each step of a transfer and
+hands the word to a callback. The step whose type field is 1 keeps bit 0
+set, drops bit 0 of the second byte, places bits 1..7 of that byte in bits
+4..10, and places the low two bits of the first byte in bits 18..19. The
+caller in `CCI.c` then queues the word 6, a payload, a chunk word whose low
+four bits are `0xA`, and the word 7. `CciCommand.cpp` reproduces those
+words on the host. It does not submit the queue, and the register that
+would receive the word is not in this driver. `scripts/build-arm-driver.py`
+does not compile it.
+
 The archive is listed in `board.toml`. The force-load line includes
 `libNativeCci.a`, and the kernel table matches `qcom,cci@fda0c000`.
 Kernel run 46203766144 built revision `fefedf3`. `nm` of that image shows
@@ -1438,7 +1449,7 @@ The image is not loaded. The reader does not write `CCI_RESET_CMD` and
 does not toggle GPIO 17, 18, 19, or 20. `NativeCpp`, `NativeJpeg`,
 `NativeSaw`, and the earlier linked readers are still 28 in that file.
 The older image from run 46202910547 shows `NativeCci` 0.
-Host checks: 40.
+Host checks: 48.
 
 ## The first serial-bus DMA engine
 

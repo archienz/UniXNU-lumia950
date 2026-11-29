@@ -4,11 +4,13 @@
 //       drivers/NativeCci/Test/check-cci-core.cpp
 //       drivers/NativeCci/CciCore.cpp
 //       drivers/NativeCci/SensorId.cpp
-//       drivers/NativeCci/CciStatus.cpp -o build/check-cci-core
+//       drivers/NativeCci/CciStatus.cpp
+//       drivers/NativeCci/CciCommand.cpp -o build/check-cci-core
 //   ./build/check-cci-core
 #include <cstdio>
 #include <cstring>
 
+#include "CciCommand.h"
 #include "CciCore.h"
 #include "CciStatus.h"
 #include "SensorId.h"
@@ -137,6 +139,59 @@ int main()
                && !cci::i2cStatus(0x8000u, &statusName),
            "two bits, or a bit the platform does not name, stay unnamed");
     expect(!cci::i2cStatus(0x1u, 0), "a null status name pointer is refused");
+
+    cci::u32 word = 99u;
+    expect(cci::packType1(1u, 0x11u, &word) && word == 0x40081u
+               && cci::packType1(0u, 1u, &word) && word == 1u
+               && cci::packType1(0u, 0xffu, &word) && word == 0x7f1u
+               && cci::packType1(4u, 0xffu, &word) && word == 0x7f1u
+               && cci::packType1(3u, 0xffu, &word) && word == 0xc07f1u
+               && !cci::packType1(0x100u, 0u, &word) && word == 0u
+               && !cci::packType1(0u, 0u, 0),
+           "a type-1 command keeps two bytes and drops bit 0 of the second");
+    expect(cci::packType0x20(0u, &word) && word == 1u
+               && cci::packType0x20(1u, &word) && word == 0x11u
+               && cci::packType0x20(2u, &word) && word == 0x21u
+               && cci::packType0x20(3u, &word) && word == 0x31u
+               && cci::packType0x20(4u, &word) && word == 1u
+               && !cci::packType0x20(0u, 0),
+           "a type-0x20 command keeps the low two bits");
+    expect(cci::packType0x100(0u, 0u, &word) && word == 0x16u
+               && cci::packType0x100(0u, 1u, &word) && word == 0x1016u
+               && cci::packType0x100(1u, 1u, &word) && word == 0x2026u
+               && cci::packType0x100(4u, 1u, &word) && word == 0x10106u
+               && !cci::packType0x100(5u, 0u, &word) && word == 0u
+               && !cci::packType0x100(0u, 2u, &word) && word == 0u
+               && !cci::packType0x100(0u, 0u, 0),
+           "a type-0x100 command sets bits 1 and 2 and clears bits 0 and 3");
+    expect(cci::packFixed(5u, &word) && word == 5u
+               && cci::packFixed(6u, &word) && word == 6u
+               && cci::packFixed(7u, &word) && word == 7u
+               && !cci::packFixed(0u, &word) && word == 0u
+               && !cci::packFixed(4u, &word) && word == 0u
+               && !cci::packFixed(8u, &word)
+               && !cci::packFixed(6u, 0),
+           "the builder stores 5, 6, and 7 as whole words");
+    expect(cci::packChunk(1u, &word) && word == 0x1au
+               && cci::packChunk(0x10u, &word) && word == 0x10au
+               && cci::packChunk(0xffffu, &word) && word == 0xffffau
+               && !cci::packChunk(0u, &word) && word == 0u
+               && !cci::packChunk(0x10000u, &word) && word == 0u
+               && !cci::packChunk(1u, 0),
+           "a chunk word shifts the length and keeps low bits 0xA");
+    expect(cci::packSelect4(1u, &word) && word == 0x14u
+               && cci::packSelect4(5u, &word) && word == 0x14u
+               && cci::packSelect5(1u, &word) && word == 0x15u
+               && cci::packSelect5(2u, &word) && word == 0x25u
+               && !cci::packSelect4(0u, 0) && !cci::packSelect5(0u, 0),
+           "a select word keeps two field bits beside 4 or 5");
+    expect(cci::packNibble(0u, &word) && word == 0x308u
+               && cci::packNibble(0xfu, &word) && word == 0x3f8u
+               && cci::packNibble(0x1fu, &word) && word == 0x3f8u
+               && !cci::packNibble(0u, 0),
+           "a nibble word keeps four bits beside 0x308");
+    expect(!cci::packFixed(0xau, &word) && !cci::packType1(0x20u, 0u, 0),
+           "the packer does not accept a chunk opcode as a fixed word");
 
     if (failures) {
         std::printf("%d checks failed\n", failures);

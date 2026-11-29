@@ -705,6 +705,12 @@ int main()
                && !cci::traceMessage(0u, 0u, 0, &messageLength)
                && !cci::traceMessage(1u, 1u, &messageKind, 0),
            "a missing camera trace message is reported as the word NULL");
+    expect(cci::powerActivateOnFirst(1u)
+               && !cci::powerActivateOnFirst(0u)
+               && !cci::powerActivateOnFirst(2u)
+               && !cci::powerActivateOnFirst(3u)
+               && !cci::powerActivateOnFirst(0xffffffffu),
+           "the first camera power reference activates the component");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

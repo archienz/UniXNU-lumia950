@@ -609,6 +609,11 @@ bool traceMessage(u32 present, u32 measured, u32 *kind, u32 *length)
     return true;
 }
 
+bool powerActivateOnFirst(u32 newCount)
+{
+    return newCount == 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

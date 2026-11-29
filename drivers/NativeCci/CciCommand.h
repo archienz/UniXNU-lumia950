@@ -529,6 +529,14 @@ constexpr u32 kTraceMessageMissing = 1u;
 constexpr u32 kTraceMessagePresent = 2u;
 bool traceMessage(u32 present, u32 measured, u32 *kind, u32 *length);
 
+// After the camera platform takes a power reference, a new count of
+// 1 activates the component. That is the first user. Any other new
+// count means the component is already active, so the call does not
+// activate it again. Releasing the reference is a separate check.
+// This records the choice. It does not change power and does not
+// start a transfer.
+bool powerActivateOnFirst(u32 newCount);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

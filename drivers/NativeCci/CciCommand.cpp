@@ -948,6 +948,11 @@ bool cciCallContinueByteSkips(u32 value)
     return value == 0u;
 }
 
+bool cciCallWordSkips(u32 value)
+{
+    return value != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

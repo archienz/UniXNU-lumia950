@@ -1054,6 +1054,11 @@ int main()
                && !cci::cciCallContinueByteSkips(2u)
                && !cci::cciCallContinueByteSkips(0xffu),
            "a zero CCI byte skips the next continue compare");
+    expect(cci::cciCallWordSkips(1u)
+               && cci::cciCallWordSkips(2u)
+               && cci::cciCallWordSkips(0xffffffffu)
+               && !cci::cciCallWordSkips(0u),
+           "a nonzero CCI word takes the other path");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

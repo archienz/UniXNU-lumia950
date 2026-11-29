@@ -831,6 +831,11 @@ bool cciSetupCopies(u32 destinationBytes, u32 count)
     return destinationBytes == 32u && count == 32u;
 }
 
+bool cciSetupStoresZero(u32 value)
+{
+    return value == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

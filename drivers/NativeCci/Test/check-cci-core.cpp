@@ -937,6 +937,11 @@ int main()
                && !cci::cciSetupCopies(0u, 0u)
                && !cci::cciSetupCopies(32u, 64u),
            "the CCI setup copies 32 bytes into a 32-byte destination");
+    expect(cci::cciSetupStoresZero(0u)
+               && !cci::cciSetupStoresZero(1u)
+               && !cci::cciSetupStoresZero(0x20u)
+               && !cci::cciSetupStoresZero(0xffffffffu),
+           "the CCI setup stores 0 after the copy");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

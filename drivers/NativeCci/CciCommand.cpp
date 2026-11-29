@@ -126,6 +126,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceWaitOp;
     } else if (code == kServiceIndexCode) {
         *kind = kServiceIndexOp;
+    } else if (code == kServiceEightCode) {
+        *kind = kServiceEightOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -217,6 +219,13 @@ bool indexAccepts(u32 present, u32 index)
         return true;
     }
     return index < kIndexLimit || index >= 0x80000000u;
+}
+
+bool eightAccepts(u32 transferPresent, u32 objectPresent, u32 savedPresent,
+                  u32 length)
+{
+    return transferPresent != 0u && length == kEightLength && objectPresent != 0u
+        && savedPresent != 0u;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

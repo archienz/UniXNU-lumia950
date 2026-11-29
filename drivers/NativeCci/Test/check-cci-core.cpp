@@ -291,6 +291,20 @@ int main()
                && !cci::indexAccepts(1u, 7u)
                && !cci::indexAccepts(2u, 0x7fffffffu),
            "code 0x232047 accepts indexes 0 through 5 and a null transfer");
+    expect(cci::kServiceEightCode == 0x232027u && cci::kEightLength == 8u
+               && cci::serviceCode(cci::kServiceEightCode, &kind) && kind == cci::kServiceEightOp
+               && cci::serviceCode(0x232026u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232028u, &kind) && kind == cci::kServiceUnclassified
+               && cci::eightAccepts(1u, 1u, 1u, 8u)
+               && cci::eightAccepts(2u, 3u, 4u, 8u)
+               && !cci::eightAccepts(0u, 1u, 1u, 8u)
+               && !cci::eightAccepts(1u, 0u, 1u, 8u)
+               && !cci::eightAccepts(1u, 1u, 0u, 8u)
+               && !cci::eightAccepts(1u, 1u, 1u, 0u)
+               && !cci::eightAccepts(1u, 1u, 1u, 7u)
+               && !cci::eightAccepts(1u, 1u, 1u, 9u)
+               && !cci::eightAccepts(1u, 1u, 1u, 0xffffffffu),
+           "code 0x232027 continues only for a present transfer whose length is 8");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

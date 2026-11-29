@@ -1111,6 +1111,12 @@ int main()
                && !cci::cciCallPairLeaves(0u, 1u)
                && !cci::cciCallPairLeaves(0u, 0xffffffffu),
            "the CCI pair compare leaves when the first word covers the second");
+    expect(cci::cciCallPairIndexes(0u, 0u)
+               && cci::cciCallPairIndexes(1u, 1u)
+               && cci::cciCallPairIndexes(4u, 4u)
+               && !cci::cciCallPairIndexes(5u, 4u)
+               && !cci::cciCallPairIndexes(0u, 1u),
+           "a smaller CCI word loads one word at that index");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

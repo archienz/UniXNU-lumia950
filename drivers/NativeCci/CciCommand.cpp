@@ -994,6 +994,11 @@ bool cciCallPairLeaves(u32 first, u32 second)
     return first >= second;
 }
 
+bool cciCallPairIndexes(u32 index, u32 first)
+{
+    return index == first;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

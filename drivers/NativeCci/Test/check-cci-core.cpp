@@ -840,6 +840,13 @@ int main()
                && freed == 0x20u && freeTag == cci::kPowerPoolTag
                && !cci::powerControlSendFrees(0x80000000u, 0u, &freed, &freeTag),
            "a negative camera power-control send frees the block with the powp tag");
+    expect(cci::powerControlReplyThree(3u)
+               && !cci::powerControlReplyThree(0u)
+               && !cci::powerControlReplyThree(1u)
+               && !cci::powerControlReplyThree(2u)
+               && !cci::powerControlReplyThree(4u)
+               && !cci::powerControlReplyThree(0xffffffffu),
+           "a camera power-control reply of 3 finishes the request");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

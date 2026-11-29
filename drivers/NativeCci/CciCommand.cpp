@@ -746,6 +746,11 @@ bool powerControlSendFrees(u32 status, u32 block, u32 *freed, u32 *tag)
     return true;
 }
 
+bool powerControlReplyThree(u32 word)
+{
+    return word == 3u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

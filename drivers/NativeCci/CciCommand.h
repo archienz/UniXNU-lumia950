@@ -670,6 +670,11 @@ bool powerControlSendAccepts(u32 status);
 // It does not free memory and does not send the request.
 bool powerControlSendFrees(u32 status, u32 block, u32 *freed, u32 *tag);
 
+// After a nonnegative send, a reply word of 3 finishes the request. Any
+// other value continues. This records the choice. It does not send the
+// request and does not change power.
+bool powerControlReplyThree(u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

@@ -1422,6 +1422,12 @@ int main()
                && !cci::cciCallSixCountByte(0x100u, 0x100u)
                && !cci::cciCallSixCountByte(0u, 1u),
            "the increased CCI count keeps the low eight bits");
+    expect(cci::cciCallSixCountContinues(0u)
+               && cci::cciCallSixCountContinues(1u)
+               && !cci::cciCallSixCountContinues(2u)
+               && !cci::cciCallSixCountContinues(0xffu)
+               && !cci::cciCallSixCountContinues(0x100u),
+           "the CCI loop continues while the count is below 2");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -1097,6 +1097,12 @@ int main()
                && !cci::cciCallCoveringStoresByte(0x100u, 0xffu)
                && !cci::cciCallCoveringStoresByte(0xffu, 0xffu),
            "the covering CCI path stores the increased byte");
+    expect(cci::cciCallCoveringCopies(0u, 0u)
+               && cci::cciCallCoveringCopies(1u, 1u)
+               && cci::cciCallCoveringCopies(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallCoveringCopies(0u, 1u)
+               && !cci::cciCallCoveringCopies(1u, 0u),
+           "the covering CCI path copies the following word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

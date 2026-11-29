@@ -481,6 +481,11 @@ bool workCreateAccepts(u32 created)
     return created < 0x80000000u;
 }
 
+bool savedInterruptRuns(u32 callback)
+{
+    return callback != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

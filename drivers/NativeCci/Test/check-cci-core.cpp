@@ -582,6 +582,11 @@ int main()
                && !cci::workCreateAccepts(0xffffffffu)
                && !cci::workCreateAccepts(0xc0000001u),
            "a camera-I2C work item is not queued when the create result is negative");
+    expect(!cci::savedInterruptRuns(0u)
+               && cci::savedInterruptRuns(1u)
+               && cci::savedInterruptRuns(4u)
+               && cci::savedInterruptRuns(0xffffffffu),
+           "the second camera-I2C interrupt runs a saved callback only when it is present");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -1637,6 +1637,13 @@ int main()
                && !cci::cciCallFirstStayZero(0xffu)
                && !cci::cciCallFirstStayZero(0x100u),
            "on the nonzero CCI stay the same zero is stored");
+    expect(cci::cciCallFirstStayCounts(1u, 0u)
+               && cci::cciCallFirstStayCounts(2u, 1u)
+               && cci::cciCallFirstStayCounts(0x100u, 0xffu)
+               && cci::cciCallFirstStayCounts(0u, 0xffffffffu)
+               && !cci::cciCallFirstStayCounts(0xffu, 0xffu)
+               && !cci::cciCallFirstStayCounts(0xffffffffu, 0xffffffffu),
+           "after that CCI store the count grows by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

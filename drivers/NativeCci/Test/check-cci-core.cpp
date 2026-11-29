@@ -958,6 +958,11 @@ int main()
                && cci::cciKeepSmaller(2u, 0xffffffffu) == 0xffffffffu
                && cci::cciKeepSmaller(0xffffffffu, 2u) == 0xffffffffu,
            "a zero CCI result keeps the smaller signed value");
+    expect(cci::cciSkipsWhenSet(1u)
+               && cci::cciSkipsWhenSet(0x20u)
+               && cci::cciSkipsWhenSet(0xffffffffu)
+               && !cci::cciSkipsWhenSet(0u),
+           "a nonzero CCI word skips the next two calls");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

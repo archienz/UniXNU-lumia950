@@ -854,6 +854,11 @@ u32 cciKeepSmaller(u32 first, u32 second)
     return first;
 }
 
+bool cciSkipsWhenSet(u32 word)
+{
+    return word != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

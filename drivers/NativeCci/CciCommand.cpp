@@ -1509,6 +1509,11 @@ bool cciCallFollowLeaveCountByte(u32 kept, u32 value)
     return kept == (value & 0xffu);
 }
 
+bool cciCallFollowLeaveCopied(u32 count, u32 byte)
+{
+    return count == byte;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -1144,6 +1144,11 @@ bool cciCallZeroBarrier()
     return true;
 }
 
+bool cciCallZeroStores(u32 stored, u32 value)
+{
+    return stored == value;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

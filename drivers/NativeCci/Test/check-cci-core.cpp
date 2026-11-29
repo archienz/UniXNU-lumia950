@@ -195,6 +195,14 @@ int main()
                && !cci::stepCount(11u, &steps)
                && !cci::stepCount(12u, 0),
            "a step list shorter than 12 bytes has no count");
+    expect(cci::stepWalkAccepted(1u, 1u)
+               && cci::stepWalkAccepted(2u, 2u)
+               && cci::stepWalkAccepted(0xffffffffu, 0xffffffffu)
+               && !cci::stepWalkAccepted(2u, 1u)
+               && !cci::stepWalkAccepted(2u, 0u)
+               && !cci::stepWalkAccepted(1u, 2u)
+               && !cci::stepWalkAccepted(0u, 0u),
+           "a step walk is accepted only when every requested step finishes");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

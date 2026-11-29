@@ -56,6 +56,13 @@ bool stepAfterType1(u32 type, u32 priorType1Word);
 constexpr u32 kStepBytes = 12u;
 bool stepCount(u32 byteLength, u32 *count);
 
+// The walker returns how many steps finished. A step counts only after
+// its command packs and the queue insert accepts it. A failure stops the
+// walk and leaves that step uncounted. The caller accepts the walk only
+// when the returned count equals the count it asked for. A request of 0
+// is not accepted. This does not walk the steps and does not insert.
+bool stepWalkAccepted(u32 requested, u32 finished);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

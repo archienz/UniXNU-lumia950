@@ -92,6 +92,11 @@ bool stepCount(u32 byteLength, u32 *count)
     return true;
 }
 
+bool stepWalkAccepted(u32 requested, u32 finished)
+{
+    return requested != 0u && finished == requested;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

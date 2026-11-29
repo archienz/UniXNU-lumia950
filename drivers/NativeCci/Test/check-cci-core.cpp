@@ -1519,6 +1519,14 @@ int main()
                && !cci::cciCallSixLeaveCounts(0xffu, 0xffu)
                && !cci::cciCallSixLeaveCounts(0xffffffffu, 0xffffffffu),
            "after that nonzero-stay CCI add the count is increased by 1");
+    expect(cci::cciCallSixLeaveCountByte(0u, 0u)
+               && cci::cciCallSixLeaveCountByte(1u, 1u)
+               && cci::cciCallSixLeaveCountByte(0u, 0x100u)
+               && cci::cciCallSixLeaveCountByte(0xffu, 0xffu)
+               && cci::cciCallSixLeaveCountByte(0xffu, 0x1ffu)
+               && !cci::cciCallSixLeaveCountByte(0x100u, 0x100u)
+               && !cci::cciCallSixLeaveCountByte(0u, 1u),
+           "after that nonzero-stay CCI increase the count keeps the low eight bits");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

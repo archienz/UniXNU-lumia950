@@ -1519,6 +1519,11 @@ bool cciCallFollowLeaveBelow(u32 byte)
     return byte < 2u;
 }
 
+bool cciCallFollowLeavePositive(u32 word)
+{
+    return static_cast<int>(word) > 0;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -1746,6 +1746,13 @@ int main()
                && !cci::cciCallFollowLeaveBelow(0x100u)
                && !cci::cciCallFollowLeaveBelow(0xffffffffu),
            "after that CCI copy the loop continues while the byte is below 2");
+    expect(cci::cciCallFollowLeavePositive(1u)
+               && cci::cciCallFollowLeavePositive(2u)
+               && cci::cciCallFollowLeavePositive(0x7fffffffu)
+               && !cci::cciCallFollowLeavePositive(0u)
+               && !cci::cciCallFollowLeavePositive(0xffffffffu)
+               && !cci::cciCallFollowLeavePositive(0x80000000u),
+           "after the below-2 CCI loop the path continues while the loaded word is positive");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

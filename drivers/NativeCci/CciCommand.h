@@ -63,6 +63,31 @@ bool stepCount(u32 byteLength, u32 *count);
 // is not accepted. This does not walk the steps and does not insert.
 bool stepWalkAccepted(u32 requested, u32 finished);
 
+// The service switch covers kServiceCount codes from kServiceBase.
+// A code outside that span returns success and does no work. Of the
+// 121 codes in the span, 92 do the same. kServiceFailCode returns
+// failure without starting a transfer. The named codes are the read,
+// the write, the two step walks, and the type-4 append. Any other
+// code in the span is unclassified: some are empty and some do work
+// this helper does not name. This does not start a transfer.
+constexpr u32 kServiceBase = 0x232003u;
+constexpr u32 kServiceCount = 0x79u;
+constexpr u32 kServiceReadCode = 0x23200bu;
+constexpr u32 kServiceWriteCode = 0x23200fu;
+constexpr u32 kServiceSteps0Code = 0x232037u;
+constexpr u32 kServiceSteps1Code = 0x232043u;
+constexpr u32 kServiceType4Code = 0x232057u;
+constexpr u32 kServiceFailCode = 0x232023u;
+constexpr u32 kServiceOutside = 0u;
+constexpr u32 kServiceReadOp = 1u;
+constexpr u32 kServiceWriteOp = 2u;
+constexpr u32 kServiceSteps0Op = 3u;
+constexpr u32 kServiceSteps1Op = 4u;
+constexpr u32 kServiceType4Op = 5u;
+constexpr u32 kServiceFailOp = 6u;
+constexpr u32 kServiceUnclassified = 7u;
+bool serviceCode(u32 code, u32 *kind);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

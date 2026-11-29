@@ -203,6 +203,20 @@ int main()
                && !cci::stepWalkAccepted(1u, 2u)
                && !cci::stepWalkAccepted(0u, 0u),
            "a step walk is accepted only when every requested step finishes");
+    cci::u32 kind = 9u;
+    expect(cci::kServiceBase == 0x232003u && cci::kServiceCount == 0x79u
+               && cci::serviceCode(cci::kServiceReadCode, &kind) && kind == cci::kServiceReadOp
+               && cci::serviceCode(cci::kServiceWriteCode, &kind) && kind == cci::kServiceWriteOp
+               && cci::serviceCode(cci::kServiceSteps0Code, &kind) && kind == cci::kServiceSteps0Op
+               && cci::serviceCode(cci::kServiceSteps1Code, &kind) && kind == cci::kServiceSteps1Op
+               && cci::serviceCode(cci::kServiceType4Code, &kind) && kind == cci::kServiceType4Op
+               && cci::serviceCode(cci::kServiceFailCode, &kind) && kind == cci::kServiceFailOp
+               && cci::serviceCode(0x232002u, &kind) && kind == cci::kServiceOutside
+               && cci::serviceCode(0x23207cu, &kind) && kind == cci::kServiceOutside
+               && cci::serviceCode(0x232003u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232004u, &kind) && kind == cci::kServiceUnclassified
+               && !cci::serviceCode(cci::kServiceReadCode, 0),
+           "the service switch names the read, the write, the step walks, and the type-4 append");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

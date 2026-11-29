@@ -97,6 +97,35 @@ bool stepWalkAccepted(u32 requested, u32 finished)
     return requested != 0u && finished == requested;
 }
 
+bool serviceCode(u32 code, u32 *kind)
+{
+    if (kind) {
+        *kind = kServiceOutside;
+    }
+    if (!kind) {
+        return false;
+    }
+    if (code < kServiceBase || code >= kServiceBase + kServiceCount) {
+        return true;
+    }
+    if (code == kServiceReadCode) {
+        *kind = kServiceReadOp;
+    } else if (code == kServiceWriteCode) {
+        *kind = kServiceWriteOp;
+    } else if (code == kServiceSteps0Code) {
+        *kind = kServiceSteps0Op;
+    } else if (code == kServiceSteps1Code) {
+        *kind = kServiceSteps1Op;
+    } else if (code == kServiceType4Code) {
+        *kind = kServiceType4Op;
+    } else if (code == kServiceFailCode) {
+        *kind = kServiceFailOp;
+    } else {
+        *kind = kServiceUnclassified;
+    }
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

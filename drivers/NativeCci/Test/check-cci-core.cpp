@@ -1610,6 +1610,11 @@ int main()
                && !cci::cciCallSixSelectedStores(1u, 0u)
                && !cci::cciCallSixSelectedStores(0u, 1u),
            "the selected CCI word is stored");
+    expect(cci::cciCallSixSelectedByte(0u)
+               && !cci::cciCallSixSelectedByte(1u)
+               && !cci::cciCallSixSelectedByte(0xffu)
+               && !cci::cciCallSixSelectedByte(0x100u),
+           "after the selected CCI word is stored a zero byte is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

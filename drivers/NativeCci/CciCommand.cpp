@@ -801,6 +801,11 @@ bool cciCallContinues(u32 result)
     return result == 0u;
 }
 
+bool cciValueContinues(u32 value)
+{
+    return value >= 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -903,6 +903,11 @@ int main()
                && !cci::cciCallContinues(0x40u)
                && !cci::cciCallContinues(0xffffffffu),
            "a present CCI call continues only when the result is zero");
+    expect(!cci::cciValueContinues(0u)
+               && cci::cciValueContinues(1u)
+               && cci::cciValueContinues(2u)
+               && cci::cciValueContinues(0xffffu),
+           "a CCI value below 1 stops");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

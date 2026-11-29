@@ -1739,6 +1739,13 @@ int main()
                && !cci::cciCallFollowLeaveCopied(0u, 1u)
                && !cci::cciCallFollowLeaveCopied(0x100u, 0xffu),
            "after that repeated CCI growth that byte is copied to the count");
+    expect(cci::cciCallFollowLeaveBelow(0u)
+               && cci::cciCallFollowLeaveBelow(1u)
+               && !cci::cciCallFollowLeaveBelow(2u)
+               && !cci::cciCallFollowLeaveBelow(0xffu)
+               && !cci::cciCallFollowLeaveBelow(0x100u)
+               && !cci::cciCallFollowLeaveBelow(0xffffffffu),
+           "after that CCI copy the loop continues while the byte is below 2");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

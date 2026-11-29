@@ -1514,6 +1514,11 @@ bool cciCallFollowLeaveCopied(u32 count, u32 byte)
     return count == byte;
 }
 
+bool cciCallFollowLeaveBelow(u32 byte)
+{
+    return byte < 2u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

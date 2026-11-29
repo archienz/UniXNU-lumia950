@@ -1094,6 +1094,11 @@ bool cciCallNextEntersCompare()
     return true;
 }
 
+bool cciCallNonzeroReturns(u32 result, u32 word)
+{
+    return word != 0u && result == word;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -1217,6 +1217,13 @@ int main()
            "that CCI byte is stored back");
     expect(cci::cciCallNextEntersCompare(),
            "after the stored byte the CCI path continues into the compare");
+    expect(cci::cciCallNonzeroReturns(1u, 1u)
+               && cci::cciCallNonzeroReturns(0x20u, 0x20u)
+               && cci::cciCallNonzeroReturns(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallNonzeroReturns(0u, 0u)
+               && !cci::cciCallNonzeroReturns(0u, 1u)
+               && !cci::cciCallNonzeroReturns(2u, 1u),
+           "a nonzero CCI word is returned");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

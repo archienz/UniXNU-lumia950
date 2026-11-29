@@ -177,6 +177,17 @@ int main()
                && cci::stepAfterType1(8u, 0x7f1u)
                && cci::stepAfterType1(0u, 0u),
            "a type-2 or type-8 step waits for a type-1 command");
+    cci::u32 group = 7u;
+    cci::u32 obit = 7u;
+    expect(cci::kOpcode3Group == 32u
+               && cci::opcode3Group(0u, &group, &obit) && group == 0u && obit == 1u
+               && cci::opcode3Group(31u, &group, &obit) && group == 0u && obit == 0x80000000u
+               && cci::opcode3Group(32u, &group, &obit) && group == 1u && obit == 1u
+               && cci::opcode3Group(0x3fffu, &group, &obit) && group == 511u && obit == 0x80000000u
+               && !cci::opcode3Group(0x4000u, &group, &obit) && group == 0u && obit == 0u
+               && !cci::opcode3Group(0u, 0, &obit)
+               && !cci::opcode3Group(0u, &group, 0),
+           "an opcode-3 index lands in groups of 32");
     expect(cci::packType0x100(0u, 0u, &word) && word == 0x16u
                && cci::packType0x100(0u, 1u, &word) && word == 0x1016u
                && cci::packType0x100(1u, 1u, &word) && word == 0x2026u

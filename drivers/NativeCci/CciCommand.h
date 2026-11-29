@@ -42,6 +42,16 @@ bool packType0x40(u32 field, u32 half, u32 raw, u32 *word);
 // not under this check. This does not submit the queue.
 bool stepAfterType1(u32 type, u32 priorType1Word);
 
+// A command whose low four bits are 3 (types 2 and 0x40) is recorded by
+// its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
+// 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is
+// not that field. A zero width traps in the platform divider. A repeat of
+// the same index skips the insert only while the index is inside the
+// current span. The span size is chosen when the set is in use. This
+// records the group and the bit. It does not insert the command.
+constexpr u32 kOpcode3Group = 32u;
+bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit);
+
 // Type field 0x100. selector is 0..4 and flag is 0 or 1.
 // Bits 1 and 2 of the word are set. Bits 0 and 3 are clear.
 bool packType0x100(u32 selector, u32 flag, u32 *word);

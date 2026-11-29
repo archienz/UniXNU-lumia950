@@ -71,6 +71,22 @@ bool stepAfterType1(u32 type, u32 priorType1Word)
     return true;
 }
 
+bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
+{
+    if (wordIndex) {
+        *wordIndex = 0u;
+    }
+    if (bit) {
+        *bit = 0u;
+    }
+    if (!wordIndex || !bit || index > 0x3fffu) {
+        return false;
+    }
+    *wordIndex = index / kOpcode3Group;
+    *bit = 1u << (index % kOpcode3Group);
+    return true;
+}
+
 bool packType0x100(u32 selector, u32 flag, u32 *word)
 {
     if (!ready(word) || selector > 4u || flag > 1u) {

@@ -1505,6 +1505,13 @@ int main()
                && !cci::cciCallSixLeaveStores(1u, 0u)
                && !cci::cciCallSixLeaveStores(0u, 1u),
            "on the nonzero CCI stay that sum is stored");
+    expect(cci::cciCallSixLeaveGrows(3u, 1u, 2u)
+               && cci::cciCallSixLeaveGrows(1u, 1u, 0u)
+               && cci::cciCallSixLeaveGrows(0u, 0xffffffffu, 1u)
+               && cci::cciCallSixLeaveGrows(0xfffffffeu, 0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSixLeaveGrows(2u, 1u, 2u)
+               && !cci::cciCallSixLeaveGrows(1u, 0xffffffffu, 1u),
+           "after that nonzero-stay CCI store the running word is increased by another loaded word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

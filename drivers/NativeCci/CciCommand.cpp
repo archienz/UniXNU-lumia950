@@ -781,6 +781,11 @@ u32 powerControlWaitElapsed(u32 iteration)
     return iteration * 20u;
 }
 
+bool cciNullPointer(u32 object)
+{
+    return object == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -703,6 +703,11 @@ bool powerControlWaitRecordsElapsed(u32 iteration);
 // records the product. It does not wait and does not send the request.
 u32 powerControlWaitElapsed(u32 iteration);
 
+// A null object is the CCI null-pointer failure and stops. A present
+// object continues. This records the choice. It does not call through
+// the object.
+bool cciNullPointer(u32 object);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

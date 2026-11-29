@@ -882,6 +882,11 @@ int main()
                && cci::powerControlWaitElapsed(2u) == 40u
                && cci::powerControlWaitElapsed(999u) == 19980u,
            "a camera power-control wait records 20 microseconds per iteration");
+    expect(cci::cciNullPointer(0u)
+               && !cci::cciNullPointer(1u)
+               && !cci::cciNullPointer(0x20u)
+               && !cci::cciNullPointer(0xffffffffu),
+           "a null object is the CCI null-pointer failure");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

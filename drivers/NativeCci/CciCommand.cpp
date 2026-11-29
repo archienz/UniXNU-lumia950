@@ -1649,6 +1649,15 @@ bool cciCallLimitJoinClears(u32 value)
     return value == 0u;
 }
 
+u32 cciCallLimitJoinSignByte(u32 byte)
+{
+    const u32 low = byte & 0xffu;
+    if (low >= 0x80u) {
+        return low | 0xffffff00u;
+    }
+    return low;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

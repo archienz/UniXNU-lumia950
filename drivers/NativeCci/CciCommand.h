@@ -1444,6 +1444,10 @@ bool cciCallLimitJoinCopies(u32 copied, u32 limit);
 // does not make the call.
 bool cciCallLimitJoinClears(u32 value);
 
+// After that set zero, a signed byte is loaded. A byte of 128 or more
+// sign-extends. This records that value. It does not load.
+u32 cciCallLimitJoinSignByte(u32 byte);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

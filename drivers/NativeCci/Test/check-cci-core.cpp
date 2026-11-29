@@ -1891,6 +1891,12 @@ int main()
                && !cci::cciCallLimitJoinClears(1u)
                && !cci::cciCallLimitJoinClears(0xffffffffu),
            "after that copied CCI limit a zero is set");
+    expect(cci::cciCallLimitJoinSignByte(0u) == 0u
+               && cci::cciCallLimitJoinSignByte(0x7fu) == 0x7fu
+               && cci::cciCallLimitJoinSignByte(0x80u) == 0xffffff80u
+               && cci::cciCallLimitJoinSignByte(0xffu) == 0xffffffffu
+               && cci::cciCallLimitJoinSignByte(0x100u) == 0u,
+           "after that set CCI zero a signed byte is loaded");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

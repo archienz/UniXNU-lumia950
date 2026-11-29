@@ -428,6 +428,20 @@ int main()
                && !cci::listAccepts(1u, 1u, 1u, 0u, 1u)
                && !cci::listAccepts(1u, 1u, 1u, 0xffffffffu, 0u),
            "code 0x23207b accepts a command list only when both result words are zero");
+    expect(cci::kServiceGyroCode == 0x23205bu
+               && cci::kServiceGyroOp == 20u
+               && cci::serviceCode(cci::kServiceGyroCode, &kind) && kind == cci::kServiceGyroOp
+               && cci::serviceCode(0x23205au, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x23205cu, &kind) && kind == cci::kServiceUnclassified
+               && cci::gyroOpenAccepts(0u, 0xffffffffu)
+               && cci::gyroOpenAccepts(0u, 0x80000000u)
+               && cci::gyroOpenAccepts(1u, 0u)
+               && cci::gyroOpenAccepts(2u, 1u)
+               && cci::gyroOpenAccepts(1u, 0x7fffffffu)
+               && !cci::gyroOpenAccepts(1u, 0x80000000u)
+               && !cci::gyroOpenAccepts(1u, 0xffffffffu)
+               && !cci::gyroOpenAccepts(1u, 0xc0000001u),
+           "code 0x23205b accepts a gyro open when the result is nonnegative");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

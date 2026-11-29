@@ -1401,6 +1401,10 @@ bool cciCallLimitLowDecreases(u32 value, u32 decreased);
 // that copy. It does not make the call.
 bool cciCallLimitLowCopied(u32 copied, u32 decreased);
 
+// After that copy, an address is prepared. This records that
+// preparation. It does not make the call.
+bool cciCallLimitLowPrepares();
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

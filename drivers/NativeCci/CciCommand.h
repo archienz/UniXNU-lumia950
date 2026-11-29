@@ -976,6 +976,11 @@ bool cciCallNextEntersCompare();
 // records that result. It does not make the call.
 bool cciCallNonzeroReturns(u32 result, u32 word);
 
+// After that call, a zero word through the second argument skips. A
+// nonzero word stays. This records the choice. It does not load the
+// word.
+bool cciCallSecondSkips(u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

@@ -160,6 +160,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceGyroStampZeroOp;
     } else if (code == kServiceGpioWriteCode) {
         *kind = kServiceGpioWriteOp;
+    } else if (code == kServiceGpioReadCode) {
+        *kind = kServiceGpioReadOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -427,6 +429,20 @@ bool gyroStampZeroAccepts(u32 result)
 }
 
 bool gpioWriteReports(u32 present, u32 *called)
+{
+    if (called) {
+        *called = 0u;
+    }
+    if (!called) {
+        return false;
+    }
+    if (present != 0u) {
+        *called = 1u;
+    }
+    return true;
+}
+
+bool gpioReadReports(u32 present, u32 *called)
 {
     if (called) {
         *called = 0u;

@@ -73,7 +73,7 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // copy, the record-word copy, the three-record open, the three-record release, the command-list
 // gate, the gyro open, the gyro close, the gyro info request, and gyro
 // start-stop actions 1 and 2, gyro timestamp-message actions 2 and 0, and the
-// GPIO write that still reports success. Any other code in the span is unclassified: some are empty
+// GPIO write and the GPIO read, which still report success. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -103,6 +103,7 @@ constexpr u32 kServiceGyroActionTwoCode = 0x232073u;
 constexpr u32 kServiceGyroStampCode = 0x232063u;
 constexpr u32 kServiceGyroStampZeroCode = 0x232067u;
 constexpr u32 kServiceGpioWriteCode = 0x232017u;
+constexpr u32 kServiceGpioReadCode = 0x232053u;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -132,6 +133,7 @@ constexpr u32 kServiceGyroActionTwoOp = 24u;
 constexpr u32 kServiceGyroStampOp = 25u;
 constexpr u32 kServiceGyroStampZeroOp = 26u;
 constexpr u32 kServiceGpioWriteOp = 27u;
+constexpr u32 kServiceGpioReadOp = 28u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -347,6 +349,14 @@ bool gyroStampZeroAccepts(u32 result);
 // use the write result. This records that report. It does not write
 // a GPIO and does not start a transfer.
 bool gpioWriteReports(u32 present, u32 *called);
+
+// Code 0x232053 asks the platform to read a GPIO. present is 0 when
+// the output pointer is null. A null pointer skips the read. A
+// present pointer runs it. called becomes 1 only when that pointer
+// is present. The service reports success in either case and does
+// not use the read result. This records that report. It does not
+// read a GPIO and does not start a transfer.
+bool gpioReadReports(u32 present, u32 *called);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

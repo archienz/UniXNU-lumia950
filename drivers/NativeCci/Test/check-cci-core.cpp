@@ -535,6 +535,17 @@ int main()
                && cci::gpioWriteReports(4u, &gpioCalled) && gpioCalled == 1u
                && !cci::gpioWriteReports(1u, 0),
            "code 0x232017 reports success for a GPIO write and skips a null transfer");
+    cci::u32 gpioRead = 7u;
+    expect(cci::kServiceGpioReadCode == 0x232053u
+               && cci::kServiceGpioReadOp == 28u
+               && cci::serviceCode(cci::kServiceGpioReadCode, &kind) && kind == cci::kServiceGpioReadOp
+               && cci::serviceCode(0x232052u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232054u, &kind) && kind == cci::kServiceUnclassified
+               && cci::gpioReadReports(0u, &gpioRead) && gpioRead == 0u
+               && cci::gpioReadReports(1u, &gpioRead) && gpioRead == 1u
+               && cci::gpioReadReports(4u, &gpioRead) && gpioRead == 1u
+               && !cci::gpioReadReports(1u, 0),
+           "code 0x232053 reports success for a GPIO read and skips a null pointer");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

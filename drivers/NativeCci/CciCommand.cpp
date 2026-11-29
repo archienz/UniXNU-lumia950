@@ -502,6 +502,25 @@ bool inputLengthAccepts(u32 length, u32 result)
     return result < 0x80000000u;
 }
 
+bool platformCommand(u32 command, u32 *kind)
+{
+    if (kind) {
+        *kind = kPlatformUnsupported;
+    }
+    if (!kind) {
+        return false;
+    }
+    if (command == kPrivateInterfaceCommand) {
+        *kind = kPlatformPrivate;
+        return true;
+    }
+    if (command == kFunctionTableCommand) {
+        *kind = kPlatformTable;
+        return true;
+    }
+    return false;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

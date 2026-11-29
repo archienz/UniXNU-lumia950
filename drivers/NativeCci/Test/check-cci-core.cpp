@@ -605,6 +605,22 @@ int main()
                && !cci::inputLengthAccepts(8u, 0xffffffffu)
                && !cci::inputLengthAccepts(4u, 0xc0000001u),
            "a zero input length skips the camera platform buffer retrieve");
+    cci::u32 commandKind = 7u;
+    expect(cci::kPrivateInterfaceCommand == 0x2326a7u
+               && cci::kFunctionTableCommand == 0x2326abu
+               && cci::platformCommand(cci::kPrivateInterfaceCommand, &commandKind)
+               && commandKind == cci::kPlatformPrivate
+               && cci::platformCommand(cci::kFunctionTableCommand, &commandKind)
+               && commandKind == cci::kPlatformTable
+               && !cci::platformCommand(0u, &commandKind)
+               && commandKind == cci::kPlatformUnsupported
+               && !cci::platformCommand(0x2326a6u, &commandKind)
+               && !cci::platformCommand(0x2326a8u, &commandKind)
+               && !cci::platformCommand(0x2326aau, &commandKind)
+               && !cci::platformCommand(0x2326acu, &commandKind)
+               && !cci::platformCommand(0xffffffffu, &commandKind)
+               && !cci::platformCommand(cci::kPrivateInterfaceCommand, 0),
+           "the camera platform control accepts the private interface and the function table");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

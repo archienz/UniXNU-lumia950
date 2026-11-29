@@ -423,6 +423,21 @@ bool outputLengthAccepts(u32 length, u32 result);
 // It does not retrieve the buffer and does not run the command.
 bool inputLengthAccepts(u32 length, u32 result);
 
+// After both retrieves, the control compares the command. 0x2326a7
+// asks for the private interface, which is how the camera stack
+// reaches the camera-I2C services. 0x2326ab asks for the function
+// table. Any other command is unsupported and stops before either
+// answer is written. These are not the camera-I2C service codes.
+// A later check that the output pointer is present is separate.
+// This records the command. It does not run it and does not write
+// the answer.
+constexpr u32 kPrivateInterfaceCommand = 0x2326a7u;
+constexpr u32 kFunctionTableCommand = 0x2326abu;
+constexpr u32 kPlatformPrivate = 1u;
+constexpr u32 kPlatformTable = 2u;
+constexpr u32 kPlatformUnsupported = 0u;
+bool platformCommand(u32 command, u32 *kind);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

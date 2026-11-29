@@ -1155,6 +1155,12 @@ int main()
                && !cci::cciCallNonzeroSumContinues(0u, 0u, 1u)
                && !cci::cciCallNonzeroSumContinues(1u, 0xffffffffu, 1u),
            "a nonzero CCI word continues when the sum covers the later word");
+    expect(cci::cciCallNonzeroPasses(5u, 5u, 7u, 7u)
+               && cci::cciCallNonzeroPasses(0u, 0u, 0u, 0u)
+               && cci::cciCallNonzeroPasses(0xffffffffu, 0xffffffffu, 1u, 1u)
+               && !cci::cciCallNonzeroPasses(4u, 5u, 7u, 7u)
+               && !cci::cciCallNonzeroPasses(5u, 5u, 6u, 7u),
+           "the covering nonzero CCI call passes the object and the third argument");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

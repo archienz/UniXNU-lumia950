@@ -1034,6 +1034,11 @@ bool cciCallNonzeroSumContinues(u32 earlier, u32 added, u32 later)
     return earlier + added >= later;
 }
 
+bool cciCallNonzeroPasses(u32 first, u32 object, u32 second, u32 third)
+{
+    return first == object && second == third;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -1672,6 +1672,11 @@ int main()
                && !cci::cciCallFirstDifferSkips(0xffu)
                && !cci::cciCallFirstDifferSkips(0xffffffffu),
            "after that differing CCI loop a loaded word skips when it is zero");
+    expect(cci::cciCallFollowStayZero(0u)
+               && !cci::cciCallFollowStayZero(1u)
+               && !cci::cciCallFollowStayZero(0xffu)
+               && !cci::cciCallFollowStayZero(0x100u),
+           "on the following nonzero CCI stay the same zero is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

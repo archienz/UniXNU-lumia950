@@ -67,8 +67,8 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // A code outside that span returns success and does no work. Of the
 // 121 codes in the span, 92 do the same. kServiceFailCode returns
 // failure without starting a transfer. The named codes are the read,
-// the write, the two step walks, the type-4 append, and the length
-// check. Any other code in the span is unclassified: some are empty
+// the write, the two step walks, the type-4 append, the length
+// check, and the record wait. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -79,6 +79,7 @@ constexpr u32 kServiceSteps0Code = 0x232037u;
 constexpr u32 kServiceSteps1Code = 0x232043u;
 constexpr u32 kServiceType4Code = 0x232057u;
 constexpr u32 kServiceLengthCode = 0x23204bu;
+constexpr u32 kServiceWaitCode = 0x23204fu;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -89,6 +90,7 @@ constexpr u32 kServiceType4Op = 5u;
 constexpr u32 kServiceFailOp = 6u;
 constexpr u32 kServiceUnclassified = 7u;
 constexpr u32 kServiceLengthOp = 8u;
+constexpr u32 kServiceWaitOp = 9u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -115,6 +117,27 @@ bool serviceCount(u32 count, u32 drop, u32 *next, u32 *edge);
 // does not program the clock.
 constexpr u32 kServiceLengthLimit = 10u;
 bool lengthAccepts(u32 start, u32 length);
+
+// Code 0x23204f waits until the selected record is ready. Both opened
+// records have to be present. The selector is the first halfword of the
+// transfer and uses the same rule of 0 or 1. A null record is refused
+// before the wait. timeoutMs comes from that record. kWaitNoLimit means
+// there is no deadline and the waiter is called with no timeout. Any
+// other value is a relative deadline of that many milliseconds. The
+// 32-bit product with kWaitScale is negated and counted in
+// 100-nanosecond units. low and high are the two halves of that signed
+// value. limited is 0 when there is no deadline and 1 when the relative
+// value is stored. waitResult maps the waiter status. 0 stays 0 and is
+// accepted. 0x102 is a timeout, becomes kWaitTimeoutCode, and is refused.
+// Any other status becomes 1 and is refused. The service refuses every
+// nonzero waiter result. This records the deadline and the decision.
+// It does not wait.
+constexpr u32 kWaitNoLimit = 0xffffffffu;
+constexpr u32 kWaitScale = 10000u;
+constexpr u32 kWaitTimeoutRaw = 0x102u;
+constexpr u32 kWaitTimeoutCode = 0xcu;
+bool waitDeadline(u32 timeoutMs, u32 *low, u32 *high, u32 *limited);
+bool waitResult(u32 raw, u32 *mapped);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

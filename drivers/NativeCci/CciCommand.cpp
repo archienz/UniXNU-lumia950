@@ -122,6 +122,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceFailOp;
     } else if (code == kServiceLengthCode) {
         *kind = kServiceLengthOp;
+    } else if (code == kServiceWaitCode) {
+        *kind = kServiceWaitOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -163,6 +165,48 @@ bool lengthAccepts(u32 start, u32 length)
         return false;
     }
     return true;
+}
+
+bool waitDeadline(u32 timeoutMs, u32 *low, u32 *high, u32 *limited)
+{
+    if (low) {
+        *low = 0u;
+    }
+    if (high) {
+        *high = 0u;
+    }
+    if (limited) {
+        *limited = 0u;
+    }
+    if (!low || !high || !limited) {
+        return false;
+    }
+    if (timeoutMs == kWaitNoLimit) {
+        return true;
+    }
+    u32 product = timeoutMs * kWaitScale;
+    *low = 0u - product;
+    *high = product == 0u ? 0u : 0xffffffffu;
+    *limited = 1u;
+    return true;
+}
+
+bool waitResult(u32 raw, u32 *mapped)
+{
+    if (mapped) {
+        *mapped = 0u;
+    }
+    if (!mapped) {
+        return false;
+    }
+    if (raw == 0u) {
+        *mapped = 0u;
+    } else if (raw == kWaitTimeoutRaw) {
+        *mapped = kWaitTimeoutCode;
+    } else {
+        *mapped = 1u;
+    }
+    return *mapped == 0u;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

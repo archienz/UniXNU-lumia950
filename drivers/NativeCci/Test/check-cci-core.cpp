@@ -250,6 +250,33 @@ int main()
                && !cci::lengthAccepts(0u, 0xffffffffu)
                && !cci::lengthAccepts(0x100u, 1u),
            "code 0x23204b refuses a zero length and a start of 0 past the stored limit");
+    cci::u32 waitLow = 7u;
+    cci::u32 waitHigh = 7u;
+    cci::u32 waitLimited = 7u;
+    cci::u32 waitMapped = 7u;
+    expect(cci::kServiceWaitCode == 0x23204fu && cci::kWaitNoLimit == 0xffffffffu
+               && cci::kWaitScale == 10000u && cci::kWaitTimeoutRaw == 0x102u
+               && cci::kWaitTimeoutCode == 0xcu
+               && cci::serviceCode(cci::kServiceWaitCode, &kind) && kind == cci::kServiceWaitOp
+               && cci::serviceCode(0x23204eu, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232050u, &kind) && kind == cci::kServiceUnclassified
+               && cci::waitDeadline(0xffffffffu, &waitLow, &waitHigh, &waitLimited)
+               && waitLow == 0u && waitHigh == 0u && waitLimited == 0u
+               && cci::waitDeadline(0u, &waitLow, &waitHigh, &waitLimited)
+               && waitLow == 0u && waitHigh == 0u && waitLimited == 1u
+               && cci::waitDeadline(1u, &waitLow, &waitHigh, &waitLimited)
+               && waitLow == 0xffffd8f0u && waitHigh == 0xffffffffu && waitLimited == 1u
+               && cci::waitDeadline(268435457u, &waitLow, &waitHigh, &waitLimited)
+               && waitLow == 0xffffd8f0u && waitHigh == 0xffffffffu && waitLimited == 1u
+               && cci::waitResult(0u, &waitMapped) && waitMapped == 0u
+               && !cci::waitResult(0x102u, &waitMapped) && waitMapped == 0xcu
+               && !cci::waitResult(1u, &waitMapped) && waitMapped == 1u
+               && !cci::waitResult(0xffffffffu, &waitMapped) && waitMapped == 1u
+               && !cci::waitDeadline(1u, 0, &waitHigh, &waitLimited)
+               && !cci::waitDeadline(1u, &waitLow, 0, &waitLimited)
+               && !cci::waitDeadline(1u, &waitLow, &waitHigh, 0)
+               && !cci::waitResult(0u, 0),
+           "code 0x23204f waits on the selected record and accepts only a finished wait");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -1564,6 +1564,11 @@ bool cciCallTailContinues()
     return true;
 }
 
+bool cciCallThirdStores(u32 stored, u32 argument)
+{
+    return stored == argument;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

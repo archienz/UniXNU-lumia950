@@ -1799,6 +1799,13 @@ int main()
            "a zero is passed as the second CCI argument");
     expect(cci::cciCallTailContinues(),
            "after that CCI pass the path continues by a call");
+    expect(cci::cciCallThirdStores(0u, 0u)
+               && cci::cciCallThirdStores(1u, 1u)
+               && cci::cciCallThirdStores(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallThirdStores(0u, 1u)
+               && !cci::cciCallThirdStores(1u, 0u)
+               && !cci::cciCallThirdStores(0xffu, 0x100u),
+           "the third CCI argument is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -731,6 +731,11 @@ bool powerControlIrqlWord(u32 irql, u32 block, u32 *stored)
     return true;
 }
 
+bool powerControlSendAccepts(u32 status)
+{
+    return status < 0x80000000u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

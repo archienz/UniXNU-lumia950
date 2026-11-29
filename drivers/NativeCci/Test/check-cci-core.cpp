@@ -825,6 +825,13 @@ int main()
                && stored == 0x11u
                && !cci::powerControlIrqlWord(0u, 1u, 0),
            "passive level stores zero and a raised level stores the block");
+    expect(cci::powerControlSendAccepts(0u)
+               && cci::powerControlSendAccepts(1u)
+               && cci::powerControlSendAccepts(0x7fffffffu)
+               && !cci::powerControlSendAccepts(0x80000000u)
+               && !cci::powerControlSendAccepts(0xc0000001u)
+               && !cci::powerControlSendAccepts(0xffffffffu),
+           "a camera power-control send continues when the result is nonnegative");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

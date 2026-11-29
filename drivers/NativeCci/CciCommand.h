@@ -1128,6 +1128,10 @@ bool cciCallSixCountByte(u32 kept, u32 value);
 // compare. It does not make the call.
 bool cciCallSixCountContinues(u32 count);
 
+// After that loop, the path continues while the loaded word is
+// positive. This records that compare. It does not make the call.
+bool cciCallSixWordContinues(u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

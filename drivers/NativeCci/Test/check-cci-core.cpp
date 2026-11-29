@@ -1428,6 +1428,13 @@ int main()
                && !cci::cciCallSixCountContinues(0xffu)
                && !cci::cciCallSixCountContinues(0x100u),
            "the CCI loop continues while the count is below 2");
+    expect(cci::cciCallSixWordContinues(1u)
+               && cci::cciCallSixWordContinues(2u)
+               && cci::cciCallSixWordContinues(0x7fffffffu)
+               && !cci::cciCallSixWordContinues(0u)
+               && !cci::cciCallSixWordContinues(0xffffffffu)
+               && !cci::cciCallSixWordContinues(0x80000000u),
+           "after that CCI loop the path continues while the loaded word is positive");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

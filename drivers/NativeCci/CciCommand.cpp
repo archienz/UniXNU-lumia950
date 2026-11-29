@@ -703,6 +703,15 @@ bool powerControlFreesPointer(u32 pointer, u32 *block, u32 *tag)
     return true;
 }
 
+bool powerControlStoresTwo(u32 *state)
+{
+    if (!state) {
+        return false;
+    }
+    *state = 2u;
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

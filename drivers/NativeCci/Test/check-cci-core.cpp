@@ -802,6 +802,11 @@ int main()
                && !cci::powerControlFreesPointer(1u, 0, &tag)
                && !cci::powerControlFreesPointer(1u, &block, 0),
            "a present camera power-control pointer is freed with the powp tag");
+    cci::u32 state = 7u;
+    expect(cci::powerControlStoresTwo(&state)
+               && state == 2u
+               && !cci::powerControlStoresTwo(0),
+           "the camera power-control path that finishes stores 2");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

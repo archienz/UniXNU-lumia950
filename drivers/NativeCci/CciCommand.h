@@ -638,6 +638,12 @@ bool powerControlPointerPresent(u32 pointer);
 constexpr u32 kPowerPoolTag = 0x70776f70u;
 bool powerControlFreesPointer(u32 pointer, u32 *block, u32 *tag);
 
+// The path that frees a present block, and the path that skips a null
+// pointer, both store 2 and then return success. An earlier stop does
+// not store. This records the stored value. It does not write power
+// state.
+bool powerControlStoresTwo(u32 *state);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

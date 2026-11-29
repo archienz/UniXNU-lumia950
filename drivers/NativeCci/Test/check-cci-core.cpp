@@ -200,6 +200,40 @@ int main()
                && !cci::packType4(0x10001u, 0x10000u, &word) && word == 0u
                && !cci::packType4(1u, 0u, 0),
            "a type-4 command shifts a 32-bit product and keeps low bits 2");
+    {
+        cci::u32 words[3] = {1u, 1u, 1u};
+        cci::u32 nwords = 7u;
+        cci::u32 used = 7u;
+        const unsigned char five[] = {0xaau, 0xbbu, 0xccu, 0xddu, 0xeeu};
+        const unsigned char one[] = {0x11u};
+        const unsigned char two[] = {0x11u, 0x22u};
+        unsigned char twenty[20];
+        for (int i = 0; i < 20; ++i) {
+            twenty[i] = (unsigned char)i;
+        }
+        expect(cci::packType8(0u, 0u, 0u, 0u, 0u, 0, 0u, words, &nwords, &used)
+                   && nwords == 1u && used == 0u && words[0] == 0xbu
+                   && cci::packType8(0xabu, 1u, 0u, 0u, 0u, 0, 0u, words, &nwords, &used)
+                   && nwords == 1u && used == 0u && words[0] == 0xab1bu
+                   && cci::packType8(0x1abu, 2u, 0u, 0u, 0u, 0, 0u, words, &nwords, &used)
+                   && nwords == 1u && words[0] == 0xab012bu
+                   && cci::packType8(0u, 0u, 5u, 0u, 0u, five, 5u, words, &nwords, &used)
+                   && words[0] == 0xccbbaa59u && words[1] == 0xeeddu
+                   && nwords == 2u && used == 5u
+                   && cci::packType8(0u, 0u, 5u, 0u, 0u, one, 1u, words, &nwords, &used)
+                   && words[0] == 0x1119u && nwords == 1u && used == 1u
+                   && cci::packType8(0u, 0u, 5u, 0u, 1u, one, 1u, words, &nwords, &used)
+                   && words[0] == 0x111bu && nwords == 1u && used == 1u
+                   && cci::packType8(0u, 0u, 1u, 1u, 0u, two, 2u, words, &nwords, &used)
+                   && words[0] == 0x11f9u && nwords == 1u && used == 1u
+                   && !cci::packType8(0u, 0u, 20u, 0u, 0u, twenty, 20u, words, &nwords, &used)
+                   && nwords == 0u && used == 0u && words[0] == 0u && words[1] == 0u
+                   && !cci::packType8(0u, 12u, 0u, 0u, 0u, 0, 0u, words, &nwords, &used)
+                   && !cci::packType8(0u, 0u, 0u, 0u, 0u, 0, 1u, words, &nwords, &used)
+                   && !cci::packType8(0u, 0x100u, 0u, 0u, 0u, 0, 0u, words, &nwords, &used)
+                   && !cci::packType8(0u, 0u, 0u, 0u, 0u, one, 1u, 0, &nwords, &used),
+               "a type-8 payload fills at most three command words");
+    }
     expect(!cci::packFixed(0xau, &word) && !cci::packType1(0x20u, 0u, 0),
            "the packer does not accept a chunk opcode as a fixed word");
 

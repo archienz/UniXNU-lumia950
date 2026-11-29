@@ -48,6 +48,25 @@ bool packNibble(u32 nibble, u32 *word);
 // product shifted left by 4, with the low bits set to 2.
 bool packType4(u32 scale, u32 value, u32 *word);
 
+// Type field 8. One call of the payload builder.
+// index is the dword at descriptor offset 0xc.
+// start is the byte at offset 0x14. A value above 255 is not that byte.
+// limit is the dword at offset 0x10. The compare is unsigned.
+// byte15 is the byte at offset 0x15. byte16 is the byte at offset 0x16.
+// payload has nbytes bytes. A zero count takes a null payload.
+// words receives the three command words. nwords is how many the queue would
+// take from the front. consumed is how many payload bytes this call copied.
+// The low bits are 9 when nbytes is not zero and byte16 is zero, otherwise 0xB.
+// A nonzero start stores index and begins the payload after that byte.
+// The copy stops at limit or at the end of the payload.
+// The first word is then combined with the stopping index shifted left by 4.
+// If byte15 is set and bytes remain, that field is 15.
+// A chunk that would write at byte offset 12 or beyond is refused.
+// That word is the builder index, not a command. Nothing here submits a queue.
+bool packType8(u32 index, u32 start, u32 limit, u32 byte15, u32 byte16,
+               const unsigned char *payload, u32 nbytes,
+               u32 *words, u32 *nwords, u32 *consumed);
+
 } // namespace cci
 
 #endif

@@ -235,7 +235,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,spm@f9065000` is present. The image is not loaded. Host checks: 25 |
 | JPEG codec | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,jpeg@fda1c000` is present. The image is not loaded. Host checks: 23 |
 | Camera post-processor | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cpp@fda04000` is present. The image is not loaded. Host checks: 29 |
-| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 49 |
+| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 50 |
 | BLSP1 BAM | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,sps-dma@f9904000` is present. The image is not loaded. Host checks: 34 |
 | XNU kernel | Latest linked image is revision `f8df13e`, [run 46205318505](https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505). sha256 `bf813473…`, 56,385,536 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeBlsp1Bam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 28, `NativeJpeg` 28, `NativeCpp` 28, `NativeCci` 28, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
@@ -272,7 +272,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW core logic (25 checks) | same runner: the nineteenth block compiles and runs `check-saw-core` | all pass on the host. The validate job does not run this test |
 | JPEG codec core logic (23 checks) | same runner: the twentieth block compiles and runs `check-jpeg-core` | all pass on the host. The validate job does not run this test |
 | Camera post-processor core logic (29 checks) | same runner: the twenty-first block compiles and runs `check-cpp-core` | all pass on the host. The validate job does not run this test |
-| Camera I2C core logic (49 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
+| Camera I2C core logic (50 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
 | BLSP1 BAM core logic (34 checks) | same runner: the twenty-third block compiles and runs `check-bam1-core` | all pass on the host. The validate job does not run this test |
 | USB BAM core logic (35 checks) | same runner: the twenty-fourth block compiles and runs `check-usb-bam-core` | all pass on the host. The validate job does not run this test |
 | ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 31 mutants are rejected |
@@ -1440,7 +1440,19 @@ words on the host. It does not submit the queue. The step whose type
 field is 4 multiplies a scale kept on the builder by the step's second
 word. That word must be at most 13000000. A zero scale is not a command.
 The product must fit in 32 bits. The stored word is the low 32 bits of the
-product shifted left by four, with the low bits set to 2. The platform writes each
+product shifted left by four, with the low bits set to 2. The step whose type
+field is 8 copies payload bytes into that builder. The low bits of the first
+word are 9 when the payload count is not zero and the byte at descriptor
+offset 0x16 is zero. Otherwise those bits are 0xB. The byte at descriptor
+offset 0x14 is where the payload starts. A nonzero start stores the running
+index in the command and places the payload after that byte. The service
+write path rejects a start above 2 before it calls the builder. The copy
+stops when the running index reaches the limit at descriptor offset 0x10,
+or when the payload ends. The first word is then combined with that index
+shifted left by four. If the byte at descriptor offset 0x15 is set and
+payload remains, that field is 15. The builder holds three command words.
+A chunk that would write a fourth word is refused, because the next word
+is the builder's index. The packer does not submit the queue. The platform writes each
 word at offset `0x310` plus `0x100` times a queue index, counting from the
 generation word at offset 0. The index is 0, 1, 2, 3, 4, or 6. The caller
 in `CCI.c` uses mode 0. Selector 0 writes that sequence at offset `0x410`.
@@ -1459,7 +1471,7 @@ The image is not loaded. The reader does not write `CCI_RESET_CMD` and
 does not toggle GPIO 17, 18, 19, or 20. `NativeCpp`, `NativeJpeg`,
 `NativeSaw`, and the earlier linked readers are still 28 in that file.
 The older image from run 46202910547 shows `NativeCci` 0.
-Host checks: 49.
+Host checks: 50.
 
 ## The first serial-bus DMA engine
 

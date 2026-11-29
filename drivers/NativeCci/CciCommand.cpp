@@ -104,4 +104,93 @@ bool packType4(u32 scale, u32 value, u32 *word)
     return true;
 }
 
+bool packType8(u32 index, u32 start, u32 limit, u32 byte15, u32 byte16,
+               const unsigned char *payload, u32 nbytes,
+               u32 *words, u32 *nwords, u32 *consumed)
+{
+    if (words) {
+        words[0] = 0u;
+        words[1] = 0u;
+        words[2] = 0u;
+    }
+    if (nwords) {
+        *nwords = 0u;
+    }
+    if (consumed) {
+        *consumed = 0u;
+    }
+    if (!words || !nwords || !consumed || start > 0xffu || byte15 > 0xffu
+        || byte16 > 0xffu || (nbytes != 0u && !payload)) {
+        return false;
+    }
+
+    unsigned char buf[12];
+    for (u32 i = 0u; i < 12u; ++i) {
+        buf[i] = 0u;
+    }
+    buf[0] = (byte16 != 0u || nbytes == 0u) ? 0xbu : 9u;
+
+    u32 r4 = start;
+    u32 r6 = 0u;
+    u32 cursor = 0u;
+    if (start != 0u) {
+        u32 shift = (start - 1u) * 8u;
+        if (shift < 32u) {
+            buf[1] = (unsigned char)(index >> shift);
+        }
+        if (start >= 12u) {
+            return false;
+        }
+        buf[start] = (unsigned char)index;
+        cursor = start;
+    }
+    cursor += 1u;
+
+    u32 used = 0u;
+    u32 left = nbytes;
+    if (r4 < limit && left != 0u) {
+        u32 aligned = 0u;
+        while (left != 0u) {
+            r4 += 1u;
+            if ((r4 & 3u) == 0u) {
+                r6 += 1u;
+                aligned += 4u;
+                cursor = aligned;
+            }
+            if (cursor >= 12u) {
+                return false;
+            }
+            buf[cursor] = payload[used];
+            cursor += 1u;
+            used += 1u;
+            left -= 1u;
+            if (r4 >= limit) {
+                break;
+            }
+        }
+    }
+    if (byte15 != 0u && left != 0u) {
+        r4 = 0xfu;
+    }
+
+    u32 word0 = (u32)buf[0] | ((u32)buf[1] << 8) | ((u32)buf[2] << 16)
+        | ((u32)buf[3] << 24);
+    word0 |= r4 << 4;
+    words[0] = word0;
+    words[1] = (u32)buf[4] | ((u32)buf[5] << 8) | ((u32)buf[6] << 16)
+        | ((u32)buf[7] << 24);
+    words[2] = (u32)buf[8] | ((u32)buf[9] << 8) | ((u32)buf[10] << 16)
+        | ((u32)buf[11] << 24);
+    u32 count = r6 + 1u;
+    if (count > 3u) {
+        words[0] = 0u;
+        words[1] = 0u;
+        words[2] = 0u;
+        return false;
+    }
+    *nwords = count;
+    *consumed = used;
+    return true;
+}
+
 } // namespace cci

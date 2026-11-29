@@ -773,6 +773,10 @@ bool cciSkipsWhenSet(u32 word);
 // This records the choice. It does not make the call.
 bool cciPositiveContinues(u32 value);
 
+// On the positive path, a zero word continues. A nonzero word skips
+// ahead. This records the choice. It does not make the call.
+bool cciPositiveZeroContinues(u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

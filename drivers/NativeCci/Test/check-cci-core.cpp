@@ -968,6 +968,11 @@ int main()
                && !cci::cciPositiveContinues(0u)
                && !cci::cciPositiveContinues(0xffffffffu),
            "a CCI value continues only when it is positive");
+    expect(cci::cciPositiveZeroContinues(0u)
+               && !cci::cciPositiveZeroContinues(1u)
+               && !cci::cciPositiveZeroContinues(0x20u)
+               && !cci::cciPositiveZeroContinues(0xffffffffu),
+           "on the positive CCI path a zero word continues");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

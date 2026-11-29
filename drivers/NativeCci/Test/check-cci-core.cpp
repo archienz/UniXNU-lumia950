@@ -553,6 +553,13 @@ int main()
                && !cci::interruptAccepts(0xffffffffu)
                && !cci::interruptAccepts(0xc0000001u),
            "registering the camera I2C interrupt accepts a nonnegative result");
+    expect(cci::kDispatchLevel == 2u
+               && !cci::workLevelAllows(0u)
+               && !cci::workLevelAllows(1u)
+               && cci::workLevelAllows(2u)
+               && cci::workLevelAllows(3u)
+               && cci::workLevelAllows(0xffffffffu),
+           "a camera-I2C work item is refused when the processor level is below dispatch");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

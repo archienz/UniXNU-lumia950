@@ -365,6 +365,15 @@ bool gpioReadReports(u32 present, u32 *called);
 // the interrupt and does not start a transfer.
 bool interruptAccepts(u32 registered);
 
+// The platform queues camera-I2C work off the interrupt path. Creating
+// that work item first checks the processor level. Level 2 is dispatch
+// level. A level below 2 is refused before the item is created. Level
+// 2 and every higher level pass that check. Later checks in the same
+// function are separate. This records the level check. It does not
+// create the item and does not start a transfer.
+constexpr u32 kDispatchLevel = 2u;
+bool workLevelAllows(u32 level);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

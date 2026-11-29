@@ -461,6 +461,11 @@ bool interruptAccepts(u32 registered)
     return registered < 0x80000000u;
 }
 
+bool workLevelAllows(u32 level)
+{
+    return level >= kDispatchLevel;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

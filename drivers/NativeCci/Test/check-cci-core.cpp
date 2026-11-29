@@ -1067,6 +1067,11 @@ int main()
                && !cci::cciCallZeroSumContinues(0u, 0u, 1u)
                && !cci::cciCallZeroSumContinues(1u, 0xffffffffu, 1u),
            "a zero CCI word continues when the sum covers the later word");
+    expect(cci::cciCallCoveringPassesSum(5u, 3u, 2u)
+               && cci::cciCallCoveringPassesSum(0u, 1u, 0xffffffffu)
+               && !cci::cciCallCoveringPassesSum(4u, 3u, 2u)
+               && !cci::cciCallCoveringPassesSum(1u, 1u, 0xffffffffu),
+           "the covering CCI path passes the sum as the third argument");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

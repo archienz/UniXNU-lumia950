@@ -857,6 +857,10 @@ bool cciCallWordSkips(u32 value);
 // the words.
 bool cciCallZeroSumContinues(u32 earlier, u32 added, u32 later);
 
+// The covering path passes that sum as the call's third argument.
+// This records the sum. It does not make the call.
+bool cciCallCoveringPassesSum(u32 third, u32 earlier, u32 added);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

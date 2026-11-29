@@ -788,6 +788,10 @@ int main()
                && !cci::powerControlWordTwo(3u)
                && !cci::powerControlWordTwo(0xffffffffu),
            "a camera power-control request continues when the next word is 2");
+    expect(cci::powerControlPointerPresent(1u)
+               && cci::powerControlPointerPresent(0xffffffffu)
+               && !cci::powerControlPointerPresent(0u),
+           "a present camera power-control pointer takes the call");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

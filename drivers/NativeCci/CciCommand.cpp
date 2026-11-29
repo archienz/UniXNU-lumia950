@@ -688,6 +688,11 @@ bool powerControlWordTwo(u32 word)
     return word == 2u;
 }
 
+bool powerControlPointerPresent(u32 pointer)
+{
+    return pointer != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

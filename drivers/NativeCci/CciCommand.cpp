@@ -131,6 +131,27 @@ bool recordSelector(u32 selector)
     return selector <= 1u;
 }
 
+bool serviceCount(u32 count, u32 drop, u32 *next, u32 *edge)
+{
+    if (next) {
+        *next = 0u;
+    }
+    if (edge) {
+        *edge = 0u;
+    }
+    if (!next || !edge || drop > 1u) {
+        return false;
+    }
+    if (drop == 0u) {
+        *next = count + 1u;
+        *edge = *next == 1u ? 1u : 0u;
+    } else {
+        *next = count - 1u;
+        *edge = *next == 0u ? 1u : 0u;
+    }
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -235,7 +235,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,spm@f9065000` is present. The image is not loaded. Host checks: 25 |
 | JPEG codec | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,jpeg@fda1c000` is present. The image is not loaded. Host checks: 23 |
 | Camera post-processor | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cpp@fda04000` is present. The image is not loaded. Host checks: 29 |
-| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 75 |
+| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 76 |
 | BLSP1 BAM | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,sps-dma@f9904000` is present. The image is not loaded. Host checks: 34 |
 | XNU kernel | Latest linked image is revision `f8df13e`, [run 46205318505](https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505). sha256 `bf813473…`, 56,385,536 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeBlsp1Bam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 28, `NativeJpeg` 28, `NativeCpp` 28, `NativeCci` 28, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
@@ -272,7 +272,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW core logic (25 checks) | same runner: the nineteenth block compiles and runs `check-saw-core` | all pass on the host. The validate job does not run this test |
 | JPEG codec core logic (23 checks) | same runner: the twentieth block compiles and runs `check-jpeg-core` | all pass on the host. The validate job does not run this test |
 | Camera post-processor core logic (29 checks) | same runner: the twenty-first block compiles and runs `check-cpp-core` | all pass on the host. The validate job does not run this test |
-| Camera I2C core logic (75 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
+| Camera I2C core logic (76 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
 | BLSP1 BAM core logic (34 checks) | same runner: the twenty-third block compiles and runs `check-bam1-core` | all pass on the host. The validate job does not run this test |
 | USB BAM core logic (35 checks) | same runner: the twenty-fourth block compiles and runs `check-usb-bam-core` | all pass on the host. The validate job does not run this test |
 | ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 31 mutants are rejected |
@@ -1474,7 +1474,10 @@ write share one record selector. The type-4 append reads a second selector
 and applies the same rule. A selector of 0 uses the first opened record and
 a selector of 1 uses the second. A value above 1 fails before the transfer.
 The two step walks do not consult that selector. The host records the choice
-and does not start the transfer. A type of 2
+and does not start the transfer. Code `0x23201b` adds one to the service
+count. Code `0x23201f` subtracts one. The arithmetic is unsigned, so the
+count wraps. Landing on 1 is the first reference. Landing on 0 is the last
+release. The host records the new count and does not take either path. A type of 2
 or 8 is refused until an earlier step in that walk has packed a type-1
 command. Type `0x40` may come before that command. A command whose low
 four bits are 3 is recorded in groups of 32. The group is the 14-bit index
@@ -1580,7 +1583,7 @@ The image is not loaded. The reader does not write `CCI_RESET_CMD` and
 does not toggle GPIO 17, 18, 19, or 20. `NativeCpp`, `NativeJpeg`,
 `NativeSaw`, and the earlier linked readers are still 28 in that file.
 The older image from run 46202910547 shows `NativeCci` 0.
-Host checks: 75.
+Host checks: 76.
 
 ## The first serial-bus DMA engine
 

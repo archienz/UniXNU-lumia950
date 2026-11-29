@@ -223,6 +223,18 @@ int main()
                && !cci::recordSelector(0xffffu)
                && !cci::recordSelector(0x10000u),
            "a record selector must be the first or the second opened record");
+    cci::u32 countNext = 7u;
+    cci::u32 countEdge = 7u;
+    expect(cci::serviceCount(0u, 0u, &countNext, &countEdge) && countNext == 1u && countEdge == 1u
+               && cci::serviceCount(1u, 0u, &countNext, &countEdge) && countNext == 2u && countEdge == 0u
+               && cci::serviceCount(0xffffffffu, 0u, &countNext, &countEdge) && countNext == 0u && countEdge == 0u
+               && cci::serviceCount(1u, 1u, &countNext, &countEdge) && countNext == 0u && countEdge == 1u
+               && cci::serviceCount(2u, 1u, &countNext, &countEdge) && countNext == 1u && countEdge == 0u
+               && cci::serviceCount(0u, 1u, &countNext, &countEdge) && countNext == 0xffffffffu && countEdge == 0u
+               && !cci::serviceCount(1u, 2u, &countNext, &countEdge) && countNext == 0u && countEdge == 0u
+               && !cci::serviceCount(1u, 0u, 0, &countEdge)
+               && !cci::serviceCount(1u, 1u, &countNext, 0),
+           "the first service reference lands on 1 and the last release lands on 0");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

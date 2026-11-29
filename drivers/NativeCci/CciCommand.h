@@ -95,6 +95,13 @@ bool serviceCode(u32 code, u32 *kind);
 // not start the transfer.
 bool recordSelector(u32 selector);
 
+// Code 0x23201b adds one to the service count. Code 0x23201f subtracts
+// one. drop is 0 for the add and 1 for the subtract. The arithmetic is
+// unsigned, so the count wraps. edge is 1 when an add lands on 1 or a
+// subtract lands on 0. Any other drop value is refused. This does not
+// call the first-reference path or the last-release path.
+bool serviceCount(u32 count, u32 drop, u32 *next, u32 *edge);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

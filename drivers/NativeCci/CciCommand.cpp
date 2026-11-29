@@ -614,6 +614,11 @@ bool powerActivateOnFirst(u32 newCount)
     return newCount == 1u;
 }
 
+bool powerIdleOnLast(u32 newCount)
+{
+    return newCount == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

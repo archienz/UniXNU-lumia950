@@ -711,6 +711,11 @@ int main()
                && !cci::powerActivateOnFirst(3u)
                && !cci::powerActivateOnFirst(0xffffffffu),
            "the first camera power reference activates the component");
+    expect(cci::powerIdleOnLast(0u)
+               && !cci::powerIdleOnLast(1u)
+               && !cci::powerIdleOnLast(2u)
+               && !cci::powerIdleOnLast(0xffffffffu),
+           "the last camera power reference idles the component");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

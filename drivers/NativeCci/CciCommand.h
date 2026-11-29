@@ -537,6 +537,14 @@ bool traceMessage(u32 present, u32 measured, u32 *kind, u32 *length);
 // start a transfer.
 bool powerActivateOnFirst(u32 newCount);
 
+// After the camera platform releases a power reference, a new count
+// of 0 idles the component. That is the last user, so the camera
+// hardware is allowed to return to idle. Any other new count means a
+// user remains, and the call does not idle the component. This
+// records the choice. It does not change power and does not start a
+// transfer.
+bool powerIdleOnLast(u32 newCount);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

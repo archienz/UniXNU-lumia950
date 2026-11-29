@@ -471,6 +471,13 @@ constexpr u32 kTraceClear = 1u;
 constexpr u32 kTraceStore = 2u;
 bool traceEnable(u32 enabled, u32 *action);
 
+// After the enable value is applied, both the clear path and the
+// store path look at the keyword count. Zero skips the keyword
+// update. Any other count continues into that update. The match
+// inside the update is separate. This records the check. It does
+// not update the keywords and does not start a transfer.
+bool traceCountContinues(u32 count);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

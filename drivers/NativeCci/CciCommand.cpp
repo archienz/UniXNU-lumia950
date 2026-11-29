@@ -555,6 +555,11 @@ bool traceEnable(u32 enabled, u32 *action)
     return false;
 }
 
+bool traceCountContinues(u32 count)
+{
+    return count != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -646,6 +646,11 @@ int main()
                && !cci::traceEnable(0x80000000u, &traceAction)
                && !cci::traceEnable(0u, 0),
            "the camera platform trace callback clears on zero and stores on one");
+    expect(!cci::traceCountContinues(0u)
+               && cci::traceCountContinues(1u)
+               && cci::traceCountContinues(2u)
+               && cci::traceCountContinues(0xffffu),
+           "a zero keyword count skips the camera platform trace update");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

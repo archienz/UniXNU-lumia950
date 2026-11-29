@@ -912,6 +912,10 @@ bool cciCallPairRepeats();
 // that stored value. It does not store.
 bool cciCallPairStores(u32 stored);
 
+// The leave path returns 0. This records the result. It does not
+// make the call.
+bool cciCallPairResult(u32 result);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

@@ -1142,6 +1142,11 @@ int main()
                && !cci::cciCallPairStores(0x20u)
                && !cci::cciCallPairStores(0xffffffffu),
            "the CCI leave path stores 0");
+    expect(cci::cciCallPairResult(0u)
+               && !cci::cciCallPairResult(1u)
+               && !cci::cciCallPairResult(0x20u)
+               && !cci::cciCallPairResult(0xffffffffu),
+           "the CCI leave path returns 0");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

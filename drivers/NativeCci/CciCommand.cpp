@@ -859,6 +859,11 @@ bool cciSkipsWhenSet(u32 word)
     return word != 0u;
 }
 
+bool cciPositiveContinues(u32 value)
+{
+    return static_cast<int>(value) > 0;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

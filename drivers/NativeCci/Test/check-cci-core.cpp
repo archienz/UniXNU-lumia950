@@ -963,6 +963,11 @@ int main()
                && cci::cciSkipsWhenSet(0xffffffffu)
                && !cci::cciSkipsWhenSet(0u),
            "a nonzero CCI word skips the next two calls");
+    expect(cci::cciPositiveContinues(1u)
+               && cci::cciPositiveContinues(2u)
+               && !cci::cciPositiveContinues(0u)
+               && !cci::cciPositiveContinues(0xffffffffu),
+           "a CCI value continues only when it is positive");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

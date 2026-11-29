@@ -227,6 +227,14 @@ bool selectType8(u32 flags, u32 indexField, u32 length,
     return true;
 }
 
+bool chunkSplits(u32 start, u32 length)
+{
+    if (start > 2u || length > 0xffffu) {
+        return false;
+    }
+    return start + length > kChunkThreshold;
+}
+
 namespace {
 
 void zeroShort(u32 *index, u32 *type4, u32 *count)

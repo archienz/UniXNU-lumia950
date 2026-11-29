@@ -207,6 +207,15 @@ int main()
                && !cci::packType0x20(16u, &word) && word == 0u
                && cci::packType4(1u, 1u, &word) && word == 0x12u,
            "the open path stores scale 192 and refuses a byte at the limit 16");
+    expect(cci::kChunkThreshold == 11u && cci::kChunkFactor == 10u
+               && !cci::chunkSplits(1u, 10u)
+               && !cci::chunkSplits(2u, 9u)
+               && !cci::chunkSplits(0u, 11u)
+               && cci::chunkSplits(1u, 11u)
+               && cci::chunkSplits(2u, 10u)
+               && !cci::chunkSplits(3u, 9u)
+               && !cci::chunkSplits(1u, 0x10000u),
+           "a start plus a length above 11 takes the camera-I2C split");
     {
         cci::u32 words[3] = {1u, 1u, 1u};
         cci::u32 nwords = 7u;

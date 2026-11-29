@@ -86,6 +86,15 @@ u32 storedTiming(u32 value);
 bool selectType8(u32 flags, u32 indexField, u32 length,
                  u32 *start, u32 *index, u32 *byte16);
 
+// The service adds the start byte to the length and compares the sum with 11.
+// The filler stores that start as 1 or 2 and that length as a halfword.
+// The write path rejects a start above 2 before the compare.
+// A sum above 11 takes the split path. That path multiplies by 10 and reads
+// the opened record. This predicate records the decision and does not split.
+constexpr u32 kChunkThreshold = 11u;
+constexpr u32 kChunkFactor = 10u;
+bool chunkSplits(u32 start, u32 length);
+
 // Flag bit 0x800 calls this before the payload builder. length must be 0, 1,
 // or 2. records holds recordCount blocks of 8 bytes. The first block's
 // halfword is the index. Its dword at offset 4 is the type-4 value, and a

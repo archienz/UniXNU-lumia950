@@ -1249,6 +1249,11 @@ bool cciCallSixSumStores(u32 stored, u32 sum)
     return stored == sum;
 }
 
+bool cciCallSixAddsAgain(u32 sum, u32 stored, u32 word)
+{
+    return sum == stored + word;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

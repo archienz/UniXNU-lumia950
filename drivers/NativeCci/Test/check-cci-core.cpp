@@ -1448,6 +1448,13 @@ int main()
                && !cci::cciCallSixStayStores(1u, 0u)
                && !cci::cciCallSixStayStores(0u, 1u),
            "on the CCI stay that sum is stored");
+    expect(cci::cciCallSixStayGrows(3u, 1u, 2u)
+               && cci::cciCallSixStayGrows(1u, 1u, 0u)
+               && cci::cciCallSixStayGrows(0u, 0xffffffffu, 1u)
+               && cci::cciCallSixStayGrows(0xfffffffeu, 0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSixStayGrows(2u, 1u, 2u)
+               && !cci::cciCallSixStayGrows(1u, 0xffffffffu, 1u),
+           "after that CCI store the running word is increased by another loaded word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

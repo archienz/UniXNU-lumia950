@@ -654,6 +654,15 @@ bool powerResidency(u32 low, u32 high, u32 *outLow, u32 *outHigh)
     return true;
 }
 
+bool powerControlClearsCount(u32 *bytesReturned)
+{
+    if (!bytesReturned) {
+        return false;
+    }
+    *bytesReturned = 0u;
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -585,6 +585,14 @@ bool powerLatency(u32 low, u32 high, u32 *outLow, u32 *outHigh);
 // a transfer.
 bool powerResidency(u32 low, u32 high, u32 *outLow, u32 *outHigh);
 
+// The camera power-control callback runs when the OS power engine
+// sends the camera device a power-control request. Before it looks
+// at that request, a present byte-count pointer is cleared to zero.
+// That count is how many bytes have been written back. A null
+// pointer skips the store. This records the check. It does not
+// handle the request and does not change power.
+bool powerControlClearsCount(u32 *bytesReturned);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

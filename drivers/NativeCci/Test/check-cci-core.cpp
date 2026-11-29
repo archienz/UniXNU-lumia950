@@ -758,6 +758,11 @@ int main()
                && !cci::powerResidency(1u, 1u, 0, &residencyHigh)
                && !cci::powerResidency(1u, 1u, &residencyLow, 0),
            "camera power residency is the caller's value plus one");
+    cci::u32 returned = 7u;
+    expect(cci::powerControlClearsCount(&returned)
+               && returned == 0u
+               && !cci::powerControlClearsCount(0),
+           "camera power control clears a present byte count");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

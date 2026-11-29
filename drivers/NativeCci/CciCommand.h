@@ -1354,6 +1354,12 @@ bool cciCallFollowPositiveCountByte(u32 kept, u32 value);
 // This records that copy. It does not make the call.
 bool cciCallFollowPositiveIndex(u32 index, u32 byte);
 
+// After that positive copy, the loop continues while the count is
+// below the loaded word. An equal count leaves. A negative limit
+// leaves a nonnegative count. This records that compare. It does not
+// make the call.
+bool cciCallFollowPositiveBelow(u32 count, u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

@@ -1780,6 +1780,16 @@ int main()
                && !cci::cciCallFollowPositiveIndex(0u, 1u)
                && !cci::cciCallFollowPositiveIndex(0x100u, 0xffu),
            "after that positive CCI growth that byte is copied to the index");
+    expect(cci::cciCallFollowPositiveBelow(0u, 1u)
+               && cci::cciCallFollowPositiveBelow(1u, 2u)
+               && cci::cciCallFollowPositiveBelow(0xffu, 0x100u)
+               && cci::cciCallFollowPositiveBelow(5u, 0x7fffffffu)
+               && !cci::cciCallFollowPositiveBelow(1u, 1u)
+               && !cci::cciCallFollowPositiveBelow(2u, 1u)
+               && !cci::cciCallFollowPositiveBelow(0u, 0u)
+               && !cci::cciCallFollowPositiveBelow(0u, 0xffffffffu)
+               && !cci::cciCallFollowPositiveBelow(1u, 0x80000000u),
+           "after that positive CCI copy the loop continues while the count is below the loaded word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

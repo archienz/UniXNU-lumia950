@@ -1544,6 +1544,11 @@ bool cciCallFollowPositiveIndex(u32 index, u32 byte)
     return index == byte;
 }
 
+bool cciCallFollowPositiveBelow(u32 count, u32 word)
+{
+    return static_cast<int>(count) < static_cast<int>(word);
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

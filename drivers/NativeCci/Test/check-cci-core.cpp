@@ -1334,6 +1334,8 @@ int main()
                && !cci::cciCallZeroReloads(0u, 1u)
                && !cci::cciCallZeroReloads(2u, 1u),
            "the CCI word is loaded again and returned");
+    expect(cci::cciCallStoreBarrier(),
+           "a system barrier runs before the CCI second argument is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

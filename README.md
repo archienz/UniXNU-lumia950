@@ -26,13 +26,14 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>Camera I2C (<code>qcom,cci@fda0c000</code>) programs the image sensor.</strong></mark> Exposure, gain, and mode go out on this bus.
 - <mark><strong>Camera resize (<code>qcom,cpp@fda04000</code>) scales and reformats a frame</strong></mark> between the sensor and the rest of the camera pipeline.
 - <mark><strong>JPEG (<code>qcom,jpeg@fda1c000</code>) compresses a frame</strong></mark> into a JPEG.
+- <mark><strong>Front camera sensor is a SMIA device at I2C address 0x20.</strong></mark> Register 0 holds a 16-bit module id. All ones means the module is unprogrammed, and zero is a real id. Register 0x11 holds the version byte. Addresses 0x6c and 0x78 are the other two families the Windows driver accepts. This tree decodes the address and the module id on the host. That decoder is not in the kernel image.
 - <mark><strong>Power sequencer (<code>qcom,spm@f9065000</code>) changes power state on the cache interconnect.</strong></mark>
 - <mark><strong>USB, touch, audio, crypto, and the CSI decoder were linked the same way.</strong></mark> Register maps for those, and for the on-chip debug blocks, are in the sections below.
 
 ### In progress
 
 - <mark><strong>Every built identity driver that this kernel can link is now in the measured file.</strong></mark> Storage stays out because the kernel has no block-storage class.
-- <mark><strong>Sensor controller is in the measured kernel and does not yet send exposure or mode to a sensor.</strong></mark>
+- <mark><strong>Exposure still waits on the sensor read.</strong></mark> Camera I2C identifies <code>qcom,cci@fda0c000</code>. The module-id read is not issued from the kernel, so gain and mode stay put.
 - <mark><strong>Usable-phone gaps are Wi-Fi, the loudspeaker amplifier, a battery reading, and a sensor driver.</strong></mark> No network, no sound from the speaker, no charge level, and no photo.
 - <mark><strong>Linked drivers identify the chip and stop.</strong></mark> USB is not up, the touch chip is not read, the screen is not drawn, and no frame is scaled or compressed.
 - <mark><strong>Touch glass and the pointer range are different sizes.</strong></mark> Duke glass is 1440 by 2560, so the Linux clip ends at pixel 1439, 2559. The 950 UEFI build stores a pointer maximum of 1440 by 2660, and the 950 XL build stores that same pair. The touch driver still does not read the controller.
@@ -234,7 +235,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,spm@f9065000` is present. The image is not loaded. Host checks: 25 |
 | JPEG codec | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,jpeg@fda1c000` is present. The image is not loaded. Host checks: 23 |
 | Camera post-processor | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cpp@fda04000` is present. The image is not loaded. Host checks: 29 |
-| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 23 |
+| Camera I2C | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,cci@fda0c000` is present. The image is not loaded. Host checks: 35 |
 | BLSP1 BAM | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,sps-dma@f9904000` is present. The image is not loaded. Host checks: 34 |
 | XNU kernel | Latest linked image is revision `f8df13e`, [run 46205318505](https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505). sha256 `bf813473…`, 56,385,536 bytes, 9 components, 12,882 bindings. `nm`: `NativeAdreno418` 31, `NativeMdss` 30, `NativeSdhci` 0, `NativeBlspBam` 28, `NativeBlsp1Bam` 28, `NativeQgic2` 28, `NativePrng` 28, `NativeTmc` 28, `NativeJtagFuse` 28, `NativeMemTimer` 28, `NativeTpdm` 28, `NativeSaw` 28, `NativeJpeg` 28, `NativeCpp` 28, `NativeCci` 28, `NativeUsbBam` 28, `NativeDwc3` 28, `NativeRmi4` 28, `NativeSpeakerBus` 28, `NativeSpmi` 28, `NativeQce` 28, `NativeSlim` 28, `NativeCsid` 28, `NativeIpa` 28. The image is not loaded |
 | Prelinked kernel | merged by the kernel job: 9 components, 12,882 rebindings, a sparse prelink index; the tool marks it unqualified and it has not run. The kernel stage takes that image without changing it |
@@ -271,7 +272,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | CCI SAW core logic (25 checks) | same runner: the nineteenth block compiles and runs `check-saw-core` | all pass on the host. The validate job does not run this test |
 | JPEG codec core logic (23 checks) | same runner: the twentieth block compiles and runs `check-jpeg-core` | all pass on the host. The validate job does not run this test |
 | Camera post-processor core logic (29 checks) | same runner: the twenty-first block compiles and runs `check-cpp-core` | all pass on the host. The validate job does not run this test |
-| Camera I2C core logic (23 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
+| Camera I2C core logic (35 checks) | same runner: the twenty-second block compiles and runs `check-cci-core` | all pass on the host. The validate job does not run this test |
 | BLSP1 BAM core logic (34 checks) | same runner: the twenty-third block compiles and runs `check-bam1-core` | all pass on the host. The validate job does not run this test |
 | USB BAM core logic (35 checks) | same runner: the twenty-fourth block compiles and runs `check-usb-bam-core` | all pass on the host. The validate job does not run this test |
 | ADT checker | `python3 scripts/check-adt.py --self-test` | the good tree passes; 31 mutants are rejected |
@@ -517,6 +518,7 @@ lumia950/
   drivers/NativeCci/               the camera I2C block, bring-up rung 1
     BoardConstants.h                window 0xfda0c000/0x1000; version at offset 0
     CciCore.{h,cpp}                 threshold 0x10020000; zero is the older generation; all ones stops
+    SensorId.{h,cpp}                host-only SMIA address and module id; not in the kernel archive
     NativeCci.{h,cpp}               IOKit driver: read the version, do not write CCI_RESET_CMD
     Info.plist                      match string `qcom,cci@fda0c000`; not a kernel-table row
     Test/check-cci-core.cpp         host test for the core
@@ -1413,6 +1415,14 @@ offset 0 only. It does not enable the clocks, does not write the reset, and
 does not toggle GPIO 17, 18, 19, or 20. The match string is the node name
 `qcom,cci@fda0c000`.
 
+The MSM8992 front-sensor driver reads the part on I2C address `0x20` after
+the platform has powered the sensor. Register 0 is a little-endian module
+id. `0xFFFF` is unprogrammed. A zero id is kept. Register `0x11` is the
+version byte logged for that address. Address `0x6c` is the second family
+and `0x78` is the third. `SensorId.cpp` decodes the family and the module
+id. `scripts/build-arm-driver.py` does not compile it, so `libNativeCci.a`
+is unchanged.
+
 The archive is listed in `board.toml`. The force-load line includes
 `libNativeCci.a`, and the kernel table matches `qcom,cci@fda0c000`.
 Kernel run 46203766144 built revision `fefedf3`. `nm` of that image shows
@@ -1421,7 +1431,8 @@ Kernel run 46203766144 built revision `fefedf3`. `nm` of that image shows
 The image is not loaded. The reader does not write `CCI_RESET_CMD` and
 does not toggle GPIO 17, 18, 19, or 20. `NativeCpp`, `NativeJpeg`,
 `NativeSaw`, and the earlier linked readers are still 28 in that file.
-The older image from run 46202910547 shows `NativeCci` 0. Host checks: 23.
+The older image from run 46202910547 shows `NativeCci` 0.
+Host checks: 35.
 
 ## The first serial-bus DMA engine
 

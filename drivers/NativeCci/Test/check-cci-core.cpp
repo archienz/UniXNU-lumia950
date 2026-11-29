@@ -2,12 +2,14 @@
 //
 //   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeCci
 //       drivers/NativeCci/Test/check-cci-core.cpp
-//       drivers/NativeCci/CciCore.cpp -o build/check-cci-core
+//       drivers/NativeCci/CciCore.cpp
+//       drivers/NativeCci/SensorId.cpp -o build/check-cci-core
 //   ./build/check-cci-core
 #include <cstdio>
 #include <cstring>
 
 #include "CciCore.h"
+#include "SensorId.h"
 
 static int checks = 0;
 static int failures = 0;
@@ -73,6 +75,34 @@ int main()
     expect(cci::kInterrupt == 50u && cci::kCellIndex == 0u,
            "the node claims SPI 50 and cell 0");
     expect(cci::kWrittenRung == cci::Rung::Identity, "the written rung is identity");
+
+    expect(cci::kSmiaAddress == 0x20u && cci::kSiiriAddress == 0x6cu
+               && cci::kVespaAddress == 0x78u && cci::kModuleRegister == 0u
+               && cci::kVersionRegister == 0x11u && cci::kEmptyModuleId == 0xffffu,
+           "SMIA is address 0x20, register 0 is the module id, register 0x11 is the version");
+
+    cci::SensorFamily family = cci::SensorFamily::None;
+    expect(cci::sensorFamily(cci::kSmiaAddress, &family) && family == cci::SensorFamily::Smia,
+           "address 0x20 is the SMIA family");
+    expect(cci::sensorFamily(cci::kSiiriAddress, &family) && family == cci::SensorFamily::Siiri,
+           "address 0x6c is the second family");
+    expect(cci::sensorFamily(cci::kVespaAddress, &family) && family == cci::SensorFamily::Vespa,
+           "address 0x78 is the third family");
+    expect(!cci::sensorFamily(0u, &family) && family == cci::SensorFamily::None,
+           "address 0 is not a family");
+    expect(!cci::sensorFamily(0xffu, &family) && family == cci::SensorFamily::None,
+           "address 0xff is not a family");
+    expect(!cci::sensorFamily(cci::kSmiaAddress, 0), "a null family pointer is refused");
+
+    const cci::u8 emptyId[2] = {0xffu, 0xffu};
+    const cci::u8 zeroId[2] = {0x00u, 0x00u};
+    const cci::u8 sampleId[2] = {0x34u, 0x12u};
+    cci::u32 id = 99u;
+    expect(!cci::moduleId(emptyId, &id) && id == 0u, "all-ones module id is unprogrammed");
+    expect(cci::moduleId(zeroId, &id) && id == 0u, "a zero module id is a real id");
+    expect(cci::moduleId(sampleId, &id) && id == 0x1234u, "the module id is little endian");
+    expect(!cci::moduleId(0, &id) && id == 0u, "a null module buffer is refused");
+    expect(!cci::moduleId(sampleId, 0), "a null module id pointer is refused");
 
     if (failures) {
         std::printf("%d checks failed\n", failures);

@@ -561,6 +561,15 @@ bool powerBlockPresent(u32 block);
 // the block and does not register the device.
 bool powerComponentPresent(u32 block);
 
+// After the blocks are present, the platform registers the camera
+// power device. The result is compared with 0. The compare is
+// signed. A nonnegative result continues, so power management can
+// start. A negative result does not start it, and that result is
+// what the call returns. Setting latency and residency is separate.
+// This records the choice. It does not register the device and does
+// not start a transfer.
+bool powerRegisterAccepts(u32 status);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

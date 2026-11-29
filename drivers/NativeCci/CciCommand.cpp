@@ -629,6 +629,11 @@ bool powerComponentPresent(u32 block)
     return block != 0u;
 }
 
+bool powerRegisterAccepts(u32 status)
+{
+    return status < 0x80000000u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

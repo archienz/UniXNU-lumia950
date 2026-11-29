@@ -725,6 +725,13 @@ int main()
                && cci::powerComponentPresent(1u)
                && cci::powerComponentPresent(0xffffffffu),
            "a missing camera power component block returns insufficient resources");
+    expect(cci::powerRegisterAccepts(0u)
+               && cci::powerRegisterAccepts(1u)
+               && cci::powerRegisterAccepts(0x7fffffffu)
+               && !cci::powerRegisterAccepts(0x80000000u)
+               && !cci::powerRegisterAccepts(0xffffffffu)
+               && !cci::powerRegisterAccepts(cci::kPowerAllocFail),
+           "a negative camera power registration does not start power management");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

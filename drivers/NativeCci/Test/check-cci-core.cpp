@@ -1328,6 +1328,12 @@ int main()
                && !cci::cciCallZeroStayClears(1u)
                && !cci::cciCallZeroStayClears(0xffffffffu),
            "on the CCI stay a zero is stored");
+    expect(cci::cciCallZeroReloads(0u, 0u)
+               && cci::cciCallZeroReloads(1u, 1u)
+               && cci::cciCallZeroReloads(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallZeroReloads(0u, 1u)
+               && !cci::cciCallZeroReloads(2u, 1u),
+           "the CCI word is loaded again and returned");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

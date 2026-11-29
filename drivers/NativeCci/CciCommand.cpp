@@ -1189,6 +1189,11 @@ bool cciCallZeroStayClears(u32 stored)
     return stored == 0u;
 }
 
+bool cciCallZeroReloads(u32 result, u32 word)
+{
+    return result == word;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

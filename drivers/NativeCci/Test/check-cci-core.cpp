@@ -1011,6 +1011,11 @@ int main()
                && !cci::cciCallMissingResult(0x20u)
                && !cci::cciCallMissingResult(0xffffffffu),
            "the missing CCI argument failure returns 1");
+    expect(cci::cciCallMissingStores(cci::kCciCallMissing)
+               && !cci::cciCallMissingStores(0u)
+               && !cci::cciCallMissingStores(0x20u)
+               && !cci::cciCallMissingStores(0xffffffffu),
+           "the missing CCI argument failure stores 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

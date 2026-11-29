@@ -478,6 +478,16 @@ bool traceEnable(u32 enabled, u32 *action);
 // not update the keywords and does not start a transfer.
 bool traceCountContinues(u32 count);
 
+// Inside the keyword update, the event level is compared with the
+// session level. The compare is unsigned. An event at or below the
+// session level stays eligible. A higher event is dropped when the
+// session level is not zero. A session level of zero does not drop
+// on level, so the event stays eligible and the keyword test still
+// runs. The keyword test itself is separate. This records the
+// choice. It does not update the keywords and does not start a
+// transfer.
+bool traceLevelKeeps(u32 entryLevel, u32 sessionLevel);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

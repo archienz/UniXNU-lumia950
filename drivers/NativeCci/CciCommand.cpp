@@ -560,6 +560,14 @@ bool traceCountContinues(u32 count)
     return count != 0u;
 }
 
+bool traceLevelKeeps(u32 entryLevel, u32 sessionLevel)
+{
+    if (entryLevel <= sessionLevel) {
+        return true;
+    }
+    return sessionLevel == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

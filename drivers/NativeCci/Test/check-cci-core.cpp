@@ -651,6 +651,14 @@ int main()
                && cci::traceCountContinues(2u)
                && cci::traceCountContinues(0xffffu),
            "a zero keyword count skips the camera platform trace update");
+    expect(cci::traceLevelKeeps(0u, 0u)
+               && cci::traceLevelKeeps(1u, 1u)
+               && cci::traceLevelKeeps(2u, 5u)
+               && cci::traceLevelKeeps(5u, 0u)
+               && cci::traceLevelKeeps(255u, 255u)
+               && !cci::traceLevelKeeps(5u, 2u)
+               && !cci::traceLevelKeeps(255u, 1u),
+           "a camera trace event stays eligible at or below the session level");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

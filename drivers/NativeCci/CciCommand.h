@@ -406,6 +406,15 @@ bool workCreateAccepts(u32 created);
 // not run the callback and does not start a transfer.
 bool savedInterruptRuns(u32 callback);
 
+// The camera platform's internal control retrieves the caller's
+// output buffer only when the output length is not zero. A zero
+// length skips that retrieve. A negative result stops the control
+// before it looks at the command. A nonnegative result continues.
+// The value returned on the failure path is not this result. This
+// records the decision. It does not retrieve the buffer and does
+// not run the command.
+bool outputLengthAccepts(u32 length, u32 result);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

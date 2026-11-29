@@ -587,6 +587,15 @@ int main()
                && cci::savedInterruptRuns(4u)
                && cci::savedInterruptRuns(0xffffffffu),
            "the second camera-I2C interrupt runs a saved callback only when it is present");
+    expect(cci::outputLengthAccepts(0u, 0u)
+               && cci::outputLengthAccepts(0u, 0xc0000001u)
+               && cci::outputLengthAccepts(1u, 0u)
+               && cci::outputLengthAccepts(8u, 1u)
+               && cci::outputLengthAccepts(4u, 0x7fffffffu)
+               && !cci::outputLengthAccepts(1u, 0x80000000u)
+               && !cci::outputLengthAccepts(8u, 0xffffffffu)
+               && !cci::outputLengthAccepts(4u, 0xc0000001u),
+           "a zero output length skips the camera platform buffer retrieve");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

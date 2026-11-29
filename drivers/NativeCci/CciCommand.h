@@ -1431,6 +1431,11 @@ bool cciCallLimitLowEqualZero(u32 stored);
 // continuation. It does not make the call.
 bool cciCallLimitLowEqualContinues();
 
+// After that continuation, a missing kept argument skips. A present
+// kept argument stays. This records that skip. It does not make the
+// call.
+bool cciCallLimitJoinSkips(u32 argument);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

@@ -1876,6 +1876,11 @@ int main()
            "on that equal CCI fall-through a zero byte is stored");
     expect(cci::cciCallLimitLowEqualContinues(),
            "after that stored CCI zero the path continues");
+    expect(cci::cciCallLimitJoinSkips(0u)
+               && !cci::cciCallLimitJoinSkips(1u)
+               && !cci::cciCallLimitJoinSkips(0xffffffffu)
+               && !cci::cciCallLimitJoinSkips(0x7fffffffu),
+           "after that CCI continuation a missing kept argument skips");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

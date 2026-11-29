@@ -1634,6 +1634,11 @@ bool cciCallLimitLowEqualContinues()
     return true;
 }
 
+bool cciCallLimitJoinSkips(u32 argument)
+{
+    return argument == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -1290,6 +1290,12 @@ int main()
            "after the increased CCI word a zero is stored");
     expect(cci::cciCallZeroCopyBarrier(),
            "a system barrier runs before another CCI word is stored");
+    expect(cci::cciCallZeroCopies(1u, 1u)
+               && cci::cciCallZeroCopies(0u, 0u)
+               && cci::cciCallZeroCopies(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallZeroCopies(0u, 1u)
+               && !cci::cciCallZeroCopies(2u, 1u),
+           "the loaded CCI word is stored through the pointer");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

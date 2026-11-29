@@ -1159,6 +1159,11 @@ bool cciCallZeroCopyBarrier()
     return true;
 }
 
+bool cciCallZeroCopies(u32 stored, u32 word)
+{
+    return stored == word;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

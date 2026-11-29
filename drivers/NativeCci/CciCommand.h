@@ -650,6 +650,11 @@ bool powerControlStoresTwo(u32 *state);
 // choice. It does not send the request and does not change power.
 bool powerControlCountActive(u32 count);
 
+// An active component then asks for 24 bytes, tagged powp. A null block
+// returns 0xc000009a and stops. A present block continues. This records
+// the choice. It does not allocate and does not send the request.
+bool powerControlBlockPresent(u32 block);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

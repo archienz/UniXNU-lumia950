@@ -811,6 +811,11 @@ int main()
                && cci::powerControlCountActive(1u)
                && cci::powerControlCountActive(0xffffffffu),
            "a camera power-control request needs an active component");
+    expect(cci::kPowerAllocFail == 0xc000009au
+               && !cci::powerControlBlockPresent(0u)
+               && cci::powerControlBlockPresent(1u)
+               && cci::powerControlBlockPresent(0xffffffffu),
+           "a camera power-control block of 24 bytes must be present");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

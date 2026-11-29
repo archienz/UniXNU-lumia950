@@ -1079,6 +1079,11 @@ bool cciCallNextStoresOne(u32 stored)
     return stored == kCciCallContinue;
 }
 
+bool cciCallNextAddsByte(u32 value, u32 byte)
+{
+    return value == byte + 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

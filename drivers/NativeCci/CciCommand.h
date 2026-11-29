@@ -960,6 +960,10 @@ bool cciCallNextPassesSecond(u32 third, u32 second);
 // does not make the call.
 bool cciCallNextStoresOne(u32 stored);
 
+// The byte is then increased by 1. This records that increase. It
+// does not make the call.
+bool cciCallNextAddsByte(u32 value, u32 byte);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

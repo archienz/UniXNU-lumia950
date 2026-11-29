@@ -1862,6 +1862,13 @@ int main()
                && !cci::cciCallLimitLowHigher(1u, 0xffffffffu)
                && !cci::cciCallLimitLowHigher(0x7fffffffu, 0x80000000u),
            "on that CCI stay a result above the decreased value takes the high path");
+    expect(cci::cciCallLimitLowDiffers(0u, 1u)
+               && cci::cciCallLimitLowDiffers(1u, 2u)
+               && cci::cciCallLimitLowDiffers(0xffffffffu, 0u)
+               && !cci::cciCallLimitLowDiffers(0u, 0u)
+               && !cci::cciCallLimitLowDiffers(1u, 1u)
+               && !cci::cciCallLimitLowDiffers(0x7fffffffu, 0x7fffffffu),
+           "on that low CCI path a differing result leaves");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -79,6 +79,21 @@ u32 storedTiming(u32 value);
 bool selectType8(u32 flags, u32 indexField, u32 length,
                  u32 *start, u32 *index, u32 *byte16);
 
+// Flag bit 0x800 calls this before the payload builder. length must be 0, 1,
+// or 2. records holds recordCount blocks of 8 bytes. The first block's
+// halfword is the index. Its dword at offset 4 is the type-4 value, and a
+// zero there is stored as 1. The later divide-by-10 is a different step.
+// Length 2 copies byte 3 and then byte 2. Length 1 copies byte 2 once.
+// saved is the dword the filler stored at request offset 0x1c. A value of 1
+// stops after one record. Flag bit 0x1000 gathers more records while each
+// next index is exactly the width above the last, and the payload stays at
+// most 12 bytes. When saved is not 1 the walk reads one index past the last
+// gathered record. Nothing here submits a queue.
+bool gatherShort(u32 length, u32 flags, u32 saved,
+                 const unsigned char *records, u32 recordCount,
+                 u32 *index, u32 *type4,
+                 unsigned char *payload, u32 *count);
+
 } // namespace cci
 
 #endif

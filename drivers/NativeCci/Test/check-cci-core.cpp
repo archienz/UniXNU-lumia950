@@ -260,6 +260,37 @@ int main()
                    && !cci::selectType8(0u, 0u, 0u, 0, &index, &byte16),
                "flag bit 1 widens the type-8 index and bit 0x40 forces low bits 0xB");
     }
+    {
+        unsigned char one[8] = {0x10, 0x00, 0xaa, 0xbb, 0, 0, 0, 0};
+        unsigned char valued[8] = {0x02, 0x00, 0x11, 0x22, 5, 0, 0, 0};
+        unsigned char pair[8] = {0x01, 0x00, 0xaa, 0xbb, 10, 0, 0, 0};
+        unsigned char chain[24] = {
+            0x00, 0x00, 0x11, 0x22, 0, 0, 0, 0,
+            0x02, 0x00, 0x33, 0x44, 0, 0, 0, 0,
+            0x09, 0x00, 0, 0, 0, 0, 0, 0,
+        };
+        cci::u32 index = 7u;
+        cci::u32 type4 = 7u;
+        cci::u32 count = 7u;
+        unsigned char out[12];
+        expect(cci::gatherShort(0u, 0u, 1u, one, 1u, &index, &type4, 0, &count)
+                   && index == 0x10u && type4 == 1u && count == 0u
+                   && cci::gatherShort(0u, 0u, 1u, valued, 1u, &index, &type4, 0, &count)
+                   && index == 2u && type4 == 5u
+                   && cci::gatherShort(2u, 0u, 1u, pair, 1u, &index, &type4, out, &count)
+                   && index == 1u && type4 == 10u && count == 2u
+                   && out[0] == 0xbbu && out[1] == 0xaau
+                   && cci::gatherShort(1u, 0u, 1u, pair, 1u, &index, &type4, out, &count)
+                   && count == 1u && out[0] == 0xaau
+                   && cci::gatherShort(2u, 0x1000u, 5u, chain, 3u, &index, &type4, out, &count)
+                   && count == 4u && out[0] == 0x22u && out[1] == 0x11u
+                   && out[2] == 0x44u && out[3] == 0x33u
+                   && !cci::gatherShort(3u, 0u, 1u, one, 1u, &index, &type4, out, &count)
+                   && index == 0u && type4 == 0u && count == 0u
+                   && !cci::gatherShort(2u, 0u, 5u, pair, 1u, &index, &type4, out, &count)
+                   && !cci::gatherShort(0u, 0u, 1u, 0, 1u, &index, &type4, 0, &count),
+               "a short transfer gathers at most twelve payload bytes");
+    }
     expect(!cci::packFixed(0xau, &word) && !cci::packType1(0x20u, 0u, 0),
            "the packer does not accept a chunk opcode as a fixed word");
 

@@ -227,4 +227,93 @@ bool selectType8(u32 flags, u32 indexField, u32 length,
     return true;
 }
 
+namespace {
+
+void zeroShort(u32 *index, u32 *type4, u32 *count)
+{
+    if (index) {
+        *index = 0u;
+    }
+    if (type4) {
+        *type4 = 0u;
+    }
+    if (count) {
+        *count = 0u;
+    }
+}
+
+u32 halfAt(const unsigned char *p)
+{
+    return (u32)p[0] | ((u32)p[1] << 8);
+}
+
+u32 wordAt(const unsigned char *p)
+{
+    return (u32)p[0] | ((u32)p[1] << 8) | ((u32)p[2] << 16) | ((u32)p[3] << 24);
+}
+
+} // namespace
+
+bool gatherShort(u32 length, u32 flags, u32 saved,
+                 const unsigned char *records, u32 recordCount,
+                 u32 *index, u32 *type4,
+                 unsigned char *payload, u32 *count)
+{
+    zeroShort(index, type4, count);
+    if (!index || !type4 || !count || length > 2u || !records || recordCount == 0u
+        || (length != 0u && !payload)) {
+        return false;
+    }
+
+    u32 found = halfAt(records);
+    u32 raw = wordAt(records + 4);
+    u32 scaleValue = raw == 0u ? 1u : raw;
+    if (length == 0u) {
+        *index = found;
+        *type4 = scaleValue;
+        return true;
+    }
+
+    u32 width = length == 1u ? 1u : 2u;
+    unsigned char tmp[12];
+    for (u32 i = 0u; i < 12u; ++i) {
+        tmp[i] = 0u;
+    }
+    u32 filled = 0u;
+    u32 current = found;
+    u32 rec = 0u;
+    while (true) {
+        if (rec >= recordCount || filled + width > 12u) {
+            return false;
+        }
+        const unsigned char *block = records + rec * 8u;
+        tmp[filled] = block[1u + length];
+        if (length == 2u) {
+            tmp[filled + 1u] = block[2];
+        }
+        u32 previous = current;
+        rec += 1u;
+        if (saved != 1u) {
+            if (rec >= recordCount) {
+                return false;
+            }
+            current = halfAt(records + rec * 8u);
+        }
+        filled += width;
+        if ((flags & 0x1000u) == 0u) {
+            break;
+        }
+        if ((current - previous) != width || filled + width > 12u) {
+            break;
+        }
+    }
+    for (u32 i = 0u; i < filled; ++i) {
+        payload[i] = tmp[i];
+    }
+    *index = found;
+    *type4 = scaleValue;
+    *count = filled;
+    return true;
+}
+
 } // namespace cci

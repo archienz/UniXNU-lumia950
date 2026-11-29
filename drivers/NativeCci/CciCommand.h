@@ -34,8 +34,9 @@ bool packChunk(u32 length, u32 *word);
 
 // The transfer that queues word 6, a payload, one chunk, and word 7
 // requires a start of 1 or 2 and a length of at least 1. Each chunk takes
-// at most kChunkCap bytes of that length. The platform can still reject
-// the chunk after this clamp. This does not submit a queue.
+// at most kChunkCap bytes of that length. The service copies that same 15
+// and rejects a count above the copy. The clamp already satisfies that
+// compare. This does not submit a queue.
 constexpr u32 kChunkCap = 15u;
 bool clampChunk(u32 start, u32 length, u32 *taken);
 

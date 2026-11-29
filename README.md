@@ -1438,6 +1438,8 @@ first byte must be below 16. A first byte of 16 or more is not a command. The
 caller in `CCI.c` then queues the word 6, a payload, a chunk word whose low
 four bits are `0xA`, and the word 7. That transfer requires a start of 1 or 2
 and a length of at least 1. Each chunk takes at most 15 bytes of that length.
+The service copies that same 15 and rejects a count above the copy. The clamp
+keeps every accepted count inside that compare.
 `CciCommand.cpp` reproduces those
 words on the host. It does not submit the queue. The step whose type
 field is 4 multiplies a scale kept on the builder by the step's second

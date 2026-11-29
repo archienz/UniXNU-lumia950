@@ -721,6 +721,10 @@ int main()
                && cci::powerBlockPresent(1u)
                && cci::powerBlockPresent(0xffffffffu),
            "a missing camera power block returns insufficient resources");
+    expect(!cci::powerComponentPresent(0u)
+               && cci::powerComponentPresent(1u)
+               && cci::powerComponentPresent(0xffffffffu),
+           "a missing camera power component block returns insufficient resources");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

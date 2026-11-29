@@ -624,6 +624,11 @@ bool powerBlockPresent(u32 block)
     return block != 0u;
 }
 
+bool powerComponentPresent(u32 block)
+{
+    return block != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

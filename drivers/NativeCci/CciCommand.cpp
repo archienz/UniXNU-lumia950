@@ -979,6 +979,11 @@ bool cciCallCoveringAddsByte(u32 value, u32 byte)
     return value == byte + 1u;
 }
 
+bool cciCallCoveringStoresByte(u32 stored, u32 byte)
+{
+    return stored == ((byte + 1u) & 0xffu);
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

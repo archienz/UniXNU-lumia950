@@ -1399,6 +1399,11 @@ bool cciCallSixNextDiffers(u32 count, u32 word)
     return count != word;
 }
 
+bool cciCallSixHighPath(u32 word)
+{
+    return word >= 0x10020001u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

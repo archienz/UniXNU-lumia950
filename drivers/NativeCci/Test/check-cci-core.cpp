@@ -1597,6 +1597,13 @@ int main()
                && !cci::cciCallSixNextDiffers(1u, 1u)
                && !cci::cciCallSixNextDiffers(0xffu, 0xffu),
            "the next CCI loop continues while the count differs from the loaded word");
+    expect(cci::cciCallSixHighPath(0x10020001u)
+               && cci::cciCallSixHighPath(0x10020002u)
+               && cci::cciCallSixHighPath(0xffffffffu)
+               && !cci::cciCallSixHighPath(0x10020000u)
+               && !cci::cciCallSixHighPath(0u)
+               && !cci::cciCallSixHighPath(1u),
+           "after that CCI loop the loaded word takes the high path at or above 0x10020001");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

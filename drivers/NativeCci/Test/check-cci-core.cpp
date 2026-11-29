@@ -1622,6 +1622,11 @@ int main()
                && !cci::cciCallFirstZero(0xffu)
                && !cci::cciCallFirstZero(0x100u),
            "a zero is stored through the first CCI argument");
+    expect(cci::cciCallFirstZeroAgain(0u)
+               && !cci::cciCallFirstZeroAgain(1u)
+               && !cci::cciCallFirstZeroAgain(0xffu)
+               && !cci::cciCallFirstZeroAgain(0x100u),
+           "the same CCI zero is stored again");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

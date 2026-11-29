@@ -806,6 +806,11 @@ bool cciValueContinues(u32 value)
     return value >= 1u;
 }
 
+bool cciByteContinues(u32 value)
+{
+    return value == 1u || value == 2u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

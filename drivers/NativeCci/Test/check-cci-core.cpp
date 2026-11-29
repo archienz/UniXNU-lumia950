@@ -908,6 +908,12 @@ int main()
                && cci::cciValueContinues(2u)
                && cci::cciValueContinues(0xffffu),
            "a CCI value below 1 stops");
+    expect(!cci::cciByteContinues(0u)
+               && cci::cciByteContinues(1u)
+               && cci::cciByteContinues(2u)
+               && !cci::cciByteContinues(3u)
+               && !cci::cciByteContinues(0xffu),
+           "a CCI byte continues only for 1 or 2");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

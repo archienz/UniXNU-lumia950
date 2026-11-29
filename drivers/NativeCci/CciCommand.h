@@ -1303,6 +1303,11 @@ bool cciCallFollowStayCountByte(u32 kept, u32 value);
 // This records that copy. It does not make the call.
 bool cciCallFollowStayIndex(u32 index, u32 byte);
 
+// After that following copy, the loop continues while the count
+// differs from the loaded word. An equal count leaves. This records
+// that compare. It does not make the call.
+bool cciCallFollowStayDiffers(u32 count, u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

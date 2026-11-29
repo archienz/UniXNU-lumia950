@@ -76,6 +76,22 @@ bool stepAfterType1(u32 type, u32 priorType1Word)
     return true;
 }
 
+bool stepCount(u32 byteLength, u32 *count)
+{
+    if (count) {
+        *count = 0u;
+    }
+    if (!count) {
+        return false;
+    }
+    u32 steps = byteLength / kStepBytes;
+    if (steps == 0u) {
+        return false;
+    }
+    *count = steps;
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

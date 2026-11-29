@@ -49,6 +49,13 @@ bool packType0x40(u32 field, u32 half, u32 raw, u32 *word);
 // not under this check. This does not submit the queue.
 bool stepAfterType1(u32 type, u32 priorType1Word);
 
+// The dispatcher divides a step list's byte length by 12 and refuses a
+// count of 0. A length that is not a multiple of 12 keeps the truncated
+// count. The caller accepts the walk only when the walker reports that
+// same count. This records the count and does not walk the steps.
+constexpr u32 kStepBytes = 12u;
+bool stepCount(u32 byteLength, u32 *count);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

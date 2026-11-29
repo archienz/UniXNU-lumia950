@@ -184,6 +184,17 @@ int main()
                && cci::stepAfterType1(8u, 0x7f1u)
                && cci::stepAfterType1(0u, 0u),
            "a type-2 or type-8 step waits for a type-1 command");
+    cci::u32 steps = 7u;
+    expect(cci::kStepBytes == 12u
+               && cci::stepCount(12u, &steps) && steps == 1u
+               && cci::stepCount(13u, &steps) && steps == 1u
+               && cci::stepCount(23u, &steps) && steps == 1u
+               && cci::stepCount(24u, &steps) && steps == 2u
+               && cci::stepCount(0xffffffffu, &steps) && steps == 0x15555555u
+               && !cci::stepCount(0u, &steps) && steps == 0u
+               && !cci::stepCount(11u, &steps)
+               && !cci::stepCount(12u, 0),
+           "a step list shorter than 12 bytes has no count");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

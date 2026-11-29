@@ -621,6 +621,11 @@ int main()
                && !cci::platformCommand(0xffffffffu, &commandKind)
                && !cci::platformCommand(cci::kPrivateInterfaceCommand, 0),
            "the camera platform control accepts the private interface and the function table");
+    expect(!cci::privateOutputPresent(0u)
+               && cci::privateOutputPresent(1u)
+               && cci::privateOutputPresent(4u)
+               && cci::privateOutputPresent(0xffffffffu),
+           "command 0x2326a7 skips the private interface when the output pointer is null");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

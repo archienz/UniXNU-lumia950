@@ -438,6 +438,13 @@ constexpr u32 kPlatformTable = 2u;
 constexpr u32 kPlatformUnsupported = 0u;
 bool platformCommand(u32 command, u32 *kind);
 
+// Command 0x2326a7 writes the private interface only when the output
+// pointer is present. A null pointer skips that write, so the camera
+// stack does not receive the interface. A present pointer continues
+// into the write. The function-table command has its own check. This
+// records the decision. It does not write the interface.
+bool privateOutputPresent(u32 output);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

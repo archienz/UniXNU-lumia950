@@ -52,6 +52,18 @@ bool stepAfterType1(u32 type, u32 priorType1Word);
 constexpr u32 kOpcode3Group = 32u;
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit);
 
+// Type 8 in the step switch. This is not packType8. countA is the byte
+// at step offset 8 and countB is the byte at offset 9. Each must be 1 or
+// 2. low4 and low6 are the low bytes of the halfwords at offsets 4 and 6.
+// extraA is the byte at offset 5 and is stored only when countA is 2.
+// extraB is the byte at offset 7 and is stored only when countB is 2.
+// Bits above those bytes are dropped. The first word's low bits are 9.
+// Bits 4..7 hold the sum of the two counts. A sum of 4 stores a second
+// word. words receives both, and the second is zero when only one is
+// stored. This does not submit the queue.
+bool packStep8(u32 countA, u32 countB, u32 low4, u32 extraA, u32 low6,
+               u32 extraB, u32 *words, u32 *nwords);
+
 // Type field 0x100. selector is 0..4 and flag is 0 or 1.
 // Bits 1 and 2 of the word are set. Bits 0 and 3 are clear.
 bool packType0x100(u32 selector, u32 flag, u32 *word);

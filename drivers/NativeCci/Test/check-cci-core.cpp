@@ -188,6 +188,26 @@ int main()
                && !cci::opcode3Group(0u, 0, &obit)
                && !cci::opcode3Group(0u, &group, 0),
            "an opcode-3 index lands in groups of 32");
+    cci::u32 stepWords[2] = {9u, 9u};
+    cci::u32 stepCount = 9u;
+    expect(cci::packStep8(1u, 1u, 0x11u, 0xaau, 0x22u, 0xbbu, stepWords, &stepCount)
+               && stepCount == 1u && stepWords[0] == 0x00221129u && stepWords[1] == 0u
+               && cci::packStep8(1u, 2u, 0x11u, 0xaau, 0x22u, 0xbbu, stepWords, &stepCount)
+               && stepCount == 1u && stepWords[0] == 0x22bb1139u
+               && cci::packStep8(2u, 1u, 0x11u, 0xaau, 0x22u, 0xbbu, stepWords, &stepCount)
+               && stepCount == 1u && stepWords[0] == 0x2211aa39u && stepWords[1] == 0u
+               && cci::packStep8(2u, 2u, 0x11u, 0xaau, 0x22u, 0xbbu, stepWords, &stepCount)
+               && stepCount == 2u && stepWords[0] == 0xbb11aa49u && stepWords[1] == 0x22u
+               && cci::packStep8(1u, 1u, 0x111u, 0u, 0x222u, 0u, stepWords, &stepCount)
+               && stepCount == 1u && stepWords[0] == 0x00221129u
+               && !cci::packStep8(0u, 1u, 0u, 0u, 0u, 0u, stepWords, &stepCount)
+               && stepCount == 0u && stepWords[0] == 0u && stepWords[1] == 0u
+               && !cci::packStep8(3u, 1u, 0u, 0u, 0u, 0u, stepWords, &stepCount)
+               && !cci::packStep8(1u, 0u, 0u, 0u, 0u, 0u, stepWords, &stepCount)
+               && !cci::packStep8(1u, 3u, 0u, 0u, 0u, 0u, stepWords, &stepCount)
+               && !cci::packStep8(1u, 1u, 0u, 0u, 0u, 0u, 0, &stepCount)
+               && !cci::packStep8(1u, 1u, 0u, 0u, 0u, 0u, stepWords, 0),
+           "the step-switch type 8 packs one word, or two when the counts sum to 4");
     expect(cci::packType0x100(0u, 0u, &word) && word == 0x16u
                && cci::packType0x100(0u, 1u, &word) && word == 0x1016u
                && cci::packType0x100(1u, 1u, &word) && word == 0x2026u

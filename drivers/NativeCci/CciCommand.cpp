@@ -87,6 +87,40 @@ bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
     return true;
 }
 
+bool packStep8(u32 countA, u32 countB, u32 low4, u32 extraA, u32 low6,
+               u32 extraB, u32 *words, u32 *nwords)
+{
+    if (nwords) {
+        *nwords = 0u;
+    }
+    if (words) {
+        words[0] = 0u;
+        words[1] = 0u;
+    }
+    if (!words || !nwords || countA < 1u || countA > 2u || countB < 1u || countB > 2u) {
+        return false;
+    }
+    unsigned char buf[8] = {};
+    u32 sum = countA + countB;
+    u32 filled = 1u;
+    buf[0] = (unsigned char)(((sum << 4) & 0xf0u) | 9u);
+    if (countA == 2u) {
+        buf[filled] = (unsigned char)extraA;
+        filled += 1u;
+    }
+    buf[filled] = (unsigned char)low4;
+    filled += 1u;
+    if (countB == 2u) {
+        buf[filled] = (unsigned char)extraB;
+        filled += 1u;
+    }
+    buf[filled] = (unsigned char)low6;
+    words[0] = (u32)buf[0] | ((u32)buf[1] << 8) | ((u32)buf[2] << 16) | ((u32)buf[3] << 24);
+    words[1] = (u32)buf[4] | ((u32)buf[5] << 8) | ((u32)buf[6] << 16) | ((u32)buf[7] << 24);
+    *nwords = sum > 3u ? 2u : 1u;
+    return true;
+}
+
 bool packType0x100(u32 selector, u32 flag, u32 *word)
 {
     if (!ready(word) || selector > 4u || flag > 1u) {

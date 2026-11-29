@@ -631,6 +631,11 @@ int main()
                && cci::tableOutputPresent(4u)
                && cci::tableOutputPresent(0xffffffffu),
            "command 0x2326ab skips the function table when the output pointer is null");
+    expect(!cci::traceContextPresent(0u)
+               && cci::traceContextPresent(1u)
+               && cci::traceContextPresent(4u)
+               && cci::traceContextPresent(0xffffffffu),
+           "the camera platform trace callback skips a missing context");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

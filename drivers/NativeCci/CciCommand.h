@@ -451,6 +451,13 @@ bool privateOutputPresent(u32 output);
 // write. This records the decision. It does not write the table.
 bool tableOutputPresent(u32 output);
 
+// The camera platform keeps a Windows event-trace callback. The
+// callback returns without changing the trace state when its context
+// is missing. A present context continues into the enable check. This
+// records the decision. It does not change the trace state and does
+// not start a transfer.
+bool traceContextPresent(u32 context);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

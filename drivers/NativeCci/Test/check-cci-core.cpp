@@ -666,6 +666,15 @@ int main()
                && !cci::traceZeroKeywordKeeps(0xffffffffu, 0u)
                && !cci::traceZeroKeywordKeeps(0u, 0xffffffffu),
            "a camera trace event with a zero keyword stays eligible");
+    expect(cci::traceMatchAny(1u, 0u, 1u, 0u)
+               && cci::traceMatchAny(0x5u, 0u, 0x4u, 0u)
+               && cci::traceMatchAny(0u, 0x80000000u, 0u, 0x80000000u)
+               && cci::traceMatchAny(0xffffffffu, 0xffffffffu, 1u, 0u)
+               && !cci::traceMatchAny(1u, 0u, 2u, 0u)
+               && !cci::traceMatchAny(0u, 1u, 1u, 0u)
+               && !cci::traceMatchAny(1u, 1u, 0u, 0u)
+               && !cci::traceMatchAny(0u, 0u, 0u, 0u),
+           "a tagged camera trace event needs one bit in the match-any mask");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

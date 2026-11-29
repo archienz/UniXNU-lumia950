@@ -573,6 +573,11 @@ bool traceZeroKeywordKeeps(u32 low, u32 high)
     return (low | high) == 0u;
 }
 
+bool traceMatchAny(u32 eventLow, u32 eventHigh, u32 maskLow, u32 maskHigh)
+{
+    return ((eventLow & maskLow) | (eventHigh & maskHigh)) != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

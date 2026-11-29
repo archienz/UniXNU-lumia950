@@ -813,6 +813,11 @@ bool cciCallMissingResult(u32 result);
 // stored value. It does not store.
 bool cciCallMissingStores(u32 stored);
 
+// After both arguments are present, a nonzero byte skips the next
+// compare. A zero byte takes that compare. This records the choice.
+// It does not load the byte.
+bool cciCallByteSkips(u32 value);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

@@ -1016,6 +1016,11 @@ int main()
                && !cci::cciCallMissingStores(0x20u)
                && !cci::cciCallMissingStores(0xffffffffu),
            "the missing CCI argument failure stores 1");
+    expect(cci::cciCallByteSkips(1u)
+               && cci::cciCallByteSkips(2u)
+               && cci::cciCallByteSkips(0xffu)
+               && !cci::cciCallByteSkips(0u),
+           "a nonzero CCI byte skips the next compare");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

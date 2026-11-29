@@ -716,6 +716,11 @@ int main()
                && !cci::powerIdleOnLast(2u)
                && !cci::powerIdleOnLast(0xffffffffu),
            "the last camera power reference idles the component");
+    expect(cci::kPowerAllocFail == 0xc000009au
+               && !cci::powerBlockPresent(0u)
+               && cci::powerBlockPresent(1u)
+               && cci::powerBlockPresent(0xffffffffu),
+           "a missing camera power block returns insufficient resources");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

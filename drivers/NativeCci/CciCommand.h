@@ -1036,6 +1036,11 @@ bool cciCallZeroCopies(u32 stored, u32 word);
 // This records that product. It does not make the call.
 bool cciCallZeroScalesAgain(u32 product, u32 index);
 
+// The product is then taken four bytes at a time as the call's
+// second argument. The sum wraps. This records that argument. It
+// does not make the call.
+bool cciCallZeroStridesAgain(u32 second, u32 base, u32 product);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

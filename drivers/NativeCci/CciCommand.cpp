@@ -1169,6 +1169,11 @@ bool cciCallZeroScalesAgain(u32 product, u32 index)
     return product == index * 5u;
 }
 
+bool cciCallZeroStridesAgain(u32 second, u32 base, u32 product)
+{
+    return second == base + (product << 2);
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

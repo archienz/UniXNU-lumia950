@@ -1074,6 +1074,11 @@ bool cciCallNextPassesSecond(u32 third, u32 second)
     return third == second;
 }
 
+bool cciCallNextStoresOne(u32 stored)
+{
+    return stored == kCciCallContinue;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

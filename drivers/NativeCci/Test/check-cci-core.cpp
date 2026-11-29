@@ -1198,6 +1198,11 @@ int main()
                && !cci::cciCallNextPassesSecond(4u, 3u)
                && !cci::cciCallNextPassesSecond(0u, 1u),
            "a nonzero next CCI word passes the second word");
+    expect(cci::cciCallNextStoresOne(cci::kCciCallContinue)
+               && !cci::cciCallNextStoresOne(0u)
+               && !cci::cciCallNextStoresOne(0x20u)
+               && !cci::cciCallNextStoresOne(0xffffffffu),
+           "after the CCI call, 1 is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -570,6 +570,11 @@ int main()
                && cci::workIndexAllows(0x80000000u)
                && cci::workIndexAllows(0xffffffffu),
            "a camera-I2C work item refuses a callback index of 6 or more");
+    expect(!cci::workCallbackPresent(0u)
+               && cci::workCallbackPresent(1u)
+               && cci::workCallbackPresent(4u)
+               && cci::workCallbackPresent(0xffffffffu),
+           "a camera-I2C work item is refused when the selected callback is null");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

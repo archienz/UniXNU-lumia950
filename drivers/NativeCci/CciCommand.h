@@ -384,6 +384,13 @@ bool workLevelAllows(u32 level);
 constexpr u32 kWorkIndexLimit = 6u;
 bool workIndexAllows(u32 index);
 
+// When that index passes, the work item reads the selected callback.
+// A null callback is refused before the item is created. A present
+// callback passes that check. A later create of the work item is
+// separate. This records the check. It does not create the item and
+// does not start a transfer.
+bool workCallbackPresent(u32 callback);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

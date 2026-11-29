@@ -471,6 +471,11 @@ bool workIndexAllows(u32 index)
     return index < kWorkIndexLimit || index >= 0x80000000u;
 }
 
+bool workCallbackPresent(u32 callback)
+{
+    return callback != 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -132,6 +132,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceByteOp;
     } else if (code == kServiceRequestCode) {
         *kind = kServiceRequestOp;
+    } else if (code == kServiceSettleCode) {
+        *kind = kServiceSettleOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -257,6 +259,18 @@ bool requestReady(u32 transferPresent, u32 recordPresent, u32 request,
 {
     return transferPresent != 0u && recordPresent != 0u && request != 0u
         && busy == 0u && waitResult == 0u;
+}
+
+bool settleAccepts(u32 recordPresent, u32 innerPresent, u32 busy,
+                   u32 waitResult)
+{
+    if (recordPresent == 0u || innerPresent == 0u) {
+        return false;
+    }
+    if (busy == 0u) {
+        return true;
+    }
+    return waitResult == 0u;
 }
 
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)

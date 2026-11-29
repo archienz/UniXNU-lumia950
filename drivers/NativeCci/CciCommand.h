@@ -69,7 +69,7 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // failure without starting a transfer. The named codes are the read,
 // the write, the two step walks, the type-4 append, the length
 // check, the record wait, the table index, the 8-byte length, the
-// byte slot, and the request gate. Any other code in the span is unclassified: some are empty
+// byte slot, the request gate, and the settle check. Any other code in the span is unclassified: some are empty
 // and some do work this helper does not name. This does not start a
 // transfer.
 constexpr u32 kServiceBase = 0x232003u;
@@ -85,6 +85,7 @@ constexpr u32 kServiceIndexCode = 0x232047u;
 constexpr u32 kServiceEightCode = 0x232027u;
 constexpr u32 kServiceByteCode = 0x23202bu;
 constexpr u32 kServiceRequestCode = 0x23203bu;
+constexpr u32 kServiceSettleCode = 0x23203fu;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -100,6 +101,7 @@ constexpr u32 kServiceIndexOp = 10u;
 constexpr u32 kServiceEightOp = 11u;
 constexpr u32 kServiceByteOp = 12u;
 constexpr u32 kServiceRequestOp = 13u;
+constexpr u32 kServiceSettleOp = 14u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -188,6 +190,16 @@ bool byteSlot(u32 transferPresent, u32 objectPresent, u32 savedPresent,
 // lock, copy the record, or start the transfer.
 bool requestReady(u32 transferPresent, u32 recordPresent, u32 request,
                   u32 busy, u32 waitResult);
+
+// Code 0x23203f checks that an opened record is present and that the
+// pointer inside it is present. A missing record, or a null pointer
+// inside it, returns failure. busy is 0 when the busy flag is clear.
+// A clear flag finishes the operation and does not wait. A set flag
+// makes the platform wait. waitResult is used only then, and only 0
+// is accepted. This records the decision. It does not wait, take the
+// lock, copy the record, or start a transfer.
+bool settleAccepts(u32 recordPresent, u32 innerPresent, u32 busy,
+                   u32 waitResult);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

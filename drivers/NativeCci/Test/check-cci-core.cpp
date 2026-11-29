@@ -341,6 +341,21 @@ int main()
                && !cci::requestReady(1u, 1u, 1u, 0u, 1u)
                && !cci::requestReady(1u, 1u, 1u, 0u, 0x20u),
            "code 0x23203b accepts a request only when the record is open and the wait finished");
+    expect(cci::kServiceSettleCode == 0x23203fu
+               && cci::serviceCode(cci::kServiceSettleCode, &kind) && kind == cci::kServiceSettleOp
+               && cci::serviceCode(0x23203eu, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232040u, &kind) && kind == cci::kServiceUnclassified
+               && cci::settleAccepts(1u, 1u, 0u, 0u)
+               && cci::settleAccepts(1u, 1u, 0u, 1u)
+               && cci::settleAccepts(2u, 3u, 0u, 0x20u)
+               && cci::settleAccepts(1u, 1u, 1u, 0u)
+               && cci::settleAccepts(1u, 1u, 0xffu, 0u)
+               && !cci::settleAccepts(0u, 1u, 0u, 0u)
+               && !cci::settleAccepts(1u, 0u, 0u, 0u)
+               && !cci::settleAccepts(0u, 0u, 0u, 0u)
+               && !cci::settleAccepts(1u, 1u, 1u, 1u)
+               && !cci::settleAccepts(1u, 1u, 1u, 4u),
+           "code 0x23203f finishes at once when the interface is idle");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

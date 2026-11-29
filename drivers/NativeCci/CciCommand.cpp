@@ -193,4 +193,38 @@ bool packType8(u32 index, u32 start, u32 limit, u32 byte15, u32 byte16,
     return true;
 }
 
+u32 storedTiming(u32 value)
+{
+    if (value < 100u || value > 1000u) {
+        return 400u;
+    }
+    return value;
+}
+
+bool selectType8(u32 flags, u32 indexField, u32 length,
+                 u32 *start, u32 *index, u32 *byte16)
+{
+    if (start) {
+        *start = 0u;
+    }
+    if (index) {
+        *index = 0u;
+    }
+    if (byte16) {
+        *byte16 = 0u;
+    }
+    if (!start || !index || !byte16 || indexField > 0xffffu || length > 0xffffu) {
+        return false;
+    }
+    if ((flags & 2u) != 0u) {
+        *start = 2u;
+        *index = indexField;
+    } else {
+        *start = 1u;
+        *index = indexField & 0xffu;
+    }
+    *byte16 = ((flags & 0x40u) != 0u) ? 1u : 0u;
+    return true;
+}
+
 } // namespace cci

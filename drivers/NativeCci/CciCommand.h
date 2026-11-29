@@ -67,6 +67,18 @@ bool packType8(u32 index, u32 start, u32 limit, u32 byte15, u32 byte16,
                const unsigned char *payload, u32 nbytes,
                u32 *words, u32 *nwords, u32 *consumed);
 
+// The HAL filler stores this dword on the request before any command word.
+// Values from 100 through 1000 are kept. Every other value is stored as 400.
+u32 storedTiming(u32 value);
+
+// Flag bit 1 selects start 2 and a 16-bit index. Otherwise the start is 1
+// and the index keeps its low 8 bits. Flag bit 0x40 sets byte16, which makes
+// the type-8 low bits 0xB. length and indexField are halfwords. The filler
+// stores byte15 as 0; the service may set that byte later. This does not
+// apply the master's chunk limit and does not submit a queue.
+bool selectType8(u32 flags, u32 indexField, u32 length,
+                 u32 *start, u32 *index, u32 *byte16);
+
 } // namespace cci
 
 #endif

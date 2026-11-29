@@ -234,6 +234,32 @@ int main()
                    && !cci::packType8(0u, 0u, 0u, 0u, 0u, one, 1u, 0, &nwords, &used),
                "a type-8 payload fills at most three command words");
     }
+    expect(cci::storedTiming(100u) == 100u
+               && cci::storedTiming(400u) == 400u
+               && cci::storedTiming(1000u) == 1000u
+               && cci::storedTiming(99u) == 400u
+               && cci::storedTiming(1001u) == 400u
+               && cci::storedTiming(0u) == 400u
+               && cci::storedTiming(0xffffffffu) == 400u,
+           "the transfer timing stays inside 100 through 1000");
+    {
+        cci::u32 start = 9u;
+        cci::u32 index = 9u;
+        cci::u32 byte16 = 9u;
+        expect(cci::selectType8(0u, 0x1abu, 3u, &start, &index, &byte16)
+                   && start == 1u && index == 0xabu && byte16 == 0u
+                   && cci::selectType8(2u, 0x1abu, 3u, &start, &index, &byte16)
+                   && start == 2u && index == 0x1abu && byte16 == 0u
+                   && cci::selectType8(0x40u, 0u, 0u, &start, &index, &byte16)
+                   && start == 1u && index == 0u && byte16 == 1u
+                   && cci::selectType8(0x42u, 0x10u, 1u, &start, &index, &byte16)
+                   && start == 2u && byte16 == 1u
+                   && !cci::selectType8(0u, 0x1abu, 0x10000u, &start, &index, &byte16)
+                   && start == 0u && index == 0u && byte16 == 0u
+                   && !cci::selectType8(0u, 0x10000u, 1u, &start, &index, &byte16)
+                   && !cci::selectType8(0u, 0u, 0u, 0, &index, &byte16),
+               "flag bit 1 widens the type-8 index and bit 0x40 forces low bits 0xB");
+    }
     expect(!cci::packFixed(0xau, &word) && !cci::packType1(0x20u, 0u, 0),
            "the packer does not accept a chunk opcode as a fixed word");
 

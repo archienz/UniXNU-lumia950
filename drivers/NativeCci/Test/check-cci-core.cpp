@@ -1527,6 +1527,13 @@ int main()
                && !cci::cciCallSixLeaveCountByte(0x100u, 0x100u)
                && !cci::cciCallSixLeaveCountByte(0u, 1u),
            "after that nonzero-stay CCI increase the count keeps the low eight bits");
+    expect(cci::cciCallSixLeaveIndex(0u, 0u)
+               && cci::cciCallSixLeaveIndex(1u, 1u)
+               && cci::cciCallSixLeaveIndex(0xffu, 0xffu)
+               && !cci::cciCallSixLeaveIndex(1u, 0u)
+               && !cci::cciCallSixLeaveIndex(0u, 1u)
+               && !cci::cciCallSixLeaveIndex(0x100u, 0xffu),
+           "on the nonzero CCI stay that byte is copied to the index");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

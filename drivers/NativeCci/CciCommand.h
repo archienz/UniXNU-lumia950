@@ -1189,6 +1189,10 @@ bool cciCallSixLeaveCounts(u32 value, u32 count);
 // bits. This records that byte. It does not make the call.
 bool cciCallSixLeaveCountByte(u32 kept, u32 value);
 
+// On the nonzero stay, that byte is copied to the index. This records
+// that copy. It does not make the call.
+bool cciCallSixLeaveIndex(u32 index, u32 byte);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

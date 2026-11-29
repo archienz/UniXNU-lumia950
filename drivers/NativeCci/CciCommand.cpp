@@ -387,6 +387,34 @@ bool chunkPass(u32 start, u32 length, u32 longChunk,
     return true;
 }
 
+bool unpackRead(const u32 *words, u32 nwords, u32 count, unsigned char *out)
+{
+    if (!words || !out || count == 0u || count > kChunkCap) {
+        return false;
+    }
+    u32 need = count <= 3u ? 1u : 1u + ((count - 3u + 3u) / 4u);
+    if (nwords < need) {
+        return false;
+    }
+    u32 filled = 0u;
+    u32 first = words[0] >> 8;
+    u32 fromFirst = count < 3u ? count : 3u;
+    for (u32 i = 0u; i < fromFirst; ++i) {
+        out[filled] = (unsigned char)(first >> (8u * i));
+        filled += 1u;
+    }
+    u32 wordIndex = 1u;
+    while (filled < count) {
+        u32 word = words[wordIndex];
+        wordIndex += 1u;
+        for (u32 shift = 0u; shift < 4u && filled < count; ++shift) {
+            out[filled] = (unsigned char)(word >> (8u * shift));
+            filled += 1u;
+        }
+    }
+    return true;
+}
+
 namespace {
 
 void zeroShort(u32 *index, u32 *type4, u32 *count)

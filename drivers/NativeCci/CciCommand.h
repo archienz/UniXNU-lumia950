@@ -170,6 +170,14 @@ bool splitCovers(u32 span, u32 length);
 bool chunkPass(u32 start, u32 length, u32 longChunk,
                u32 *limitOut, u32 *nextStart, u32 *taken);
 
+// Bytes copied out of the data words of a read. The first word skips
+// its low byte and supplies the next three, low to high. Each later word
+// supplies four bytes, low byte first. count is 1..kChunkCap. One word
+// covers up to three bytes. Every four bytes after that need another word.
+// This is not the register word at 0x118 or 0x218. This does not read
+// a register.
+bool unpackRead(const u32 *words, u32 nwords, u32 count, unsigned char *out);
+
 // Flag bit 0x800 calls this before the payload builder. length must be 0, 1,
 // or 2. records holds recordCount blocks of 8 bytes. The first block's
 // halfword is the index. Its dword at offset 4 is the type-4 value, and a

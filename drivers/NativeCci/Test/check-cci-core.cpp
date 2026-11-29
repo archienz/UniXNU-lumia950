@@ -315,6 +315,24 @@ int main()
                && !cci::chunkPass(1u, 0x10000u, 1u, &limit, &next, &took)
                && !cci::chunkPass(1u, 1u, 1u, 0, &next, &took),
            "a long chunk raises the payload limit from 10 to 11");
+    {
+        cci::u32 dataWords[3] = {0xaabbccddu, 0x11223344u, 0x55667788u};
+        unsigned char got[8] = {};
+        expect(cci::unpackRead(dataWords, 1u, 1u, got) && got[0] == 0xccu
+                   && cci::unpackRead(dataWords, 1u, 3u, got)
+                   && got[0] == 0xccu && got[1] == 0xbbu && got[2] == 0xaau
+                   && cci::unpackRead(dataWords, 2u, 4u, got)
+                   && got[3] == 0x44u
+                   && cci::unpackRead(dataWords, 3u, 8u, got)
+                   && got[4] == 0x33u && got[5] == 0x22u && got[6] == 0x11u
+                   && got[7] == 0x88u
+                   && !cci::unpackRead(dataWords, 1u, 4u, got)
+                   && !cci::unpackRead(dataWords, 3u, 0u, got)
+                   && !cci::unpackRead(dataWords, 3u, 16u, got)
+                   && !cci::unpackRead(0, 3u, 1u, got)
+                   && !cci::unpackRead(dataWords, 3u, 1u, 0),
+               "a read copies three bytes from the first data word and four from each later word");
+    }
     cci::u32 taken = 99u;
     expect(cci::kChunkCap == 15u
                && cci::clampChunk(1u, 1u, &taken) && taken == 1u

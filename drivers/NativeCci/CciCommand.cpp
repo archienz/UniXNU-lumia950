@@ -1004,6 +1004,11 @@ bool cciCallPairAdvances(u32 stored, u32 index)
     return stored == index + 1u;
 }
 
+bool cciCallPairPassesIndex(u32 third, u32 index)
+{
+    return third == index;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

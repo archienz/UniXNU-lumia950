@@ -896,6 +896,10 @@ bool cciCallPairIndexes(u32 index, u32 first);
 // records that stored index. It does not load the word.
 bool cciCallPairAdvances(u32 stored, u32 index);
 
+// After that store, the call's third argument is the index. This
+// records that index. It does not make the call.
+bool cciCallPairPassesIndex(u32 third, u32 index);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

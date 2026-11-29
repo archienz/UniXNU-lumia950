@@ -36,6 +36,7 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>Usable-phone gaps are Wi-Fi, the loudspeaker amplifier, a battery reading, and a sensor driver.</strong></mark> No network, no sound from the speaker, no charge level, and no photo.
 - <mark><strong>Linked drivers identify the chip and stop.</strong></mark> USB is not up, the touch chip is not read, the screen is not drawn, and no frame is scaled or compressed.
 - <mark><strong>Touch glass and the pointer range are different sizes.</strong></mark> Duke glass is 1440 by 2560, so the Linux clip ends at pixel 1439, 2559. The 950 UEFI build stores a pointer maximum of 1440 by 2660, and the 950 XL build stores that same pair. The touch driver still does not read the controller.
+- <mark><strong>Windows touch driver for this handset is the Synaptics 3708AR controller driver.</strong></mark> <code>SynapticsTouch.sys</code> selects an RMI page, which is a write, before it reads the product id. This tree decodes that answer on the host and still does not read the chip.
 
 ## Difference from upstream
 
@@ -216,7 +217,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | BLSP1 BAM | Archive compiled by run 46178464937. `nm` count is 0. Host checks: 34 |
 | USB BAM | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
 | USB controller | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `dwc3@f9200000` is present. The image is not loaded. Host checks: 30 |
-| Touch | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `i2c@f9923000` is present. The image is not loaded. Host checks: 34 |
+| Touch | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `i2c@f9923000` is present. The image is not loaded. Host checks: 44 |
 | Loudspeaker bus | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `i2c@f9924000` is present. The image is not loaded. Host checks: 23 |
 | PMIC arbiter | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `spmi@fc4cf000` is present. The image is not loaded. Host checks: 16 |
 | Crypto | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcrypto@fd440000` is present. The image is not loaded. Host checks: 27 |
@@ -924,7 +925,15 @@ includes the same file. The node is `i2c@f9923000`, compatible `qcom,i2c-msm-v2`
 copies that pair into `AbsoluteMaxX` and `AbsoluteMaxY` and does not read it
 from the controller. `Lumia950XL.dsc` stores the same pair. `Hapanero.dsc`
 stores 1440 by 2560. The 2660 value is a pointer range past the glass, shared
-with the 950 XL build, and it is not this panel's height. The supplies named in `touch.dtsi` are `pm8994_lvs1`
+with the 950 XL build, and it is not this panel's height. REA's PE reader
+took the ARM64 `SynapticsTouch.sys` from the Lumia driver pack: 82,432 bytes,
+sha256 `0da8586d30ef07363d19856b702987027d2e521d176015e27d31d1a6249e418f`.
+Its import table binds `ntoskrnl.exe`, `WppRecorder.sys` and `WDFLDR.SYS`.
+The file names the controller Synaptics 3708AR. The public sample
+`WOA-Project/Nokia-SynapticsTouch` reads the F01 product id only after writing
+the page register at `0xFF`. That write is why this kernel does not issue the
+read. The host decoder for the descriptor and the product characters is not
+in the kernel archive. The supplies named in `touch.dtsi` are `pm8994_lvs1`
 and `pm8994_l22`. The pinctrl label `ts_active` is not in the pinctrl file read with this
 node, so this driver names no pin pair.
 
@@ -938,7 +947,7 @@ Kernel run 46184420378 built revision `0b88612`. `nm` of that image shows
 `libNativeRmi4.a`. The image is not loaded. The reader does not read the touch
 chip and does not start a transfer. `NativeUsbBam` and `NativeDwc3` are still
 28 in that file. The older image from run 46183213574 shows `NativeRmi4` 0.
-Host checks: 34.
+Host checks: 44.
 
 ## The PMIC arbiter
 

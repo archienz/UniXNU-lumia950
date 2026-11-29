@@ -67,6 +67,21 @@ constexpr u32 kTouchY1 = 2559u;
 constexpr u32 kPointerXMax = 1440u;
 constexpr u32 kPointerYMax = 2660u;
 
+// RMI4 addresses from the public Synaptics register map, the same values
+// WOA-Project/Nokia-SynapticsTouch uses. The page register is a write.
+// This driver does not issue it. The first function descriptor sits at 0xE9.
+constexpr u32 kRmiPageSelect = 0xFFu;
+constexpr u32 kRmiFirstFunction = 0xE9u;
+constexpr u32 kRmiFunctionF01 = 0x01u;
+constexpr u32 kRmiFunctionF12 = 0x12u;
+constexpr u32 kRmiDescriptorBytes = 6u;
+// The Windows sample reads F01 query bytes up to, and not including, the
+// tenth product character. That is 20 bytes. The manufacturer is byte 0.
+// The product characters start at byte 11.
+constexpr u32 kRmiF01QueryBytes = 20u;
+constexpr u32 kRmiProductOffset = 11u;
+constexpr u32 kRmiProductBytes = 9u;
+
 constexpr u32 kRegQupConfig = 0x0u;
 constexpr u32 kRegQupState = 0x4u;
 constexpr u32 kRegQupHwVersion = 0x30u;

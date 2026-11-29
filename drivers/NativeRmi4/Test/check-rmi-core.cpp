@@ -2,11 +2,14 @@
 //
 //   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeRmi4
 //       drivers/NativeRmi4/Test/check-rmi-core.cpp
-//       drivers/NativeRmi4/RmiCore.cpp -o build/check-rmi-core
+//       drivers/NativeRmi4/RmiCore.cpp drivers/NativeRmi4/RmiQuery.cpp
+//       -o build/check-rmi-core
 //   ./build/check-rmi-core
 #include <cstdio>
+#include <cstring>
 
 #include "RmiCore.h"
+#include "RmiQuery.h"
 
 using rmi::u32;
 
@@ -68,6 +71,30 @@ int main()
     expect(rmi::kPointerXMax == rmi::kTouchX1 + 1u, "the pointer width is the glass width");
     expect(rmi::kPointerYMax != rmi::kTouchY1 + 1u, "2660 is not the glass height");
     expect(rmi::kWrittenRung == rmi::Rung::Identity, "the written rung is identity");
+
+    expect(rmi::kRmiPageSelect == 0xFFu, "the RMI page register is 0xFF");
+    expect(rmi::kRmiFirstFunction == 0xE9u, "the first function descriptor is at 0xE9");
+    const rmi::u8 f12[6] = {0x30, 0x31, 0x32, 0x33, static_cast<rmi::u8>(2u << 5) | 3u, 0x12};
+    rmi::FunctionRecord record{};
+    expect(rmi::functionRecord(f12, &record), "function 0x12 is present");
+    expect(record.number == rmi::kRmiFunctionF12 && record.queryBase == 0x30u
+               && record.irqCount == 3u && record.functionVersion == 2u,
+           "the descriptor keeps the query base, the irq count and the version");
+    const rmi::u8 emptyNumber[6] = {1, 2, 3, 4, 0, 0};
+    expect(!rmi::functionRecord(emptyNumber, &record), "function number 0 is absent");
+    const rmi::u8 allOnes[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+    expect(!rmi::functionRecord(allOnes, &record), "function number 0xFF is absent");
+
+    rmi::u8 query[20] = {};
+    query[0] = 0x01;
+    std::memcpy(query + rmi::kRmiProductOffset, "S3708", 5);
+    rmi::ProductQuery product{};
+    expect(rmi::productQuery(query, 20, &product), "a printable product id is present");
+    expect(product.manufacturer == 1u && std::strcmp(product.id, "S3708") == 0,
+           "the product characters start at byte 11");
+    query[0] = 0xFF;
+    expect(!rmi::productQuery(query, 20, &product), "manufacturer 0xFF is an empty query");
+    expect(!rmi::productQuery(query, 19, &product), "a short query is not a product id");
 
     if (failures) {
         std::printf("%d of %d checks failed\n", failures, checks);

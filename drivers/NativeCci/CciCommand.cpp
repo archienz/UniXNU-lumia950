@@ -156,6 +156,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceGyroActionTwoOp;
     } else if (code == kServiceGyroStampCode) {
         *kind = kServiceGyroStampOp;
+    } else if (code == kServiceGyroStampZeroCode) {
+        *kind = kServiceGyroStampZeroOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -413,6 +415,11 @@ bool gyroActionTwoAccepts(u32 present, u32 result)
 }
 
 bool gyroStampAccepts(u32 result)
+{
+    return result < 0x80000000u;
+}
+
+bool gyroStampZeroAccepts(u32 result)
 {
     return result < 0x80000000u;
 }

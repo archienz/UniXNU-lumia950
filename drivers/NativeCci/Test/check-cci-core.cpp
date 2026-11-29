@@ -511,6 +511,19 @@ int main()
                && !cci::gyroStampAccepts(0xffffffffu)
                && !cci::gyroStampAccepts(0xc0000001u),
            "code 0x232063 accepts gyro timestamp-message action 2 when the result is nonnegative");
+    expect(cci::kServiceGyroStampZeroCode == 0x232067u
+               && cci::kServiceGyroStampZeroOp == 26u
+               && cci::kGyroStampActionZero == 0u
+               && cci::serviceCode(cci::kServiceGyroStampZeroCode, &kind) && kind == cci::kServiceGyroStampZeroOp
+               && cci::serviceCode(0x232066u, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x232068u, &kind) && kind == cci::kServiceUnclassified
+               && cci::gyroStampZeroAccepts(0u)
+               && cci::gyroStampZeroAccepts(1u)
+               && cci::gyroStampZeroAccepts(0x7fffffffu)
+               && !cci::gyroStampZeroAccepts(0x80000000u)
+               && !cci::gyroStampZeroAccepts(0xffffffffu)
+               && !cci::gyroStampZeroAccepts(0xc0000001u),
+           "code 0x232067 accepts gyro timestamp-message action 0 when the result is nonnegative");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

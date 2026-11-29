@@ -1604,6 +1604,12 @@ int main()
                && !cci::cciCallSixHighPath(0u)
                && !cci::cciCallSixHighPath(1u),
            "after that CCI loop the loaded word takes the high path at or above 0x10020001");
+    expect(cci::cciCallSixSelectedStores(0u, 0u)
+               && cci::cciCallSixSelectedStores(5u, 5u)
+               && cci::cciCallSixSelectedStores(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSixSelectedStores(1u, 0u)
+               && !cci::cciCallSixSelectedStores(0u, 1u),
+           "the selected CCI word is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

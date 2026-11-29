@@ -1284,6 +1284,10 @@ int main()
                && !cci::cciCallZeroStores(0u, 1u)
                && !cci::cciCallZeroStores(2u, 1u),
            "the increased CCI word is stored through the pointer");
+    expect(cci::cciCallZeroClears(0u)
+               && !cci::cciCallZeroClears(1u)
+               && !cci::cciCallZeroClears(0xffffffffu),
+           "after the increased CCI word a zero is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

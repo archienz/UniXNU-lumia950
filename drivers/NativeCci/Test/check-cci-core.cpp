@@ -1717,6 +1717,13 @@ int main()
                && !cci::cciCallFollowLeaveZeroAgain(0xffu)
                && !cci::cciCallFollowLeaveZeroAgain(0x100u),
            "after that CCI store the same zero is stored again");
+    expect(cci::cciCallFollowLeaveCounts(1u, 0u)
+               && cci::cciCallFollowLeaveCounts(2u, 1u)
+               && cci::cciCallFollowLeaveCounts(0x100u, 0xffu)
+               && cci::cciCallFollowLeaveCounts(0u, 0xffffffffu)
+               && !cci::cciCallFollowLeaveCounts(0xffu, 0xffu)
+               && !cci::cciCallFollowLeaveCounts(0xffffffffu, 0xffffffffu),
+           "after that repeated CCI store the count grows by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

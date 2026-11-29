@@ -578,6 +578,11 @@ bool traceMatchAny(u32 eventLow, u32 eventHigh, u32 maskLow, u32 maskHigh)
     return ((eventLow & maskLow) | (eventHigh & maskHigh)) != 0u;
 }
 
+bool traceMatchAll(u32 eventLow, u32 eventHigh, u32 maskLow, u32 maskHigh)
+{
+    return (eventLow & maskLow) == maskLow && (eventHigh & maskHigh) == maskHigh;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

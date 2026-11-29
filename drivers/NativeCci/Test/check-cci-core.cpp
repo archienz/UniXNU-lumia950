@@ -675,6 +675,15 @@ int main()
                && !cci::traceMatchAny(1u, 1u, 0u, 0u)
                && !cci::traceMatchAny(0u, 0u, 0u, 0u),
            "a tagged camera trace event needs one bit in the match-any mask");
+    expect(cci::traceMatchAll(0x7u, 0u, 0x5u, 0u)
+               && cci::traceMatchAll(0u, 0u, 0u, 0u)
+               && cci::traceMatchAll(1u, 0u, 0u, 0u)
+               && cci::traceMatchAll(0xffffffffu, 0xffffffffu, 0x80000000u, 1u)
+               && !cci::traceMatchAll(0x5u, 0u, 0x7u, 0u)
+               && !cci::traceMatchAll(0u, 0u, 1u, 0u)
+               && !cci::traceMatchAll(0xffffffffu, 1u, 1u, 0x80000000u)
+               && !cci::traceMatchAll(0u, 0xffffffffu, 1u, 1u),
+           "a camera trace event must contain every match-all bit");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

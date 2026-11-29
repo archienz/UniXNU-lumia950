@@ -3,12 +3,14 @@
 //   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeCci
 //       drivers/NativeCci/Test/check-cci-core.cpp
 //       drivers/NativeCci/CciCore.cpp
-//       drivers/NativeCci/SensorId.cpp -o build/check-cci-core
+//       drivers/NativeCci/SensorId.cpp
+//       drivers/NativeCci/CciStatus.cpp -o build/check-cci-core
 //   ./build/check-cci-core
 #include <cstdio>
 #include <cstring>
 
 #include "CciCore.h"
+#include "CciStatus.h"
 #include "SensorId.h"
 
 static int checks = 0;
@@ -103,6 +105,38 @@ int main()
     expect(cci::moduleId(sampleId, &id) && id == 0x1234u, "the module id is little endian");
     expect(!cci::moduleId(0, &id) && id == 0u, "a null module buffer is refused");
     expect(!cci::moduleId(sampleId, 0), "a null module id pointer is refused");
+
+    const cci::u32 namedStatus[] = {
+        0x00000001u, 0x00000002u, 0x00000004u, 0x00000010u, 0x00000020u,
+        0x00000040u, 0x00000080u, 0x00000100u, 0x00000200u, 0x00000400u,
+        0x00000800u, 0x00001000u, 0x00002000u, 0x00004000u, 0x00010000u,
+        0x00020000u, 0x00040000u, 0x00080000u, 0x00100000u, 0x00200000u,
+        0x00400000u, 0x00800000u, 0x01000000u, 0x02000000u, 0x04000000u,
+        0x08000000u, 0x10000000u, 0x20000000u, 0x40000000u,
+    };
+    const char *statusName = "unset";
+    bool statusOk = true;
+    for (cci::u32 i = 0; i < sizeof(namedStatus) / sizeof(namedStatus[0]); ++i) {
+        const char *got = 0;
+        if (!cci::i2cStatus(namedStatus[i], &got) || !got || !got[0]) {
+            statusOk = false;
+        }
+    }
+    expect(statusOk && cci::i2cStatus(0x1u, &statusName)
+               && std::strcmp(statusName, "M0_RD_DONE") == 0
+               && cci::i2cStatus(0x08000000u, &statusName)
+               && std::strcmp(statusName, "M0_Q0_NACK_ERR") == 0
+               && cci::i2cStatus(0x01000000u, &statusName)
+               && std::strcmp(statusName, "CCI_RST_DONE_ACK") == 0,
+           "a one-hot camera-I2C status has the platform name");
+    expect(!cci::i2cStatus(0u, &statusName) && statusName == 0,
+           "a zero status word is not a named event");
+    expect(!cci::i2cStatus(0xffffffffu, &statusName) && statusName == 0,
+           "all ones is not a named camera-I2C status");
+    expect(!cci::i2cStatus(0x3u, &statusName) && !cci::i2cStatus(0x8u, &statusName)
+               && !cci::i2cStatus(0x8000u, &statusName),
+           "two bits, or a bit the platform does not name, stay unnamed");
+    expect(!cci::i2cStatus(0x1u, 0), "a null status name pointer is refused");
 
     if (failures) {
         std::printf("%d checks failed\n", failures);

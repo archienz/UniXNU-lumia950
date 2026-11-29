@@ -42,6 +42,10 @@ int main()
     expect(speaker::windowAnswers(0u), "zero is a value the window returned");
     expect(speaker::miniCoreIsI2c(speaker::kQupMiniCoreI2c), "mini-core 2 is I2C");
     expect(!speaker::miniCoreIsI2c(0u), "a clear mini-core field is not I2C");
+    expect(speaker::miniCoreIsI2c(speaker::kQupMiniCoreI2c | 0xFF000u)
+               && !speaker::miniCoreIsI2c(speaker::kQupMiniCoreI2c | 0x100u)
+               && !speaker::miniCoreIsI2c(0xF00u),
+           "bits outside the mini-core field do not change an I2C match");
 
     expect(speaker::kQupPhys == 0xF9924000u && speaker::kQupSize == 0x1000u,
            "the loudspeaker bus is 0xf9924000/0x1000");

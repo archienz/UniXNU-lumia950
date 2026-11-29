@@ -1381,6 +1381,12 @@ int main()
                && !cci::cciCallSixAdds(2u, 1u, 2u)
                && !cci::cciCallSixAdds(1u, 0xffffffffu, 1u),
            "a word is added to the CCI call result");
+    expect(cci::cciCallSixSumStores(1u, 1u)
+               && cci::cciCallSixSumStores(0u, 0u)
+               && cci::cciCallSixSumStores(0xffffffffu, 0xffffffffu)
+               && !cci::cciCallSixSumStores(0u, 1u)
+               && !cci::cciCallSixSumStores(2u, 1u),
+           "the CCI sum is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

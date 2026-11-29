@@ -1100,6 +1100,10 @@ bool cciCallSixStoresAgain(u32 stored, u32 result);
 // that sum. It does not make the call.
 bool cciCallSixAdds(u32 sum, u32 word, u32 result);
 
+// The sum is then stored. This records that store. It does not make
+// the call.
+bool cciCallSixSumStores(u32 stored, u32 sum);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

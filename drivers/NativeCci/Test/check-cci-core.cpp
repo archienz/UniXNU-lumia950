@@ -1617,6 +1617,11 @@ int main()
            "after the selected CCI word is stored a zero byte is stored");
     expect(cci::cciCallSixSelectedReturns(),
            "after that CCI byte the path returns");
+    expect(cci::cciCallFirstZero(0u)
+               && !cci::cciCallFirstZero(1u)
+               && !cci::cciCallFirstZero(0xffu)
+               && !cci::cciCallFirstZero(0x100u),
+           "a zero is stored through the first CCI argument");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

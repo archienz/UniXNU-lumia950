@@ -1276,6 +1276,8 @@ int main()
                && !cci::cciCallZeroAdds(0xffu, 0xffu)
                && !cci::cciCallZeroAdds(0xffffffffu, 0xffffffffu),
            "after that CCI call a word is increased by 1");
+    expect(cci::cciCallZeroBarrier(),
+           "a system barrier runs before the increased CCI word is stored");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

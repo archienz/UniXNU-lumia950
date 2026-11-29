@@ -120,6 +120,8 @@ bool serviceCode(u32 code, u32 *kind)
         *kind = kServiceType4Op;
     } else if (code == kServiceFailCode) {
         *kind = kServiceFailOp;
+    } else if (code == kServiceLengthCode) {
+        *kind = kServiceLengthOp;
     } else {
         *kind = kServiceUnclassified;
     }
@@ -148,6 +150,17 @@ bool serviceCount(u32 count, u32 drop, u32 *next, u32 *edge)
     } else {
         *next = count - 1u;
         *edge = *next == 0u ? 1u : 0u;
+    }
+    return true;
+}
+
+bool lengthAccepts(u32 start, u32 length)
+{
+    if (start > 0xffu || length < 1u) {
+        return false;
+    }
+    if (start == 0u && length > kServiceLengthLimit) {
+        return false;
     }
     return true;
 }

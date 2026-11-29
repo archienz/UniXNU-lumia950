@@ -67,9 +67,10 @@ bool stepWalkAccepted(u32 requested, u32 finished);
 // A code outside that span returns success and does no work. Of the
 // 121 codes in the span, 92 do the same. kServiceFailCode returns
 // failure without starting a transfer. The named codes are the read,
-// the write, the two step walks, and the type-4 append. Any other
-// code in the span is unclassified: some are empty and some do work
-// this helper does not name. This does not start a transfer.
+// the write, the two step walks, the type-4 append, and the length
+// check. Any other code in the span is unclassified: some are empty
+// and some do work this helper does not name. This does not start a
+// transfer.
 constexpr u32 kServiceBase = 0x232003u;
 constexpr u32 kServiceCount = 0x79u;
 constexpr u32 kServiceReadCode = 0x23200bu;
@@ -77,6 +78,7 @@ constexpr u32 kServiceWriteCode = 0x23200fu;
 constexpr u32 kServiceSteps0Code = 0x232037u;
 constexpr u32 kServiceSteps1Code = 0x232043u;
 constexpr u32 kServiceType4Code = 0x232057u;
+constexpr u32 kServiceLengthCode = 0x23204bu;
 constexpr u32 kServiceFailCode = 0x232023u;
 constexpr u32 kServiceOutside = 0u;
 constexpr u32 kServiceReadOp = 1u;
@@ -86,6 +88,7 @@ constexpr u32 kServiceSteps1Op = 4u;
 constexpr u32 kServiceType4Op = 5u;
 constexpr u32 kServiceFailOp = 6u;
 constexpr u32 kServiceUnclassified = 7u;
+constexpr u32 kServiceLengthOp = 8u;
 bool serviceCode(u32 code, u32 *kind);
 
 // The read and the write share one record selector. The type-4 append
@@ -101,6 +104,17 @@ bool recordSelector(u32 selector);
 // subtract lands on 0. Any other drop value is refused. This does not
 // call the first-reference path or the last-release path.
 bool serviceCount(u32 count, u32 drop, u32 *next, u32 *edge);
+
+// Code 0x23204b checks a transfer before the I2C clock is programmed.
+// Both opened records have to be present, and the selector has to be 0
+// or 1, before this check. start is the start byte. length is the
+// transfer length. A length below 1 is refused. A start above 255 is
+// not that byte. When start is 0, a length above kServiceLengthLimit
+// is refused. The platform image stores 10 for that compare. A nonzero
+// start does not apply the limit. This records the length decision and
+// does not program the clock.
+constexpr u32 kServiceLengthLimit = 10u;
+bool lengthAccepts(u32 start, u32 length);
 
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is

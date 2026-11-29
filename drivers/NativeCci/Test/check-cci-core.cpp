@@ -235,6 +235,21 @@ int main()
                && !cci::serviceCount(1u, 0u, 0, &countEdge)
                && !cci::serviceCount(1u, 1u, &countNext, 0),
            "the first service reference lands on 1 and the last release lands on 0");
+    expect(cci::kServiceLengthCode == 0x23204bu && cci::kServiceLengthLimit == 10u
+               && cci::serviceCode(cci::kServiceLengthCode, &kind) && kind == cci::kServiceLengthOp
+               && cci::serviceCode(0x23204au, &kind) && kind == cci::kServiceUnclassified
+               && cci::serviceCode(0x23204cu, &kind) && kind == cci::kServiceUnclassified
+               && cci::lengthAccepts(0u, 1u)
+               && cci::lengthAccepts(0u, 10u)
+               && cci::lengthAccepts(1u, 11u)
+               && cci::lengthAccepts(1u, 0xffffffffu)
+               && cci::lengthAccepts(0xffu, 1u)
+               && !cci::lengthAccepts(0u, 0u)
+               && !cci::lengthAccepts(0u, 11u)
+               && !cci::lengthAccepts(1u, 0u)
+               && !cci::lengthAccepts(0u, 0xffffffffu)
+               && !cci::lengthAccepts(0x100u, 1u),
+           "code 0x23204b refuses a zero length and a start of 0 past the stored limit");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

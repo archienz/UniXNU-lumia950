@@ -877,6 +877,11 @@ int main()
                && cci::powerControlWaitRecordsElapsed(1001u)
                && !cci::powerControlWaitRecordsElapsed(1000u),
            "a camera power-control wait records elapsed time unless the count is 1000");
+    expect(cci::powerControlWaitElapsed(0u) == 0u
+               && cci::powerControlWaitElapsed(1u) == 20u
+               && cci::powerControlWaitElapsed(2u) == 40u
+               && cci::powerControlWaitElapsed(999u) == 19980u,
+           "a camera power-control wait records 20 microseconds per iteration");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -1059,6 +1059,11 @@ bool cciCallNextWordSkips(u32 word)
     return word != 0u;
 }
 
+bool cciCallZeroNextStores(u32 stored, u32 beside, u32 word)
+{
+    return stored == 0u && beside == word;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

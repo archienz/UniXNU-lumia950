@@ -944,6 +944,10 @@ bool cciCallZeroStoresDifference(u32 stored, u32 again, u32 first, u32 second);
 // the choice. It does not load the word.
 bool cciCallNextWordSkips(u32 word);
 
+// A zero next word stores 0 beside the other word. This records
+// those stored values. It does not load the word.
+bool cciCallZeroNextStores(u32 stored, u32 beside, u32 word);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

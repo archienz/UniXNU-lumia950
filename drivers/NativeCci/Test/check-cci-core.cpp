@@ -1184,6 +1184,12 @@ int main()
                && cci::cciCallNextWordSkips(0xffffffffu)
                && !cci::cciCallNextWordSkips(0u),
            "a nonzero next CCI word skips");
+    expect(cci::cciCallZeroNextStores(0u, 5u, 5u)
+               && cci::cciCallZeroNextStores(0u, 0u, 0u)
+               && cci::cciCallZeroNextStores(0u, 0xffffffffu, 0xffffffffu)
+               && !cci::cciCallZeroNextStores(1u, 5u, 5u)
+               && !cci::cciCallZeroNextStores(0u, 4u, 5u),
+           "a zero next CCI word stores 0 beside the other word");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

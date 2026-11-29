@@ -1887,6 +1887,10 @@ int main()
                && !cci::cciCallLimitJoinCopies(0u, 1u)
                && !cci::cciCallLimitJoinCopies(1u, 0u),
            "on that CCI stay the limit is copied");
+    expect(cci::cciCallLimitJoinClears(0u)
+               && !cci::cciCallLimitJoinClears(1u)
+               && !cci::cciCallLimitJoinClears(0xffffffffu),
+           "after that copied CCI limit a zero is set");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

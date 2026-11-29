@@ -1644,6 +1644,11 @@ bool cciCallLimitJoinCopies(u32 copied, u32 limit)
     return copied == limit;
 }
 
+bool cciCallLimitJoinClears(u32 value)
+{
+    return value == 0u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

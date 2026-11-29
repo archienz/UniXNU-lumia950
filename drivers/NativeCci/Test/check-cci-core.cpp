@@ -1319,6 +1319,11 @@ int main()
                && !cci::cciCallZeroStoresResult(0u, 1u)
                && !cci::cciCallZeroStoresResult(2u, 1u),
            "the CCI call result is stored through the second argument");
+    expect(!cci::cciCallZeroResultSkips(0u)
+               && cci::cciCallZeroResultSkips(1u)
+               && cci::cciCallZeroResultSkips(2u)
+               && cci::cciCallZeroResultSkips(0xffffffffu),
+           "after that store a nonzero CCI word skips");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

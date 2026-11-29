@@ -177,6 +177,17 @@ bool gatherShort(u32 length, u32 flags, u32 saved,
                  u32 *index, u32 *type4,
                  unsigned char *payload, u32 *count);
 
+// The filler stores the saved count as 1. Flag bit 0x800 replaces it
+// with the low 16 bits of half. A stored 0 is legal, and the write loop
+// does not start. After a pass, the saved count decreases by
+// captured/width. captured is the length measured for that pass. width
+// is that same length, so the quotient is 1, unless a gather replaced
+// the length with a byte count and left the width at 1 or 2. A zero
+// width traps. The divide and the subtract are unsigned. This does not
+// run the pass.
+u32 savedCount(u32 flags, u32 half);
+bool savedAfterPass(u32 saved, u32 captured, u32 width, u32 *left);
+
 } // namespace cci
 
 #endif

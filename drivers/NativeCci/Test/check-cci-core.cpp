@@ -397,6 +397,20 @@ int main()
                    && !cci::gatherShort(0u, 0u, 1u, 0, 1u, &index, &type4, 0, &count),
                "a short transfer gathers at most twelve payload bytes");
     }
+    cci::u32 left = 7u;
+    expect(cci::savedCount(0u, 99u) == 1u
+               && cci::savedCount(0x800u, 0u) == 0u
+               && cci::savedCount(0x800u, 5u) == 5u
+               && cci::savedCount(0x800u, 0x10005u) == 5u
+               && cci::savedAfterPass(1u, 10u, 10u, &left) && left == 0u
+               && cci::savedAfterPass(5u, 6u, 2u, &left) && left == 2u
+               && cci::savedAfterPass(1u, 4u, 2u, &left) && left == 0xffffffffu
+               && cci::savedAfterPass(4u, 12u, 1u, &left) && left == 0xfffffff8u
+               && !cci::savedAfterPass(1u, 1u, 0u, &left) && left == 0u
+               && !cci::savedAfterPass(1u, 0x10000u, 1u, &left)
+               && !cci::savedAfterPass(1u, 1u, 0x10000u, &left)
+               && !cci::savedAfterPass(1u, 1u, 1u, 0),
+           "each write pass subtracts the record count from the saved count");
     expect(!cci::packFixed(0xau, &word) && !cci::packType1(0x20u, 0u, 0),
            "the packer does not accept a chunk opcode as a fixed word");
 

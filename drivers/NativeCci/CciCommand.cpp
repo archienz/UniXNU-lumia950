@@ -448,4 +448,24 @@ bool gatherShort(u32 length, u32 flags, u32 saved,
     return true;
 }
 
+u32 savedCount(u32 flags, u32 half)
+{
+    if ((flags & 0x800u) == 0u) {
+        return 1u;
+    }
+    return half & 0xffffu;
+}
+
+bool savedAfterPass(u32 saved, u32 captured, u32 width, u32 *left)
+{
+    if (left) {
+        *left = 0u;
+    }
+    if (!left || width == 0u || width > 0xffffu || captured > 0xffffu) {
+        return false;
+    }
+    *left = saved - (captured / width);
+    return true;
+}
+
 } // namespace cci

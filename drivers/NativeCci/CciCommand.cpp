@@ -923,6 +923,11 @@ bool cciCallSumContinues(u32 later, u32 earlier, u32 added)
     return later >= earlier + added;
 }
 
+bool cciCallSumStores(u32 stored)
+{
+    return stored == kCciBadParam;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

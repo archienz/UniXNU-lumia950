@@ -1028,6 +1028,11 @@ int main()
                && !cci::cciCallSumContinues(4u, 3u, 2u)
                && !cci::cciCallSumContinues(0u, 0u, 1u),
            "a zero CCI byte continues when the later word covers the sum");
+    expect(cci::cciCallSumStores(cci::kCciBadParam)
+               && !cci::cciCallSumStores(0u)
+               && !cci::cciCallSumStores(1u)
+               && !cci::cciCallSumStores(0xffffffffu),
+           "a failing CCI compare stores the bad-parameter value");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

@@ -51,11 +51,21 @@ constexpr u32 kTouchPonDelayMs = 66u;
 constexpr u32 kTouchTx = 28u;
 constexpr u32 kTouchRx = 16u;
 constexpr u32 kTouchFingers = 10u;
-// display-coords is <x0 y0 x1 y1>, not a width and a height.
+// display-coords is <x0 y0 x1 y1>, the last visible pixel of the Duke glass.
+// The glass is 1440 by 2560. These two numbers are that last pixel.
 constexpr u32 kTouchX0 = 0u;
 constexpr u32 kTouchY0 = 0u;
 constexpr u32 kTouchX1 = 1439u;
 constexpr u32 kTouchY1 = 2559u;
+
+// WOA-Project/Lumia950XLPkg Lumia950.dsc, the RM-1104 / MSM8992 build, stores
+// SynapticsXMax 1440 and SynapticsYMax 2660. SynapticsTouchDevice.c copies
+// those values into AbsoluteMaxX and AbsoluteMaxY. It does not read them from
+// the controller. Lumia950XL.dsc stores the same pair for the 950 XL.
+// Hapanero.dsc stores 1440 and 2560. 2660 is a pointer range past the glass,
+// shared with the 950 XL build, and it is not this panel's height.
+constexpr u32 kPointerXMax = 1440u;
+constexpr u32 kPointerYMax = 2660u;
 
 constexpr u32 kRegQupConfig = 0x0u;
 constexpr u32 kRegQupState = 0x4u;

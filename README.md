@@ -35,6 +35,7 @@ boot route, register maps, driver rungs, and checks.
 - <mark><strong>Sensor controller is in the measured kernel and does not yet send exposure or mode to a sensor.</strong></mark>
 - <mark><strong>Usable-phone gaps are Wi-Fi, the loudspeaker amplifier, a battery reading, and a sensor driver.</strong></mark> No network, no sound from the speaker, no charge level, and no photo.
 - <mark><strong>Linked drivers identify the chip and stop.</strong></mark> USB is not up, the touch chip is not read, the screen is not drawn, and no frame is scaled or compressed.
+- <mark><strong>Touch glass and the pointer range are different sizes.</strong></mark> Duke glass is 1440 by 2560, so the Linux clip ends at pixel 1439, 2559. The 950 UEFI build stores a pointer maximum of 1440 by 2660, and the 950 XL build stores that same pair. The touch driver still does not read the controller.
 
 ## Difference from upstream
 
@@ -215,7 +216,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | BLSP1 BAM | Archive compiled by run 46178464937. `nm` count is 0. Host checks: 34 |
 | USB BAM | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcom,usbbam@f9304000` is present. The image is not loaded. Host checks: 35 |
 | USB controller | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `dwc3@f9200000` is present. The image is not loaded. Host checks: 30 |
-| Touch | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `i2c@f9923000` is present. The image is not loaded. Host checks: 31 |
+| Touch | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `i2c@f9923000` is present. The image is not loaded. Host checks: 34 |
 | Loudspeaker bus | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `i2c@f9924000` is present. The image is not loaded. Host checks: 23 |
 | PMIC arbiter | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `spmi@fc4cf000` is present. The image is not loaded. Host checks: 16 |
 | Crypto | Kernel run 46205318505 on revision `f8df13e`. `nm` count is 28. `qcrypto@fd440000` is present. The image is not loaded. Host checks: 27 |
@@ -918,7 +919,12 @@ not looking at the log — and this board has no serial console to look at it on
 includes the same file. The node is `i2c@f9923000`, compatible `qcom,i2c-msm-v2`, window
 `0xf9923000` / `0x1000`, interrupt GIC SPI 95, output clock 400 kHz. The child is
 `synaptics,rmi4` at 7-bit address `0x4b`. Reset GPIO is 38. IRQ GPIO is 77.
-`display-coords` is `<0 0 1439 2559>`. The supplies named in that file are `pm8994_lvs1`
+`display-coords` is `<0 0 1439 2559>`, the last pixel of the 1440 by 2560 glass.
+`Lumia950.dsc` stores a pointer maximum of 1440 by 2660. `SynapticsTouchDevice.c`
+copies that pair into `AbsoluteMaxX` and `AbsoluteMaxY` and does not read it
+from the controller. `Lumia950XL.dsc` stores the same pair. `Hapanero.dsc`
+stores 1440 by 2560. The 2660 value is a pointer range past the glass, shared
+with the 950 XL build, and it is not this panel's height. The supplies named in `touch.dtsi` are `pm8994_lvs1`
 and `pm8994_l22`. The pinctrl label `ts_active` is not in the pinctrl file read with this
 node, so this driver names no pin pair.
 
@@ -932,7 +938,7 @@ Kernel run 46184420378 built revision `0b88612`. `nm` of that image shows
 `libNativeRmi4.a`. The image is not loaded. The reader does not read the touch
 chip and does not start a transfer. `NativeUsbBam` and `NativeDwc3` are still
 28 in that file. The older image from run 46183213574 shows `NativeRmi4` 0.
-Host checks: 31.
+Host checks: 34.
 
 ## The PMIC arbiter
 

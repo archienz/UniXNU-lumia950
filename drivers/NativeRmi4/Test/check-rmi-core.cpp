@@ -63,6 +63,10 @@ int main()
     expect(rmi::kTouchAddress == 0x4bu, "the RMI4 address is 0x4b");
     expect(rmi::kTouchResetGpio == 38u && rmi::kTouchIrqGpio == 77u, "reset is 38 and irq is 77");
     expect(rmi::kTouchX1 == 1439u && rmi::kTouchY1 == 2559u, "the coordinate pair is the dts pair");
+    expect(rmi::kPointerXMax == 1440u && rmi::kPointerYMax == 2660u,
+           "the UEFI pointer maximum is 1440 by 2660");
+    expect(rmi::kPointerXMax == rmi::kTouchX1 + 1u, "the pointer width is the glass width");
+    expect(rmi::kPointerYMax != rmi::kTouchY1 + 1u, "2660 is not the glass height");
     expect(rmi::kWrittenRung == rmi::Rung::Identity, "the written rung is identity");
 
     if (failures) {

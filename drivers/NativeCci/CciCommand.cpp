@@ -963,6 +963,11 @@ bool cciCallCoveringPassesSum(u32 third, u32 earlier, u32 added)
     return third == earlier + added;
 }
 
+bool cciCallCoveringAddsOne(u32 value, u32 word)
+{
+    return value == word + 1u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

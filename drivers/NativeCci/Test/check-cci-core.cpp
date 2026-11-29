@@ -1072,6 +1072,12 @@ int main()
                && !cci::cciCallCoveringPassesSum(4u, 3u, 2u)
                && !cci::cciCallCoveringPassesSum(1u, 1u, 0xffffffffu),
            "the covering CCI path passes the sum as the third argument");
+    expect(cci::cciCallCoveringAddsOne(6u, 5u)
+               && cci::cciCallCoveringAddsOne(1u, 0u)
+               && cci::cciCallCoveringAddsOne(0u, 0xffffffffu)
+               && !cci::cciCallCoveringAddsOne(5u, 5u)
+               && !cci::cciCallCoveringAddsOne(2u, 0u),
+           "the covering CCI path increases the word by 1");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

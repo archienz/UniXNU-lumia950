@@ -169,6 +169,14 @@ int main()
                && !cci::packType0x40(1u, 1u, 0x4001u, &word)
                && !cci::packType2(1u, 1u, 0u, 0),
            "types 2 and 0x40 store a 14-bit field beside low bits 3");
+    expect(!cci::stepAfterType1(2u, 0u)
+               && !cci::stepAfterType1(8u, 0u)
+               && cci::stepAfterType1(0x40u, 0u)
+               && cci::stepAfterType1(1u, 0u)
+               && cci::stepAfterType1(2u, 1u)
+               && cci::stepAfterType1(8u, 0x7f1u)
+               && cci::stepAfterType1(0u, 0u),
+           "a type-2 or type-8 step waits for a type-1 command");
     expect(cci::packType0x100(0u, 0u, &word) && word == 0x16u
                && cci::packType0x100(0u, 1u, &word) && word == 0x1016u
                && cci::packType0x100(1u, 1u, &word) && word == 0x2026u

@@ -35,6 +35,13 @@ bool packType0x20(u32 value, u32 *word);
 bool packType2(u32 field, u32 half, u32 raw, u32 *word);
 bool packType0x40(u32 field, u32 half, u32 raw, u32 *word);
 
+// The step walk advances 12 bytes per step. A type of 2 or 8 is refused
+// until an earlier step in the same walk has packed a type-1 command.
+// priorType1Word is that command. It is zero until the type-1 step runs.
+// A type-1 command sets bit 0, so a packed one is not zero. Type 0x40 is
+// not under this check. This does not submit the queue.
+bool stepAfterType1(u32 type, u32 priorType1Word);
+
 // Type field 0x100. selector is 0..4 and flag is 0 or 1.
 // Bits 1 and 2 of the word are set. Bits 0 and 3 are clear.
 bool packType0x100(u32 selector, u32 flag, u32 *word);

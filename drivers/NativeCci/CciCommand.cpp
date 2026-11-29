@@ -63,6 +63,14 @@ bool packType0x40(u32 field, u32 half, u32 raw, u32 *word)
     return true;
 }
 
+bool stepAfterType1(u32 type, u32 priorType1Word)
+{
+    if ((type == 2u || type == 8u) && priorType1Word == 0u) {
+        return false;
+    }
+    return true;
+}
+
 bool packType0x100(u32 selector, u32 flag, u32 *word)
 {
     if (!ready(word) || selector > 4u || flag > 1u) {

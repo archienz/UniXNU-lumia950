@@ -1224,6 +1224,11 @@ bool cciCallObjectStayReturns()
     return true;
 }
 
+bool cciCallSix(u32 first)
+{
+    return first == 6u;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

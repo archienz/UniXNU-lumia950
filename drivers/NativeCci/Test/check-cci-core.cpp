@@ -1949,6 +1949,8 @@ int main()
            "the CCI epilogue pops the saved registers before the return");
     expect(cci::cciCallLimitJoinPathReturns(),
            "the path returns after the CCI epilogue pop");
+    expect(cci::cciNextFunctionSavesFrame(),
+           "the next function saves the frame and the link");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

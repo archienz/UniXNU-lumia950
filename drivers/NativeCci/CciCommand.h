@@ -1498,6 +1498,10 @@ bool cciCallLimitJoinRemainderPops();
 // not continue past it.
 bool cciCallLimitJoinPathReturns();
 
+// The next function saves the frame and the link. This records that
+// push. It does not compare.
+bool cciNextFunctionSavesFrame();
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

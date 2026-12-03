@@ -1721,6 +1721,11 @@ bool cciCallLimitJoinPathReturns()
     return true;
 }
 
+bool cciNextFunctionSavesFrame()
+{
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

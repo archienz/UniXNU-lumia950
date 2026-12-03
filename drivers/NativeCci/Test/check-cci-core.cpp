@@ -1945,6 +1945,8 @@ int main()
                && cci::cciCallLimitJoinRemainderReturns(0xffffffffu) == 0xffffffffu
                && cci::cciCallLimitJoinRemainderReturns(0x80000000u) == 0x80000000u,
            "that stored CCI value moves into the return register before the epilogue");
+    expect(cci::cciCallLimitJoinRemainderPops(),
+           "the CCI epilogue pops the saved registers before the return");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

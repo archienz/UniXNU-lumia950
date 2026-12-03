@@ -313,6 +313,8 @@ int main()
            "the CMD RCGR root-status bit is bit 31 and is not written");
     expect(mdss::kGdscrPowerOn == 1u << 31,
            "the GDSC power-on bit is bit 31 and is not written");
+    expect(mdss::kGdscrSwCollapse == 1u << 0,
+           "the GDSC software-collapse bit is bit 0 and is not written");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

@@ -48,6 +48,8 @@ int main()
            "GIC_DIST_CTRL is offset 0 and is not the type word");
     expect(qgic2::kDistCtrlDisable == 0u,
            "Linux writes 0 to GIC_DIST_CTRL and this rung does not");
+    expect(qgic2::kGicdCtlrEnableGrp1 == (1u << 1),
+           "the distributor enables Group 1 at bit 1 of GICD_CTLR");
 
     expect(!qgic2::windowAnswers(qgic2::kEmptyRegister), "all ones is an empty window");
     u32 ignored = 1u;

@@ -283,6 +283,8 @@ int main()
            "the MDP hardware-version register offset is 0 and is not read");
     expect(mdss::kRegMdpIntrStatus == 0x0014,
            "the MDP interrupt-status register offset is 0x0014 and is not read");
+    expect(mdss::kRegDsiCtrl == 0x0000,
+           "the MDP3 DSI_CTRL register offset is 0 and is not read");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

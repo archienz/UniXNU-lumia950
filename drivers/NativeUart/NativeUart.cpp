@@ -46,21 +46,14 @@ uint32_t NativeUart::readStatus() const
 
 bool NativeUart::sendProbe()
 {
-    const uint32_t status = readStatus();
-    native_uart_status = status;
-    if (!windowAnswers(status)) {
-        IOLog("NativeUart: status is all ones. Nothing was stored.\n");
-        return false;
-    }
-    if (!storeCommand(uart)) {
-        IOLog("NativeUart: command word was not stored\n");
-        return false;
-    }
-    if (!storeByte(uart, status, 0x4cu)) {
-        IOLog("NativeUart: status %08x TX not ready. The byte was not stored.\n", status);
+    uint32_t status = 0;
+    if (!sendEnabledByte(uart, 0x4cu, &status)) {
+        native_uart_status = readStatus();
         native_uart_sent = 0;
-        return true;
+        IOLog("NativeUart: status %08x. The byte was not stored.\n", native_uart_status);
+        return windowAnswers(native_uart_status);
     }
+    native_uart_status = status;
     native_uart_sent = 1;
     IOLog("NativeUart: stored L after status %08x\n", status);
     return true;

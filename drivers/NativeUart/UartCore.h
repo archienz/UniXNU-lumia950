@@ -48,6 +48,10 @@ bool storeCommand(volatile u32 *base);
 // Store the low eight bits at the holding offset when TX is ready.
 bool storeByte(volatile u32 *base, u32 status, u32 value);
 
+// Store the enable word, read the status word again, then store the byte
+// only if that second read says TX is ready.
+bool sendEnabledByte(volatile u32 *base, u32 value, u32 *statusOut);
+
 } // namespace uart
 
 #endif

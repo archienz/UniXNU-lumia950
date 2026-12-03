@@ -59,4 +59,20 @@ bool storeByte(volatile u32 *base, u32 status, u32 value)
     return true;
 }
 
+bool sendEnabledByte(volatile u32 *base, u32 value, u32 *statusOut)
+{
+    if (base == nullptr) {
+        return false;
+    }
+    const u32 first = base[kRegStatus / 4u];
+    if (!windowAnswers(first) || !storeCommand(base)) {
+        return false;
+    }
+    const u32 status = base[kRegStatus / 4u];
+    if (statusOut != nullptr) {
+        *statusOut = status;
+    }
+    return storeByte(base, status, value);
+}
+
 } // namespace uart

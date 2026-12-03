@@ -41,7 +41,7 @@ boot route, register maps, driver rungs, and checks.
 
 ## Difference from upstream
 
-Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 445 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 446 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
 
 - <mark><strong>Upstream builds the eMMC, GPU, and display archives and force-loads only the legacy display stub.</strong></mark> `CONFIG_XNU_NATIVE_SDHCI`, `CONFIG_XNU_NATIVE_ADRENO418`, and `CONFIG_XNU_NATIVE_MDSS` are `y` there. The kernel patch on that revision has no Lumia `IONameMatch` for those blocks.
 - <mark><strong>This fork's measured kernel is run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.</strong></mark> `nm` shows the identity readers. The phone has not loaded that file. <code>example = true</code> remains on both trees, so the build driver still refuses a boot image.
@@ -1610,7 +1610,7 @@ and does not write the summing threshold at offset `0x8`. It does not read
 window ends at `0xf991d000`, so the UART at `0xf991e000` and the touch QUP
 at `0xf9923000` are outside it. BLSP2 at `0xf9944000` is a different node.
 The UART status word is offset `0x8`. TX ready is bit 2 and RX ready is bit 0.
-The host records that decode (14 checks). A byte keeps its low eight bits. A transmit is allowed only when TX ready is set. The command word is offset `0x10`. Transmitter enable is bit 2 of that word and does not enable the receiver. The transmit holding word is offset `0x0c`. The driver stores the command word and, when TX is ready, the byte. An all-ones status stores nothing.
+The host records that decode (16 checks). The status word is read again after the enable word is stored. A byte keeps its low eight bits. A transmit is allowed only when TX ready is set. The command word is offset `0x10`. Transmitter enable is bit 2 of that word and does not enable the receiver. The transmit holding word is offset `0x0c`. The driver stores the command word and, when TX is ready, the byte. An all-ones status stores nothing.
 The second UART at `0xf995e000` uses the same decode. Neither core is in the kernel image.
 The match string is the node name `qcom,sps-dma@f9904000`.
 

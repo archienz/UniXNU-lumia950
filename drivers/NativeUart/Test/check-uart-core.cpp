@@ -59,6 +59,18 @@ int main()
     expect(uart::storeByte(window, uart::kStatusTxReady, 0x141u)
                && window[uart::kRegTransmit / 4u] == 0x41u,
            "a ready status stores the low eight bits");
+    uart::u32 live[8] = {};
+    live[uart::kRegStatus / 4u] = uart::kStatusTxReady;
+    uart::u32 seen = 0;
+    expect(uart::sendEnabledByte(live, 0x14cu, &seen)
+               && seen == uart::kStatusTxReady
+               && live[uart::kRegTransmit / 4u] == 0x4cu,
+           "the byte is stored from the status read after enable");
+    uart::u32 dead[8] = {};
+    dead[uart::kRegStatus / 4u] = 0xffffffffu;
+    expect(!uart::sendEnabledByte(dead, 0x4cu, &seen)
+               && dead[uart::kRegCommand / 4u] == 0u,
+           "an empty first status does not enable the transmitter");
 
     if (failures) {
         std::printf("%d checks failed\n", failures);

@@ -20,11 +20,15 @@ public:
 
 private:
     bool mapWindow(IOService *provider);
+    bool mapCpu(IOService *provider);
     uint32_t readWindow(uint32_t offset) const;
+    uint32_t readCpu(uint32_t offset) const;
     bool observe();
 
     IOMemoryMap *distMap = nullptr;
+    IOMemoryMap *cpuMap = nullptr;
     volatile uint8_t *dist = nullptr;
+    volatile uint8_t *cpu = nullptr;
 };
 
 #endif

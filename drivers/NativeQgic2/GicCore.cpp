@@ -34,4 +34,12 @@ bool irqLines(u32 word, u32 *lines)
     return true;
 }
 
+bool cpuIidrIsV2(u32 word)
+{
+    if (!windowAnswers(word)) {
+        return false;
+    }
+    return ((word >> kCpuArchShift) & kCpuArchMask) == kCpuArchV2;
+}
+
 } // namespace qgic2

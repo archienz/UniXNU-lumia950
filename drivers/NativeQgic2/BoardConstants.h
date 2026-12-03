@@ -18,9 +18,9 @@
 // 1020 becomes 1020. gic_dist_init then writes 0 to GIC_DIST_CTRL.
 // A zero type word is 32 lines. It is not an empty window.
 //
-// This rung maps the distributor and reads offset 0x4. It does not map
-// the CPU interface. It does not write GIC_DIST_CTRL. It does not write
-// GIC_CPU_CTRL.
+// This rung maps the distributor and reads offset 0x4. It also maps the
+// CPU interface and reads GICC_IIDR. It does not write GIC_DIST_CTRL.
+// It does not write GIC_CPU_CTRL.
 #ifndef NATIVE_QGIC2_BOARD_H
 #define NATIVE_QGIC2_BOARD_H
 
@@ -38,6 +38,11 @@ constexpr u32 kCpuSize = 0x1000u;
 constexpr u32 kRegDistCtrl = 0x0u;
 constexpr u32 kRegTyper = 0x4u;
 constexpr u32 kRegCpuCtrl = 0x0u;
+// GICC_IIDR. The architecture field is bits 19:16. 2 is GICv2.
+constexpr u32 kRegCpuIidr = 0xFCu;
+constexpr u32 kCpuArchShift = 16u;
+constexpr u32 kCpuArchMask = 0xFu;
+constexpr u32 kCpuArchV2 = 2u;
 
 constexpr u32 kItLinesMask = 0x1fu;
 constexpr u32 kLinesPerField = 32u;

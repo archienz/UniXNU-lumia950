@@ -18,6 +18,9 @@ u32 itLinesField(u32 word);
 // false. A zero word is 32 lines.
 bool irqLines(u32 word, u32 *lines);
 
+// GICC_IIDR architecture field 2. All ones is an empty window.
+bool cpuIidrIsV2(u32 word);
+
 } // namespace qgic2
 
 #endif

@@ -65,6 +65,11 @@ int main()
     expect(qgic2::kCpuPhys == 0xF9002000u && qgic2::kCpuPhys != qgic2::kDistPhys,
            "the CPU interface is a different window");
     expect(qgic2::kRegCpuCtrl == 0u, "GIC_CPU_CTRL is offset 0 of the CPU interface");
+    expect(qgic2::kRegCpuIidr == 0xFCu && qgic2::registerInWindow(qgic2::kRegCpuIidr),
+           "GICC_IIDR is offset 0xfc inside the CPU interface");
+    expect(qgic2::cpuIidrIsV2(2u << 16), "architecture field 2 is a GICv2 CPU interface");
+    expect(!qgic2::cpuIidrIsV2(1u << 16), "architecture field 1 is not a GICv2 CPU interface");
+    expect(!qgic2::cpuIidrIsV2(qgic2::kEmptyRegister), "an empty CPU interface id is not v2");
     expect(std::strcmp(qgic2::kCompatible, "qcom,msm-qgic2") == 0,
            "the match string is qcom,msm-qgic2");
     expect(qgic2::kWrittenRung == qgic2::Rung::Identity, "the written rung is identity");

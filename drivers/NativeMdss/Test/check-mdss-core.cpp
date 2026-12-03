@@ -265,6 +265,8 @@ int main()
            "the MDSS interrupt is GIC SPI 83 and is not enabled");
     expect(mdss::kPanelWidth == 1440 && mdss::kPanelHeight == 2560,
            "the panel is the firmware's GOP mode");
+    expect(mdss::kLinkHSync == 16,
+           "the Duke link horizontal sync pulse is 16 and is not programmed");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

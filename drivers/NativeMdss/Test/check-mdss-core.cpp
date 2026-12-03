@@ -311,6 +311,8 @@ int main()
            "the CBCR branch-off bit is bit 31 and is not written");
     expect(mdss::kCmdRcgrRootStatus == 1u << 31,
            "the CMD RCGR root-status bit is bit 31 and is not written");
+    expect(mdss::kGdscrPowerOn == 1u << 31,
+           "the GDSC power-on bit is bit 31 and is not written");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

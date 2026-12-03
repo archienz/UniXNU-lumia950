@@ -41,7 +41,7 @@ boot route, register maps, driver rungs, and checks.
 
 ## Difference from upstream
 
-Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 435 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 436 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
 
 - <mark><strong>Upstream builds the eMMC, GPU, and display archives and force-loads only the legacy display stub.</strong></mark> `CONFIG_XNU_NATIVE_SDHCI`, `CONFIG_XNU_NATIVE_ADRENO418`, and `CONFIG_XNU_NATIVE_MDSS` are `y` there. The kernel patch on that revision has no Lumia `IONameMatch` for those blocks.
 - <mark><strong>This fork's measured kernel is run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.</strong></mark> `nm` shows the identity readers. The phone has not loaded that file. <code>example = true</code> remains on both trees, so the build driver still refuses a boot image.
@@ -1229,7 +1229,7 @@ image is not loaded. The reader does not write `GIC_DIST_CTRL`, does not map
 the CPU interface, and does not change the CPU. `NativeBlspBam`, `NativeIpa`,
 `NativeCsid`, `NativeSlim`, `NativeQce`, `NativeSpmi`, `NativeSpeakerBus`,
 `NativeRmi4`, `NativeDwc3`, and `NativeUsbBam` are still 28 in that file. The
-older image from run 46192514498 shows `NativeQgic2` 0. Host checks: 26. The CPU interface id is read and the interface is not enabled. The non-secure Group 1 enable is bit 1 of GICC_CTLR. That register is not written. The distributor Group 1 enable is bit 1 of GICD_CTLR. That register is not written.
+older image from run 46192514498 shows `NativeQgic2` 0. Host checks: 27. The CPU interface id is read and the interface is not enabled. The non-secure Group 1 enable is bit 1 of GICC_CTLR. That register is not written. The distributor Group 1 enable is bit 1 of GICD_CTLR. That register is not written. The v2 init stores 0xff at GICC_PMR. That register is not written.
 
 ## The PRNG
 

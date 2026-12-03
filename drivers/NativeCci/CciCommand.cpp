@@ -1698,6 +1698,14 @@ bool cciCallLimitJoinRemainderCompares(u32 value)
     return value == 0u;
 }
 
+u32 cciCallLimitJoinRemainderKeeps(u32 compared, u32 stored)
+{
+    if ((int)compared < 0) {
+        return 0u;
+    }
+    return stored;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -24,7 +24,8 @@
 // of GICC_CTLR. That bit is recorded and not written. The distributor
 // Group 1 enable is bit 1 of GICD_CTLR. That bit is recorded and not written.
 // The v2 init stores 0xff at GICC_PMR, offset 0x4. That value is recorded
-// and not written.
+// and not written. The v2 init stores 0 at GICC_BPR, offset 0x8. That
+// value is recorded and not written.
 #ifndef NATIVE_QGIC2_BOARD_H
 #define NATIVE_QGIC2_BOARD_H
 
@@ -48,6 +49,8 @@ constexpr u32 kRegCpuCtrl = 0x0u;
 constexpr u32 kGiccCtlrEnableGrp1 = 1u << 1;
 // The value the v2 init stores at GICC_PMR. Not written.
 constexpr u32 kGiccPriorityMask = 0xffu;
+// The value the v2 init stores at GICC_BPR. Not written.
+constexpr u32 kGiccBinaryPoint = 0u;
 // GICC_IIDR. The architecture field is bits 19:16. 2 is GICv2.
 constexpr u32 kRegCpuIidr = 0xFCu;
 constexpr u32 kCpuArchShift = 16u;

@@ -261,6 +261,8 @@ int main()
            "DSI_CLK_CTRL is inside the DSI window");
     expect(mdss::kRegDsiClkStatus + 4 <= mdss::kDsi0Size,
            "DSI_CLK_STATUS is inside the DSI window");
+    expect(mdss::kMdssIrq == 83,
+           "the MDSS interrupt is GIC SPI 83 and is not enabled");
     expect(mdss::kPanelWidth == 1440 && mdss::kPanelHeight == 2560,
            "the panel is the firmware's GOP mode");
 

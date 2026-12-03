@@ -37,6 +37,14 @@ int main()
            "TX ready is its own status bit");
     expect(uart::rxReady(uart::kStatusRxReady) && !uart::rxReady(uart::kStatusTxReady),
            "RX ready is its own status bit");
+    expect(uart::kRegCommand == 0x10u && uart::registerInWindow(uart::kRegCommand),
+           "the command word is inside the UART window");
+    expect(uart::kRegTransmit == 0x0cu && uart::kRegTransmit != uart::kRegStatus,
+           "the transmit holding word is not the status word");
+    expect(uart::transmitEnable() == uart::kCmdTxEnable
+               && uart::transmitEnable() != uart::kCmdRxEnable
+               && (uart::transmitEnable() & uart::kCmdRxEnable) == 0u,
+           "transmitter enable does not enable the receiver");
 
     if (failures) {
         std::printf("%d checks failed\n", failures);

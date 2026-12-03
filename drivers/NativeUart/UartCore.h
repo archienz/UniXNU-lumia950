@@ -20,9 +20,18 @@ constexpr u32 kStatusTxEmpty = 1u << 3;
 constexpr u32 kStatusTxReady = 1u << 2;
 constexpr u32 kStatusRxReady = 1u << 0;
 
+// UART_CR and UART_TF. The enable bit is not a status bit.
+constexpr u32 kRegCommand = 0x10u;
+constexpr u32 kRegTransmit = 0x0cu;
+constexpr u32 kCmdTxEnable = 1u << 2;
+constexpr u32 kCmdRxEnable = 1u << 0;
+
 bool registerInWindow(u32 offset);
 bool txReady(u32 status);
 bool rxReady(u32 status);
+
+// The command word that enables the transmitter. Nothing writes it.
+u32 transmitEnable();
 
 } // namespace uart
 

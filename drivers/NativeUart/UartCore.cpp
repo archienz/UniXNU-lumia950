@@ -21,4 +21,9 @@ bool rxReady(u32 status)
     return (status & kStatusRxReady) != 0u;
 }
 
+u32 transmitEnable()
+{
+    return kCmdTxEnable;
+}
+
 } // namespace uart

@@ -281,6 +281,13 @@ int main()
            !mdss::dsi0Clock(3, &dsiClock) && !mdss::dsi0Clock(0, nullptr),
            "the Duke DSI0 clock set is byte, pixel, and escape");
 
+    mdss::Dsi1Clock dsi1Clock = mdss::Dsi1Clock::Escape;
+    expect(mdss::dsi1Clock(0, &dsi1Clock) && dsi1Clock == mdss::Dsi1Clock::Byte &&
+           mdss::dsi1Clock(1, &dsi1Clock) && dsi1Clock == mdss::Dsi1Clock::Pixel &&
+           mdss::dsi1Clock(2, &dsi1Clock) && dsi1Clock == mdss::Dsi1Clock::Escape &&
+           !mdss::dsi1Clock(3, &dsi1Clock) && !mdss::dsi1Clock(0, nullptr),
+           "the Duke DSI1 clock set is its own byte, pixel, and escape");
+
     if (failures) {
         std::printf("%d check(s) failed\n", failures);
         return 1;

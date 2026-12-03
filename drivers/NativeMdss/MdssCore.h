@@ -62,6 +62,20 @@ enum class Dsi0Clock : u32 {
 // A null output or an index past those three is refused.
 bool dsi0Clock(u32 index, Dsi0Clock *out);
 
+// One clock the Duke DSI1 node requires. Index 0 is byte, then pixel, then
+// escape (clk_mdss_byte1_clk, clk_mdss_pclk1_clk, clk_mdss_esc1_clk). The
+// node's clock-names call the escape clock core_clk, same as DSI0. This is
+// DSI1's own set, not the DSI0 clocks again. Recording it does not program
+// a clock register.
+enum class Dsi1Clock : u32 {
+    Byte,
+    Pixel,
+    Escape,
+};
+
+// A null output or an index past those three is refused.
+bool dsi1Clock(u32 index, Dsi1Clock *out);
+
 // clock-local2.c: true when CBCR bit 31 is set. Bit 0 is the enable write.
 bool cbcrBranchOff(u32 cbcr);
 

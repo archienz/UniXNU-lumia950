@@ -41,7 +41,7 @@ boot route, register maps, driver rungs, and checks.
 
 ## Difference from upstream
 
-Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 397 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 398 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
 
 - <mark><strong>Upstream builds the eMMC, GPU, and display archives and force-loads only the legacy display stub.</strong></mark> `CONFIG_XNU_NATIVE_SDHCI`, `CONFIG_XNU_NATIVE_ADRENO418`, and `CONFIG_XNU_NATIVE_MDSS` are `y` there. The kernel patch on that revision has no Lumia `IONameMatch` for those blocks.
 - <mark><strong>This fork's measured kernel is run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.</strong></mark> `nm` shows the identity readers. The phone has not loaded that file. <code>example = true</code> remains on both trees, so the build driver still refuses a boot image.
@@ -255,7 +255,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | --- | --- | --- |
 | SDHCI core logic (84 checks) | `scripts\test-core.bat` (Windows) or the `g++` line inside it | all pass |
 | Adreno 418 core logic (244 checks) | same runner: the second block compiles and runs `check-adreno-core` | all pass |
-| Display core logic (121 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
+| Display core logic (122 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
 | Touch core logic (45 checks) | same runner: the fourth block compiles and runs `check-rmi-core` | all pass on the host. The validate job does not run this test |
 | PMIC arbiter core logic (16 checks) | same runner: the fifth block compiles and runs `check-spmi-core` | all pass on the host. The validate job does not run this test |
 | USB core logic (30 checks) | same runner: the sixth block compiles and runs `check-dwc-core` | all pass on the host. The validate job does not run this test |
@@ -864,6 +864,7 @@ attempt at that driver, and it stops where the sources stop.
 | `gdsc_mdss` at `0xfd8c2304` | `msm-gdsc.dtsi` |
 | PMIC rails L2, L12, L14, L28 | same DSI node, `vdda`/`vddio`/`vdd`/`vcca` |
 | DSI0 clocks byte, pixel, escape | same node, `clk_mdss_byte0_clk`, `clk_mdss_pclk0_clk`, `clk_mdss_esc0_clk` |
+| DSI1 clocks byte, pixel, escape | same file, the DSI1 node, `clk_mdss_byte1_clk`, `clk_mdss_pclk1_clk`, `clk_mdss_esc1_clk` |
 | Duke link, 720×2560 command mode, 60 Hz, 24 bpp, 4 lanes, porches h 76/32/16 and v 4/2/2, two links | `dsi-panel-duke-wqhd-dualdsi-cmd.dtsi` in `archienz/android_kernel_mmo_msm8994` `lineage-18.1-talkman`, selected by `msm8992-chi.dtsi` |
 | DSI revision at `+0`, enable word at `+4`, video words at `+0x24..+0x38`, command stream at `+0x58/+0x5c` and `+0x60/+0x64` | `mdss_dsi_host.c` `mdss_dsi_get_hw_revision`, `mdss_dsi_op_mode_config`, `mdss_dsi_mode_setup` in that same tree |
 | `dsi_host_v2.h` offsets (`DSI_CTRL` at `0x0`, `DSI_VERSION` at `0x1f0`) | the MDP3 `dsi-v2` object, which `CONFIG_FB_MSM_MDSS` does not link. Kept so the two maps are not confused. The enable bits inside the word match. |
@@ -880,7 +881,7 @@ state and report success.
 | Rung | What it proves | State |
 | --- | --- | --- |
 | 1 identity | the windows map, `gdsc_mdss` is on, the MDSS/MDP revisions and both DSI controllers answer | written, host-tested, and the only rung a driver runs |
-| 2 power | the pm8994 rails, the GDSC write, and the byte/pixel/esc clocks | the GDSC decode is written and host-tested; the four rail names and voltages are recorded and the PMIC is not programmed; byte, pixel, and escape are the DSI0 clock set and no clock register is programmed |
+| 2 power | the pm8994 rails, the GDSC write, and the byte/pixel/esc clocks | the GDSC decode is written and host-tested; the four rail names and voltages are recorded and the PMIC is not programmed; byte, pixel, and escape are recorded for DSI0 and again as DSI1's own set, and no clock register is programmed |
 | 3 timings | the DSI PHY's PLL and the panel's init sequence actually program the link | the link arithmetic and the Duke register decode are written and host-tested; the PHY table and the panel sequence are not sent |
 | 4 scanout | MDP source → mixer → ping-pong → both DSI links, and the panel keeps scanning | not written |
 | 5 framebuffer | an `IOFramebuffer` over that scanout | not written |

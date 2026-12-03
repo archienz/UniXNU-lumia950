@@ -70,6 +70,21 @@ bool dsi0Clock(u32 index, Dsi0Clock *out)
     return true;
 }
 
+bool dsi1Clock(u32 index, Dsi1Clock *out)
+{
+    // byte, pixel, escape. The node lists the escape clock as core_clk.
+    static const Dsi1Clock clocks[] = {
+        Dsi1Clock::Byte,
+        Dsi1Clock::Pixel,
+        Dsi1Clock::Escape,
+    };
+    if (out == nullptr || index >= 3) {
+        return false;
+    }
+    *out = clocks[index];
+    return true;
+}
+
 // ---------------------------------------------------------------------------
 // DSI link arithmetic
 // ---------------------------------------------------------------------------

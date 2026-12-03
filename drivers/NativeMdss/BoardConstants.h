@@ -87,7 +87,10 @@ constexpr u32 kDsiPhy0Size = 0x280;
 // DSI controller 1. msm8992-mdss.dtsi, mdss_dsi1@fd996000, and msm8992-chi.dtsi
 // points that controller at dsi_duke_wqhd_dsi1_cmd. The phy regulator
 // (0xfd994780) and mmss_misc (0xfd828000) in its reg list are the same blocks
-// DSI0 names, so they are not mapped a second time.
+// DSI0 names, so they are not mapped a second time. Its own byte, pixel, and
+// escape clocks are clk_mdss_byte1_clk, clk_mdss_pclk1_clk, and
+// clk_mdss_esc1_clk. clock-names calls the escape clock core_clk. Those
+// clocks are recorded and not programmed.
 constexpr u64 kDsi1Phys = 0xfd996000ULL;
 constexpr u32 kDsi1Size = 0x260;
 

@@ -55,6 +55,21 @@ bool dukeSupply(u32 index, DukeSupply *out)
     return true;
 }
 
+bool dsi0Clock(u32 index, Dsi0Clock *out)
+{
+    // byte, pixel, escape. The node lists the escape clock as core_clk.
+    static const Dsi0Clock clocks[] = {
+        Dsi0Clock::Byte,
+        Dsi0Clock::Pixel,
+        Dsi0Clock::Escape,
+    };
+    if (out == nullptr || index >= 3) {
+        return false;
+    }
+    *out = clocks[index];
+    return true;
+}
+
 // ---------------------------------------------------------------------------
 // DSI link arithmetic
 // ---------------------------------------------------------------------------

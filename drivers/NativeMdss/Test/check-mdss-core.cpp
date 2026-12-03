@@ -274,6 +274,13 @@ int main()
     expect(!mdss::dukeSupply(4, &supply), "there is no fifth Duke rail");
     expect(!mdss::dukeSupply(0, nullptr), "a missing Duke rail record is refused");
 
+    mdss::Dsi0Clock dsiClock = mdss::Dsi0Clock::Escape;
+    expect(mdss::dsi0Clock(0, &dsiClock) && dsiClock == mdss::Dsi0Clock::Byte &&
+           mdss::dsi0Clock(1, &dsiClock) && dsiClock == mdss::Dsi0Clock::Pixel &&
+           mdss::dsi0Clock(2, &dsiClock) && dsiClock == mdss::Dsi0Clock::Escape &&
+           !mdss::dsi0Clock(3, &dsiClock) && !mdss::dsi0Clock(0, nullptr),
+           "the Duke DSI0 clock set is byte, pixel, and escape");
+
     if (failures) {
         std::printf("%d check(s) failed\n", failures);
         return 1;

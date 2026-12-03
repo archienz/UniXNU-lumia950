@@ -257,6 +257,8 @@ int main()
            "the MDP register block is inside the MDP window");
     expect(mdss::kRegDsiVersion + 4 <= mdss::kDsi0Size,
            "DSI_VERSION is inside the DSI window");
+    expect(mdss::kRegDsiClkCtrl + 4 <= mdss::kDsi0Size,
+           "DSI_CLK_CTRL is inside the DSI window");
     expect(mdss::kRegDsiClkStatus + 4 <= mdss::kDsi0Size,
            "DSI_CLK_STATUS is inside the DSI window");
     expect(mdss::kPanelWidth == 1440 && mdss::kPanelHeight == 2560,

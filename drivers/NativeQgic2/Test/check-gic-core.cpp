@@ -69,6 +69,8 @@ int main()
     expect(qgic2::kRegCpuCtrl == 0u, "GIC_CPU_CTRL is offset 0 of the CPU interface");
     expect(qgic2::kGiccCtlrEnableGrp1 == (1u << 1),
            "the non-secure CPU interface enables Group 1 at bit 1 of GICC_CTLR");
+    expect(qgic2::kGiccPriorityMask == 0xffu,
+           "the v2 priority mask is 0xff and is not written");
     expect(qgic2::kRegCpuIidr == 0xFCu && qgic2::registerInWindow(qgic2::kRegCpuIidr),
            "GICC_IIDR is offset 0xfc inside the CPU interface");
     expect(qgic2::cpuIidrIsV2(2u << 16), "architecture field 2 is a GICv2 CPU interface");

@@ -20,9 +20,11 @@
 //
 // This rung maps the distributor and reads offset 0x4. It also maps the
 // CPU interface and reads GICC_IIDR. It does not write GIC_DIST_CTRL.
-// It does not write GIC_CPU_CTRL. The non-secure Group 1 enable is bit 1
-// of GICC_CTLR. That bit is recorded and not written. The distributor
-// Group 1 enable is bit 1 of GICD_CTLR. That bit is recorded and not written.
+// It does not write GIC_CPU_CTRL. The secure CPU-interface enable is bit 0
+// of GICC_CTLR. That bit is recorded and not written. The non-secure Group 1
+// enable is bit 1 of GICC_CTLR. That bit is recorded and not written. The
+// distributor Group 1 enable is bit 1 of GICD_CTLR. That bit is recorded and
+// not written.
 // The v2 init stores 0xff at GICC_PMR, offset 0x4. The offset and the
 // value are recorded and not written. The v2 init stores 0 at GICC_BPR,
 // offset 0x8. The offset and the value are recorded and not written.
@@ -45,6 +47,8 @@ constexpr u32 kRegDistCtrl = 0x0u;
 constexpr u32 kGicdCtlrEnableGrp1 = 1u << 1;
 constexpr u32 kRegTyper = 0x4u;
 constexpr u32 kRegCpuCtrl = 0x0u;
+// GICC_CTLR secure CPU-interface enable. Bit 0. Not written.
+constexpr u32 kGiccCtlrEnable = 1u << 0;
 // GICC_CTLR enable of Group 1. Non-secure CPU interface. Not written.
 constexpr u32 kGiccCtlrEnableGrp1 = 1u << 1;
 // GICC_PMR. Offset 0x4 of the CPU interface. Not written.

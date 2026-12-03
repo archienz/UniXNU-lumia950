@@ -67,6 +67,8 @@ int main()
     expect(qgic2::kCpuPhys == 0xF9002000u && qgic2::kCpuPhys != qgic2::kDistPhys,
            "the CPU interface is a different window");
     expect(qgic2::kRegCpuCtrl == 0u, "GIC_CPU_CTRL is offset 0 of the CPU interface");
+    expect(qgic2::kGiccCtlrEnable == (1u << 0),
+           "the secure CPU interface enables at bit 0 of GICC_CTLR");
     expect(qgic2::kGiccCtlrEnableGrp1 == (1u << 1),
            "the non-secure CPU interface enables Group 1 at bit 1 of GICC_CTLR");
     expect(qgic2::kRegGiccPmr == 0x4u,

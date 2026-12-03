@@ -39,6 +39,15 @@ u32 holdingByte(u32 value);
 // A transmit is allowed only when the status word says TX ready.
 bool mayTransmit(u32 status);
 
+// All ones is an empty window. An empty window is not written.
+bool windowAnswers(u32 status);
+
+// Store the transmitter-enable word at the command offset.
+bool storeCommand(volatile u32 *base);
+
+// Store the low eight bits at the holding offset when TX is ready.
+bool storeByte(volatile u32 *base, u32 status, u32 value);
+
 } // namespace uart
 
 #endif

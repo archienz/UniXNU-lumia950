@@ -141,6 +141,14 @@ COMPONENTS = {
         "out": "native-qgic2",
         "include": ["drivers/NativeQgic2"],
     },
+    "NativeUart": {
+        # Maps the BLSP1 UART. Stores the transmitter-enable word and, when
+        # TX is ready, one byte. An all-ones status stores nothing.
+        "sources": ["drivers/NativeUart/NativeUart.cpp",
+                    "drivers/NativeUart/UartCore.cpp"],
+        "out": "native-uart",
+        "include": ["drivers/NativeUart"],
+    },
     "NativePrng": {
         # Rung 1 of the PRNG: read PRNG_CONFIG at offset 0x104.
         # The LFSR is not written and the data register is not read.

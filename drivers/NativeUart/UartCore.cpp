@@ -36,4 +36,27 @@ bool mayTransmit(u32 status)
     return txReady(status);
 }
 
+bool windowAnswers(u32 status)
+{
+    return status != 0xffffffffu;
+}
+
+bool storeCommand(volatile u32 *base)
+{
+    if (base == nullptr) {
+        return false;
+    }
+    base[kRegCommand / 4u] = transmitEnable();
+    return true;
+}
+
+bool storeByte(volatile u32 *base, u32 status, u32 value)
+{
+    if (base == nullptr || !windowAnswers(status) || !mayTransmit(status)) {
+        return false;
+    }
+    base[kRegTransmit / 4u] = holdingByte(value);
+    return true;
+}
+
 } // namespace uart

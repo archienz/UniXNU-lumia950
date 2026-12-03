@@ -79,6 +79,7 @@ archives = [
   # Rung 1 of the PRNG. The archive is force-loaded and the personality
   # matches rng@f9bff000. The driver reads PRNG_CONFIG at offset 0x104.
   # It does not write the LFSR.
+  "build-arm-driver.py NativeUart",
   "build-arm-driver.py NativePrng",
   # Rung 1 of the CoreSight ETF. The archive is force-loaded and the
   # personality matches tmc@fc325000. The driver reads DEVID at offset

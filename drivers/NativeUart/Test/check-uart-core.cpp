@@ -51,6 +51,14 @@ int main()
                && !uart::mayTransmit(0u)
                && !uart::mayTransmit(uart::kStatusTxEmpty),
            "a transmit waits until TX ready");
+    uart::u32 window[8] = {};
+    expect(!uart::storeByte(window, 0xffffffffu, 0x4cu) && window[uart::kRegTransmit / 4u] == 0u,
+           "an empty status does not store a byte");
+    expect(uart::storeCommand(window) && window[uart::kRegCommand / 4u] == uart::kCmdTxEnable,
+           "the command word is stored");
+    expect(uart::storeByte(window, uart::kStatusTxReady, 0x141u)
+               && window[uart::kRegTransmit / 4u] == 0x41u,
+           "a ready status stores the low eight bits");
 
     if (failures) {
         std::printf("%d checks failed\n", failures);

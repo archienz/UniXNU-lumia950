@@ -149,6 +149,14 @@ COMPONENTS = {
         "out": "native-uart",
         "include": ["drivers/NativeUart"],
     },
+    "NativeGop": {
+        # Fills the firmware framebuffer DarwinBoot reported at 0x400000.
+        # The panel is already scanning that memory.
+        "sources": ["drivers/NativeGop/NativeGop.cpp",
+                    "drivers/NativeGop/GopCore.cpp"],
+        "out": "native-gop",
+        "include": ["drivers/NativeGop"],
+    },
     "NativePrng": {
         # Rung 1 of the PRNG: read PRNG_CONFIG at offset 0x104.
         # The LFSR is not written and the data register is not read.

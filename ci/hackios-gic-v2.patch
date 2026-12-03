@@ -484,10 +484,13 @@ index 63ffd4b..2fdc7f9 100644
 +		void const *prop;
 +		unsigned int prop_size;
 +
-+		if (SecureDTLookupEntry(NULL, "/arm-io/gic", &entry) != kSuccess ||
-+		    SecureDTGetProperty(entry, "reg", &prop, &prop_size) != kSuccess ||
++		if (SecureDTLookupEntry(NULL, "/arm-io/intc", &entry) != kSuccess &&
++		    SecureDTLookupEntry(NULL, "/arm-io/gic", &entry) != kSuccess) {
++			panic("gic: no usable /arm-io/intc or /arm-io/gic node in the device tree");
++		}
++		if (SecureDTGetProperty(entry, "reg", &prop, &prop_size) != kSuccess ||
 +		    prop_size < 4 * sizeof(uint64_t)) {
-+			panic("gic: no usable /arm-io/gic node in the device tree");
++			panic("gic: interrupt controller reg is missing or short");
 +		}
 +		uint64_t const *reg = prop;
 +		vm_offset_t soc_base = pe_arm_get_soc_base_phys();

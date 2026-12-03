@@ -22,9 +22,9 @@ README.md and from the MSM8992 descriptions used by mainline Linux. What is
 *not* known is recorded rather than papered over:
 
   * `intc` describes the real GICv2 (distributor `0xf9000000`, CPU interface
-    `0xf9002000`). ArmCpu's interrupt path in this tree is GICv3-only, so
-    interrupts will not be delivered until that is written. The node is still
-    correct: the controller is a GICv2.
+    `0xf9002000`). The measured kernel does not contain the v2 interrupt
+    driver. `ci/hackios-gic-v2.patch` opens `/arm-io/intc` and then
+    `/arm-io/gic`. The node stays `intc`: the controller is a GICv2.
   * `psci` says `arm,psci-1.0` because that is the compatible XNU's ARM
     platform expects, but MSM8992 implements a subset over HVC with no
     SYSTEM_OFF and no SYSTEM_RESET. See README.md, blocker 4.
@@ -752,7 +752,7 @@ def main() -> int:
     if args.unique_chip_id is None or args.chip_id is None:
         print("warning: no chip identity; XNU seeds IOPlatformUUID from it and gethostuuid() blocks without it",
               file=sys.stderr)
-    print("note: intc is a GICv2 and ArmCpu's interrupt path is GICv3-only (README blocker 2)", file=sys.stderr)
+    print("note: intc is a GICv2; the v2 driver patch opens /arm-io/intc (README blocker 2)", file=sys.stderr)
     if cpus > 1 and args.psci_method != "none":
         print("note: MSM8992 PSCI is a subset over HVC with no SYSTEM_OFF/SYSTEM_RESET (README blocker 4)",
               file=sys.stderr)

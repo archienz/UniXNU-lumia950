@@ -482,7 +482,7 @@ def _check_arm_io(arm_io: Node, errors: list[str], notes: list[str]) -> None:
             if address != 0xF9000000 or size < 8:
                 errors.append("/arm-io/intc: the window must cover GICD_TYPER at 0x4")
         if b"gic-2" in compatible or b"qgic2" in compatible:
-            notes.append("/arm-io/intc is a GICv2; ArmCpu's interrupt path in this tree is GICv3-only (blocker 2)")
+            notes.append("/arm-io/intc is a GICv2; the v2 driver patch opens this node (blocker 2)")
 
     sdhci = next((child for child in arm_io.children
                   if (child.value("compatible") or b"").find(b"qcom,sdhci-msm-v4") >= 0), None)

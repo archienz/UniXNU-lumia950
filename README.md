@@ -41,7 +41,7 @@ boot route, register maps, driver rungs, and checks.
 
 ## Difference from upstream
 
-Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 428 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 429 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
 
 - <mark><strong>Upstream builds the eMMC, GPU, and display archives and force-loads only the legacy display stub.</strong></mark> `CONFIG_XNU_NATIVE_SDHCI`, `CONFIG_XNU_NATIVE_ADRENO418`, and `CONFIG_XNU_NATIVE_MDSS` are `y` there. The kernel patch on that revision has no Lumia `IONameMatch` for those blocks.
 - <mark><strong>This fork's measured kernel is run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.</strong></mark> `nm` shows the identity readers. The phone has not loaded that file. <code>example = true</code> remains on both trees, so the build driver still refuses a boot image.
@@ -662,8 +662,9 @@ checker recomputes that checksum rather than trusting the generator. `unique-chi
 `chip-id` are required because anything calling `gethostuuid()` blocks forever without them;
 the checker refuses a tree that omits them unless explicitly told to allow it.
 
-What the tree does not solve: `intc` describes a real GICv2 while ArmCpu's interrupt path is
-GICv3-only (blocker 2), and PSCI is the MSM8992 subset without SYSTEM_OFF/SYSTEM_RESET
+What the tree does not solve: `intc` describes a real GICv2. The measured kernel does not
+contain the v2 interrupt driver. `ci/hackios-gic-v2.patch` opens `/arm-io/intc` (blocker 2).
+PSCI is the MSM8992 subset without SYSTEM_OFF/SYSTEM_RESET
 (blocker 4). The MDSS node is emitted. Its `compatible` value is `qcom,mdss_mdp`. The
 display driver still publishes no framebuffer. The QUP node is `i2c@f9923000`.
 Its `compatible` value is `qcom,i2c-msm-v2`. The window is `0xf9923000` / `0x1000`, which

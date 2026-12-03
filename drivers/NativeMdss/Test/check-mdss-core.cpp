@@ -293,6 +293,8 @@ int main()
            "the DSI video-mode active-width register offset is 0x0020 and is not read");
     expect(mdss::kRegDsiVideoModeActiveV == 0x0024,
            "the DSI video-mode active-height register offset is 0x0024 and is not read");
+    expect(mdss::kRegDsiVideoModeTotal == 0x0028,
+           "the DSI video-mode total register offset is 0x0028 and is not read");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

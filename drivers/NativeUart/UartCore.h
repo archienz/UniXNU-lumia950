@@ -33,6 +33,12 @@ bool rxReady(u32 status);
 // The command word that enables the transmitter. Nothing writes it.
 u32 transmitEnable();
 
+// The low eight bits are the byte that would be stored. Nothing stores it.
+u32 holdingByte(u32 value);
+
+// A transmit is allowed only when the status word says TX ready.
+bool mayTransmit(u32 status);
+
 } // namespace uart
 
 #endif

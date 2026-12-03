@@ -26,4 +26,14 @@ u32 transmitEnable()
     return kCmdTxEnable;
 }
 
+u32 holdingByte(u32 value)
+{
+    return value & 0xffu;
+}
+
+bool mayTransmit(u32 status)
+{
+    return txReady(status);
+}
+
 } // namespace uart

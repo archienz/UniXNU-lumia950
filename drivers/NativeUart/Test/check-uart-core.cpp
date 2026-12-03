@@ -45,6 +45,12 @@ int main()
                && uart::transmitEnable() != uart::kCmdRxEnable
                && (uart::transmitEnable() & uart::kCmdRxEnable) == 0u,
            "transmitter enable does not enable the receiver");
+    expect(uart::holdingByte(0x141u) == 0x41u && uart::holdingByte(0xffu) == 0xffu,
+           "a transmit byte keeps its low eight bits");
+    expect(uart::mayTransmit(uart::kStatusTxReady)
+               && !uart::mayTransmit(0u)
+               && !uart::mayTransmit(uart::kStatusTxEmpty),
+           "a transmit waits until TX ready");
 
     if (failures) {
         std::printf("%d checks failed\n", failures);

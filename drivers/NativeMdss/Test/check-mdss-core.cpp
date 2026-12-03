@@ -275,6 +275,8 @@ int main()
            "the Duke link vertical sync pulse is 2 and is not programmed");
     expect(mdss::kLinkVBackPorch == 2,
            "the Duke link vertical back porch is 2 and is not programmed");
+    expect(mdss::kLinkVFrontPorch == 4,
+           "the Duke link vertical front porch is 4 and is not programmed");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

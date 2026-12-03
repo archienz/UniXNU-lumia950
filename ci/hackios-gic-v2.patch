@@ -385,7 +385,7 @@ index 63ffd4b..2fdc7f9 100644
  
  	uint32_t waker = gic_read32(gicr + GICR_WAKER);
  	if (waker & (GICR_WAKER_PROCSLEEP | GICR_WAKER_CHILDASLEEP)) {
-@@ -500,9 +591,183 @@ gic_v3_irq_cpu_init(void)
+@@ -500,9 +591,186 @@ gic_v3_irq_cpu_init(void)
  	__builtin_arm_wsr64("ICC_IGRPEN1_EL1", 1);
  	__builtin_arm_isb(ISB_SY);
  

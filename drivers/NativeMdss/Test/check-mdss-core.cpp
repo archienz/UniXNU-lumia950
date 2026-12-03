@@ -297,6 +297,8 @@ int main()
            "the DSI video-mode total register offset is 0x0028 and is not read");
     expect(mdss::kMdpPhys == 0xfd900000ULL,
            "the MDP physical base is 0xfd900000 and is not mapped");
+    expect(mdss::kVbifPhys == 0xfd9b0000ULL,
+           "the VBIF physical base is 0xfd9b0000 and is not mapped");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

@@ -1926,6 +1926,8 @@ int main()
                && !cci::cciCallLimitJoinRemainderDiff(0u, ~0x80000000u, 0u)
                && !cci::cciCallLimitJoinRemainderDiff(1u, 5u, 5u),
            "on the other CCI path the limit minus the remainder is formed");
+    expect(cci::cciCallLimitJoinRemainderContinues(),
+           "after that CCI difference the path continues");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

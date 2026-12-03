@@ -1688,6 +1688,11 @@ bool cciCallLimitJoinRemainderDiff(u32 result, u32 limit, u32 remainder)
     return result == limit - remainder;
 }
 
+bool cciCallLimitJoinRemainderContinues()
+{
+    return true;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

@@ -307,6 +307,8 @@ int main()
            "the MMSS misc block size is 0x108 and is not mapped");
     expect(mdss::kMmssPhys == 0xfd8c0000ULL,
            "the MMSS clock-controller physical base is 0xfd8c0000 and is not mapped");
+    expect(mdss::kCbcrBranchOff == 1u << 31,
+           "the CBCR branch-off bit is bit 31 and is not written");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

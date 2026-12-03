@@ -287,6 +287,8 @@ int main()
            "the MDP3 DSI_CTRL register offset is 0 and is not read");
     expect(mdss::kRegDsiStatus == 0x0004,
            "the DSI status register offset is 0x0004 and is not read");
+    expect(mdss::kRegDsiVideoModeCtrl == 0x000c,
+           "the DSI video-mode control register offset is 0x000c and is not read");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

@@ -1706,6 +1706,11 @@ u32 cciCallLimitJoinRemainderKeeps(u32 compared, u32 stored)
     return stored;
 }
 
+u32 cciCallLimitJoinRemainderReturns(u32 stored)
+{
+    return stored;
+}
+
 bool opcode3Group(u32 index, u32 *wordIndex, u32 *bit)
 {
     if (wordIndex) {

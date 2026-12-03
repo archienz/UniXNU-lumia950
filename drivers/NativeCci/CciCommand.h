@@ -1486,6 +1486,10 @@ bool cciCallLimitJoinRemainderCompares(u32 value);
 // not make the call.
 u32 cciCallLimitJoinRemainderKeeps(u32 compared, u32 stored);
 
+// After that choice, the stored value moves into the return register,
+// before the epilogue. This records that move. It does not make the call.
+u32 cciCallLimitJoinRemainderReturns(u32 stored);
+
 // A command whose low four bits are 3 (types 2 and 0x40) is recorded by
 // its 14-bit index. The groups are 32 wide. wordIndex is index/32. bit is
 // 1 shifted by the remainder. Index 0 is legal. An index above 0x3fff is

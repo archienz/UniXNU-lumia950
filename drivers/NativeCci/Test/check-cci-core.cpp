@@ -1940,6 +1940,11 @@ int main()
                && cci::cciCallLimitJoinRemainderKeeps(1u, 0xffffffffu) == 0xffffffffu
                && cci::cciCallLimitJoinRemainderKeeps(0x7fffffffu, 0u) == 0u,
            "a negative CCI compare stores zero and otherwise leaves the value");
+    expect(cci::cciCallLimitJoinRemainderReturns(0u) == 0u
+               && cci::cciCallLimitJoinRemainderReturns(5u) == 5u
+               && cci::cciCallLimitJoinRemainderReturns(0xffffffffu) == 0xffffffffu
+               && cci::cciCallLimitJoinRemainderReturns(0x80000000u) == 0x80000000u,
+           "that stored CCI value moves into the return register before the epilogue");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

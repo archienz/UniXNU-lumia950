@@ -39,6 +39,22 @@ u32 gdscrEnableValue(u32 current)
     return current & ~kGdscrSwCollapse;
 }
 
+bool dukeSupply(u32 index, DukeSupply *out)
+{
+    // vdd L14 1.8 V, vddio L12 1.8 V, vdda L2 1.2 V, vcca L28 2.85 V.
+    static const DukeSupply supplies[] = {
+        {14, 1800},
+        {12, 1800},
+        {2, 1200},
+        {28, 2850},
+    };
+    if (out == nullptr || index >= 4) {
+        return false;
+    }
+    *out = supplies[index];
+    return true;
+}
+
 // ---------------------------------------------------------------------------
 // DSI link arithmetic
 // ---------------------------------------------------------------------------

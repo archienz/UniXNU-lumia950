@@ -262,6 +262,18 @@ int main()
     expect(mdss::kPanelWidth == 1440 && mdss::kPanelHeight == 2560,
            "the panel is the firmware's GOP mode");
 
+    mdss::DukeSupply supply;
+    expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,
+           "Duke vdd is L14 at 1.8 V");
+    expect(mdss::dukeSupply(1, &supply) && supply.line == 12 && supply.millivolts == 1800,
+           "Duke vddio is L12 at 1.8 V");
+    expect(mdss::dukeSupply(2, &supply) && supply.line == 2 && supply.millivolts == 1200,
+           "Duke vdda is L2 at 1.2 V");
+    expect(mdss::dukeSupply(3, &supply) && supply.line == 28 && supply.millivolts == 2850,
+           "Duke vcca is L28 at 2.85 V");
+    expect(!mdss::dukeSupply(4, &supply), "there is no fifth Duke rail");
+    expect(!mdss::dukeSupply(0, nullptr), "a missing Duke rail record is refused");
+
     if (failures) {
         std::printf("%d check(s) failed\n", failures);
         return 1;

@@ -41,7 +41,7 @@ boot route, register maps, driver rungs, and checks.
 
 ## Difference from upstream
 
-Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 395 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 396 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
 
 - <mark><strong>Upstream builds the eMMC, GPU, and display archives and force-loads only the legacy display stub.</strong></mark> `CONFIG_XNU_NATIVE_SDHCI`, `CONFIG_XNU_NATIVE_ADRENO418`, and `CONFIG_XNU_NATIVE_MDSS` are `y` there. The kernel patch on that revision has no Lumia `IONameMatch` for those blocks.
 - <mark><strong>This fork's measured kernel is run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.</strong></mark> `nm` shows the identity readers. The phone has not loaded that file. <code>example = true</code> remains on both trees, so the build driver still refuses a boot image.
@@ -255,7 +255,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | --- | --- | --- |
 | SDHCI core logic (84 checks) | `scripts\test-core.bat` (Windows) or the `g++` line inside it | all pass |
 | Adreno 418 core logic (244 checks) | same runner: the second block compiles and runs `check-adreno-core` | all pass |
-| Display core logic (114 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
+| Display core logic (120 checks) | same runner: the third block compiles and runs `check-mdss-core` | all pass |
 | Touch core logic (45 checks) | same runner: the fourth block compiles and runs `check-rmi-core` | all pass on the host. The validate job does not run this test |
 | PMIC arbiter core logic (16 checks) | same runner: the fifth block compiles and runs `check-spmi-core` | all pass on the host. The validate job does not run this test |
 | USB core logic (30 checks) | same runner: the sixth block compiles and runs `check-dwc-core` | all pass on the host. The validate job does not run this test |
@@ -879,7 +879,7 @@ state and report success.
 | Rung | What it proves | State |
 | --- | --- | --- |
 | 1 identity | the windows map, `gdsc_mdss` is on, the MDSS/MDP revisions and both DSI controllers answer | written, host-tested, and the only rung a driver runs |
-| 2 power | the pm8994 rails, the GDSC write, and the byte/pixel/esc clocks | the GDSC decode is written and host-tested; the rails and clocks are not written |
+| 2 power | the pm8994 rails, the GDSC write, and the byte/pixel/esc clocks | the GDSC decode is written and host-tested; the four rail names and voltages are recorded and the PMIC is not programmed; the clocks are not written |
 | 3 timings | the DSI PHY's PLL and the panel's init sequence actually program the link | the link arithmetic and the Duke register decode are written and host-tested; the PHY table and the panel sequence are not sent |
 | 4 scanout | MDP source → mixer → ping-pong → both DSI links, and the panel keeps scanning | not written |
 | 5 framebuffer | an `IOFramebuffer` over that scanout | not written |

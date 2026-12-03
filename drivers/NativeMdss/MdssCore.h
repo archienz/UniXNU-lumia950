@@ -37,6 +37,18 @@ GdscState decodeGdscr(u32 gdscr);
 bool gdscrCollapseRequested(u32 gdscr);
 bool gdscrUnderHardwareControl(u32 gdscr);
 
+// One pm8994 regulator the Duke DSI node names. `line` is the L number.
+// `millivolts` is the voltage that node publishes. Recording the rail does
+// not program it.
+struct DukeSupply {
+    u32 line;
+    u32 millivolts;
+};
+
+// Index 0 is vdd, then vddio, vdda and vcca. A null output or an index past
+// those four is refused. The PMIC is not programmed.
+bool dukeSupply(u32 index, DukeSupply *out);
+
 // clock-local2.c: true when CBCR bit 31 is set. Bit 0 is the enable write.
 bool cbcrBranchOff(u32 cbcr);
 

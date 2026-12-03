@@ -295,6 +295,8 @@ int main()
            "the DSI video-mode active-height register offset is 0x0024 and is not read");
     expect(mdss::kRegDsiVideoModeTotal == 0x0028,
            "the DSI video-mode total register offset is 0x0028 and is not read");
+    expect(mdss::kRegDsiVideoModeHsync == 0x002c,
+           "the DSI video-mode horizontal-sync register offset is 0x002c and is not read");
     expect(mdss::kMdpPhys == 0xfd900000ULL,
            "the MDP physical base is 0xfd900000 and is not mapped");
     expect(mdss::kVbifPhys == 0xfd9b0000ULL,

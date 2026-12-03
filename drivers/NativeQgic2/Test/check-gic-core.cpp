@@ -73,6 +73,9 @@ int main()
            "the secure CPU interface enables at bit 0 of GICC_CTLR");
     expect(qgic2::kGiccCtlrEnableGrp1 == (1u << 1),
            "the non-secure CPU interface enables Group 1 at bit 1 of GICC_CTLR");
+    expect(qgic2::nonSecureCpuEnable() == qgic2::kGiccCtlrEnableGrp1
+               && (qgic2::nonSecureCpuEnable() & qgic2::kGiccCtlrEnable) == 0u,
+           "the non-secure CPU-interface enable word is Group 1 and does not include the secure enable");
     expect(qgic2::kRegGiccPmr == 0x4u,
            "GICC_PMR is offset 0x4 and is not written");
     expect(qgic2::kGiccPriorityMask == 0xffu,

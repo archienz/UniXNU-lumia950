@@ -21,6 +21,9 @@ bool irqLines(u32 word, u32 *lines);
 // GICC_IIDR architecture field 2. All ones is an empty window.
 bool cpuIidrIsV2(u32 word);
 
+// Non-secure CPU-interface enable word. Group 1 only. GICC_CTLR is not written.
+u32 nonSecureCpuEnable();
+
 } // namespace qgic2
 
 #endif

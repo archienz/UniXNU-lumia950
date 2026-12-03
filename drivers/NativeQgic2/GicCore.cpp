@@ -42,4 +42,9 @@ bool cpuIidrIsV2(u32 word)
     return ((word >> kCpuArchShift) & kCpuArchMask) == kCpuArchV2;
 }
 
+u32 nonSecureCpuEnable()
+{
+    return kGiccCtlrEnableGrp1;
+}
+
 } // namespace qgic2

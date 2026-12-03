@@ -73,6 +73,8 @@ int main()
            "GICC_PMR is offset 0x4 and is not written");
     expect(qgic2::kGiccPriorityMask == 0xffu,
            "the v2 priority mask is 0xff and is not written");
+    expect(qgic2::kRegGiccBpr == 0x8u,
+           "GICC_BPR is offset 0x8 and is not written");
     expect(qgic2::kGiccBinaryPoint == 0u,
            "the v2 binary point is 0 and is not written");
     expect(qgic2::kRegCpuIidr == 0xFCu && qgic2::registerInWindow(qgic2::kRegCpuIidr),

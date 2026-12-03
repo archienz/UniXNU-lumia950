@@ -301,6 +301,8 @@ int main()
            "the VBIF physical base is 0xfd9b0000 and is not mapped");
     expect(mdss::kVbifSize == 0x4d4,
            "the VBIF block size is 0x4d4 and is not mapped");
+    expect(mdss::kMmssMiscPhys == 0xfd828000ULL,
+           "the MMSS misc physical base is 0xfd828000 and is not mapped");
 
     mdss::DukeSupply supply;
     expect(mdss::dukeSupply(0, &supply) && supply.line == 14 && supply.millivolts == 1800,

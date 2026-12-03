@@ -1,10 +1,11 @@
 # Board description of the Microsoft Lumia 950 (MSM8992, Snapdragon 808), read by the unixnu
 # build driver.
 #
-# P1 research skeleton. The incomplete-board guard is intentional: this board cannot build a
-# boot image yet, and it must not pretend to. Unknown sections are absent rather than filled
-# with zero addresses or invented hashes. Remove `example = true` only when every section
-# below exists and has been checked on hardware.
+# The phone boots from FAT files. example = true still makes a local unixnu build and
+# unixnu bootimg refuse. The kernel job clears the flag in a scratch copy. unixnu bootimg
+# is an Android boot image, which this phone does not use. Unknown sections stay absent
+# rather than filled with zero addresses or invented hashes. Remove `example = true` only
+# when every section below exists and has been checked on hardware.
 
 [board]
 name = "lumia950"

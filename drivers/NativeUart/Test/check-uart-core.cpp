@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+//
+//   g++ -std=c++17 -Wall -Wextra -Werror -I drivers/NativeUart
+//       drivers/NativeUart/Test/check-uart-core.cpp
+//       drivers/NativeUart/UartCore.cpp -o build/check-uart-core
+#include <cstdio>
+
+#include "UartCore.h"
+
+static int checks = 0;
+static int failures = 0;
+
+static void expect(bool condition, const char *what)
+{
+    ++checks;
+    if (condition) {
+        std::printf("ok   %s\n", what);
+    } else {
+        std::printf("FAIL %s\n", what);
+        ++failures;
+    }
+}
+
+int main()
+{
+    expect(uart::kBlsp1UartPhys == 0xf991e000u, "BLSP1 UART is 0xf991e000");
+    expect(uart::kBlsp2UartPhys == 0xf995e000u
+               && uart::kBlsp2UartPhys != uart::kBlsp1UartPhys,
+           "BLSP2 UART is a different core");
+    expect(uart::kRegStatus == 0x8u && uart::registerInWindow(uart::kRegStatus),
+           "the status word is inside the UART window");
+    expect(!uart::registerInWindow(uart::kUartSize),
+           "the end of the window is not a register");
+    expect(uart::txReady(uart::kStatusTxReady)
+               && !uart::txReady(uart::kStatusTxEmpty)
+               && !uart::txReady(0u),
+           "TX ready is its own status bit");
+    expect(uart::rxReady(uart::kStatusRxReady) && !uart::rxReady(uart::kStatusTxReady),
+           "RX ready is its own status bit");
+
+    if (failures) {
+        std::printf("%d checks failed\n", failures);
+        return 1;
+    }
+    std::printf("%d checks passed\n", checks);
+    return 0;
+}

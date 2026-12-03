@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+//
+// Host decode of the MSM UART status word. No register is written.
+#ifndef NATIVE_UART_CORE_H
+#define NATIVE_UART_CORE_H
+
+namespace uart {
+
+typedef unsigned int u32;
+static_assert(sizeof(u32) == 4, "u32 must be four bytes");
+
+// The two cores named beside the BLSP windows. Each is outside that window.
+constexpr u32 kBlsp1UartPhys = 0xf991e000u;
+constexpr u32 kBlsp2UartPhys = 0xf995e000u;
+constexpr u32 kUartSize = 0x1000u;
+
+// UART_SR in the MSM driver. TX ready is bit 2. RX ready is bit 0.
+constexpr u32 kRegStatus = 0x8u;
+constexpr u32 kStatusTxEmpty = 1u << 3;
+constexpr u32 kStatusTxReady = 1u << 2;
+constexpr u32 kStatusRxReady = 1u << 0;
+
+bool registerInWindow(u32 offset);
+bool txReady(u32 status);
+bool rxReady(u32 status);
+
+} // namespace uart
+
+#endif

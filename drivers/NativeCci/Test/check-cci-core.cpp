@@ -1928,6 +1928,11 @@ int main()
            "on the other CCI path the limit minus the remainder is formed");
     expect(cci::cciCallLimitJoinRemainderContinues(),
            "after that CCI difference the path continues");
+    expect(cci::cciCallLimitJoinRemainderCompares(0u)
+               && !cci::cciCallLimitJoinRemainderCompares(1u)
+               && !cci::cciCallLimitJoinRemainderCompares(0xffffffffu)
+               && !cci::cciCallLimitJoinRemainderCompares(0x80000000u),
+           "after that CCI continuation a register is compared with zero");
     cci::u32 group = 7u;
     cci::u32 obit = 7u;
     expect(cci::kOpcode3Group == 32u

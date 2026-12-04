@@ -5,7 +5,8 @@ UniXNU stack: the phone's own AArch64 UEFI, the UniXNU boot manager, DarwinBoot 
 patched XNU running an iOS userland.
 
 The phone boots from FAT files. The UniXNU menu has been on the panel, and DarwinBoot has
-handed a kernel off at EL1. The kernel has not drawn its own frame.
+handed a kernel off at EL1. The kernel has entered its own startup and platform setup, then
+faulted. It has not drawn its own frame.
 
 `board.toml` still has `example = true`. A local `unixnu build kernel` and `unixnu bootimg`
 refuse while that line is set. The kernel job clears the flag in a scratch copy and builds.
@@ -25,7 +26,7 @@ register maps, driver rungs, and checks.
 - <mark><strong>The UniXNU menu has been on this phone's panel.</strong></mark> Pointing that boot entry at the shim which loads <code>UEFI.elf</code> is what reached it. The old shim is still on the partition as <code>bootshim.lk2nd.efi</code>. The menu read <code>\EFI\UniXNU\unixnu.toml</code>, showed version 0.1.0, and loaded both drivers with none failed. The first selection of iOS 16.7.16 returned <code>Not Found</code>.
 - <mark><strong>The kernel files are on a FAT volume, and DarwinBoot read them.</strong></mark> This handset has no MainOS partition. The files are <code>\EFI\UniXNU\Payloads\kernel.macho</code> and <code>kernel.macho.adt</code> on a FAT volume made from the Android cache slice. <code>kernel.macho</code> is <code>9f964cc23c13dfc6e8a82456a546860d9b354f14b2f17ea46bb2dc34d3aef73d</code>, revision <code>22ee0d2</code>. The system and data slices were left. This board has a microSD slot and one SIM, so a FAT card is another volume that same scan can read.
 - <mark><strong>DarwinBoot handed that kernel off.</strong></mark> The panel printed <code>payload from another volume (8 of 8)</code>, command line <code>-v</code>, <code>inputs validated</code>, <code>exiting boot services</code>, and <code>hand-off to the kernel</code>, with <code>CurrentEL 1</code> and the green bar. The video buffer was physical <code>0x400000</code>, 1080 by 1920, 32 bits per pixel, 4320 bytes per row. The menu frame stayed, so the kernel did not draw.
-- <mark><strong>The kernel entry ran.</strong></mark> The blue band under the green one was stored by <code>_start</code> with the MMU off. Nothing after that was drawn, so the kernel dies in its own early startup, before it would look for a root filesystem. The next image adds a magenta band at the first instruction of that startup.
+- <mark><strong>The kernel entry ran, and so did the startup after it.</strong></mark> The blue band under the green one was stored by <code>_start</code> with the MMU off. The magenta band at the first instruction of that startup was on the panel. The kernel then turned the MMU on, entered its first C function, copied the boot arguments, and entered platform setup. A fault during that setup stops it. The kernel has not drawn.
 - <mark><strong>Measured kernel now includes the sensor controller, the resize block, and the JPEG encoder.</strong></mark> Camera I2C (<code>qcom,cci@fda0c000</code>) is how exposure, gain, and mode reach the image sensor. Resize (<code>qcom,cpp@fda04000</code>) scales the frame. JPEG (<code>qcom,jpeg@fda1c000</code>) compresses it. Those drivers identify the block, so a picture still does not move. They remain in kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.
 - <mark><strong>Same kernel carries the blocks that move data and talk to the other chips.</strong></mark> USB and its DMA, the touch controller's bus, the loudspeaker codec's control bus, the PMIC arbiter for rails and the battery, the crypto engine, the SLIMbus audio link, the CSI decoder for raw frames, and the packet accelerator. Each of those drivers stops once it has identified the block.
 - <mark><strong>Screen driver is linked and draws nothing. GPU has no program in this tree and offers no service.</strong></mark>
@@ -50,7 +51,7 @@ register maps, driver rungs, and checks.
 
 ## Difference from upstream
 
-Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 454 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 455 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
 
 - <mark><strong>Upstream builds the eMMC, GPU, and display archives and force-loads only the legacy display stub.</strong></mark> `CONFIG_XNU_NATIVE_SDHCI`, `CONFIG_XNU_NATIVE_ADRENO418`, and `CONFIG_XNU_NATIVE_MDSS` are `y` there. The kernel patch on that revision has no Lumia `IONameMatch` for those blocks.
 - <mark><strong>This fork's older measured kernel is run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.</strong></mark> `nm` shows the identity readers. The phone has not loaded that file. The hand-off on 2026-12-03 was revision <code>22ee0d2</code>. <code>example = true</code> remains on the committed board. CI clears a scratch copy before it builds.
@@ -299,6 +300,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | On-phone chainload | mass-storage copy of `out/payload/EFI`, BCD `bootsequence` pointed at the `\EFI\boot\BootShim.efi` entry | Lumia splash then the UniXNU menu with three cards; volume keys move the selection (2026-10-23) |
 | On-phone menu, this handset | boot entry loads `UEFI.elf`; menu files on EFIESP | version 0.1.0, config `\EFI\UniXNU\unixnu.toml`, 2 drivers loaded, 0 failed (2026-12-03) |
 | On-phone kernel hand-off | `kernel.macho` `9f964cc2…` from `22ee0d2` on the FAT payload volume | `payload from another volume (8 of 8)`, `CurrentEL 1`, green bar, hand-off; the menu frame stayed (2026-12-03) |
+| On-phone kernel startup | the same hand-off, with bands added in the loaded kernel | entry, real startup, MMU on, first C function, boot-argument copy, platform setup, then a fault. The kernel has not drawn (2026-12-04) |
 | ADT generator and checker | `python3 scripts/make-lumia950-adt.py --dram-size 0xC0000000 --unique-chip-id ... --chip-id 0x8015` then `python3 scripts/check-adt.py build/lumia950.adt` | 12576-byte tree with 6 CPUs, the GPU node and the display node accepted; the checker's `--self-test` rejects 9 deliberate defects, including a broken NVRAM Adler-32 and an MMSS window too short for `gdsc_mdss` |
 | Kernel-ABI compile of `NativeSdhci.cpp` | `kernel` job, [run 39858813829](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39858813829) | compiled clean under `-Werror`; archive holds two ARM64 `MH_OBJECT` members |
 | XNU kernel link | same run | links with the board archives |
@@ -861,8 +863,9 @@ compiled this link.
 
 ## The display path
 
-Blocker 3 has been the display. After the hand-off the firmware frame stayed on the panel,
-so the scanout did not go blank. The kernel has not drawn into that frame, so there is still
+Blocker 3 has been the display. The kernel runs from the hand-off into platform setup and
+then faults. The firmware frame stayed on the panel, so the scanout did not go blank. The
+kernel has not drawn into that frame, so there is still
 no surface the kernel owns for iOS to composite into. This is the first
 attempt at that driver, and it stops where the sources stop.
 

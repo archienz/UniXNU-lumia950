@@ -3,8 +3,8 @@
 #
 # The phone boots from FAT files. The kernel creates the first thread, that function
 # returns, and then a fault stops it. The proof is a full-width color band. That took
-# 33 battery restarts, through IMG_0900. The page clear was entered again and did not finish.
-# The replacement image had not been copied. It has
+# 34 battery restarts. IMG_0900 repeated the page-clear entry. The 34th restart showed the
+# blue band, so the first page was cleared. Virtual-memory setup did not return. It has
 # not drawn. example = true still makes a local unixnu build and
 # unixnu bootimg refuse. The kernel job clears the flag in a scratch copy. unixnu bootimg
 # is an Android boot image, which this phone does not use. Unknown sections stay absent

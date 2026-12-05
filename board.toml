@@ -3,8 +3,8 @@
 #
 # The phone boots from FAT files. The kernel creates the first thread, that function
 # returns, and then a fault stops it. The proof is a full-width color band. That took
-# 37 battery restarts. The 37th shows a thin red band: protection setup was entered and did
-# not return. Virtual-memory setup did not return. It has
+# 37 battery restarts, through IMG_0901. The thin red under the violet is protection-setup
+# entry. Protection setup did not return. Virtual-memory setup did not return. It has
 # not drawn. example = true still makes a local unixnu build and
 # unixnu bootimg refuse. The kernel job clears the flag in a scratch copy. unixnu bootimg
 # is an Android boot image, which this phone does not use. Unknown sections stay absent

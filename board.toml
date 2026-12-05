@@ -1,8 +1,8 @@
 # Board description of the Microsoft Lumia 950 (MSM8992, Snapdragon 808), read by the unixnu
 # build driver.
 #
-# The phone boots from FAT files. The kernel reaches platform setup and then faults; it has
-# not drawn. example = true still makes a local unixnu build and
+# The phone boots from FAT files. The kernel creates the first thread, that function
+# returns, and then a fault stops it; it has not drawn. example = true still makes a local unixnu build and
 # unixnu bootimg refuse. The kernel job clears the flag in a scratch copy. unixnu bootimg
 # is an Android boot image, which this phone does not use. Unknown sections stay absent
 # rather than filled with zero addresses or invented hashes. Remove `example = true` only

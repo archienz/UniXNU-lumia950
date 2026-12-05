@@ -3,7 +3,7 @@
 #
 # The phone boots from FAT files. The kernel creates the first thread, that function
 # returns, and then a fault stops it. The proof is a full-width color band. That took
-# 26 battery restarts, through the rose band under the green one. It has
+# 28 battery restarts, through the sky-blue band on IMG_0895. It has
 # not drawn. example = true still makes a local unixnu build and
 # unixnu bootimg refuse. The kernel job clears the flag in a scratch copy. unixnu bootimg
 # is an Android boot image, which this phone does not use. Unknown sections stay absent

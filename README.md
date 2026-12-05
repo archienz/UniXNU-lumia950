@@ -7,7 +7,8 @@ patched XNU running an iOS userland.
 The phone boots from FAT files. The UniXNU menu has been on the panel, and DarwinBoot has
 handed a kernel off at EL1. The kernel has entered its own startup and platform setup,
 created the first thread, and that function returned. A fault after the return stops it.
-It has not drawn its own frame.
+It has not drawn its own frame. The proof is a full-width color band on the panel.
+That record is in Color bands, below the progress list.
 
 `board.toml` still has `example = true`. A local `unixnu build kernel` and `unixnu bootimg`
 refuse while that line is set. The kernel job clears the flag in a scratch copy and builds.
@@ -28,6 +29,7 @@ register maps, driver rungs, and checks.
 - <mark><strong>The kernel files are on a FAT volume, and DarwinBoot read them.</strong></mark> This handset has no MainOS partition. The files are <code>\EFI\UniXNU\Payloads\kernel.macho</code> and <code>kernel.macho.adt</code> on a FAT volume made from the Android cache slice. <code>kernel.macho</code> is <code>9f964cc23c13dfc6e8a82456a546860d9b354f14b2f17ea46bb2dc34d3aef73d</code>, revision <code>22ee0d2</code>. The system and data slices were left. This board has a microSD slot and one SIM, so a FAT card is another volume that same scan can read.
 - <mark><strong>DarwinBoot handed that kernel off.</strong></mark> The panel printed <code>payload from another volume (8 of 8)</code>, command line <code>-v</code>, <code>inputs validated</code>, <code>exiting boot services</code>, and <code>hand-off to the kernel</code>, with <code>CurrentEL 1</code> and the green bar. The video buffer was physical <code>0x400000</code>, 1080 by 1920, 32 bits per pixel, 4320 bytes per row. The menu frame stayed, so the kernel did not draw.
 - <mark><strong>The kernel entry ran, and so did the startup after it.</strong></mark> The blue band under the green one was stored by <code>_start</code> with the MMU off. The magenta band at the first instruction of that startup was on the panel. The kernel then turned the MMU on, entered its first C function, copied the boot arguments, and entered platform setup. The first thread was created, and that function returned. A fault after the return stops it. The kernel has not drawn.
+- <mark><strong>A color band is the only on-phone confirmation.</strong></mark> After exit from boot services the panel keeps scanning the firmware framebuffer, and this kernel has no serial log on this handset. A full-width store into that buffer is the proof an instruction ran. Reading the order of the bands is how the page tables were corrected. From the hand-off photo through the thread-return photo, that took 21 battery restarts.
 - <mark><strong>Measured kernel now includes the sensor controller, the resize block, and the JPEG encoder.</strong></mark> Camera I2C (<code>qcom,cci@fda0c000</code>) is how exposure, gain, and mode reach the image sensor. Resize (<code>qcom,cpp@fda04000</code>) scales the frame. JPEG (<code>qcom,jpeg@fda1c000</code>) compresses it. Those drivers identify the block, so a picture still does not move. They remain in kernel run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.
 - <mark><strong>Same kernel carries the blocks that move data and talk to the other chips.</strong></mark> USB and its DMA, the touch controller's bus, the loudspeaker codec's control bus, the PMIC arbiter for rails and the battery, the crypto engine, the SLIMbus audio link, the CSI decoder for raw frames, and the packet accelerator. Each of those drivers stops once it has identified the block.
 - <mark><strong>Screen driver is linked and draws nothing. GPU has no program in this tree and offers no service.</strong></mark>
@@ -50,9 +52,59 @@ register maps, driver rungs, and checks.
 - <mark><strong>Touch glass and the pointer range are different sizes.</strong></mark> Duke glass is 1440 by 2560, so the Linux clip ends at pixel 1439, 2559. The 950 UEFI build stores a pointer maximum of 1440 by 2660, and the 950 XL build stores that same pair. The touch driver still does not read the controller.
 - <mark><strong>Windows touch driver for this handset is the Synaptics 3708AR controller driver.</strong></mark> <code>SynapticsTouch.sys</code> selects an RMI page, which is a write, before it reads the product id. This tree decodes that answer on the host and still does not read the chip. The product id stops at the first byte that is not printable text. A query with no printable character is absent. The host records that stop and does not read the chip.
 
+## Color bands
+
+A full-width color band is the only confirmation this phone can give. After exit from boot services the display controller keeps scanning the firmware framebuffer at physical `0x400000`, 1080 by 1920, 32 bits per pixel, 4320 bytes per row. The word is blue in the low byte, then green, then red. This kernel has no serial log on this handset. A store of one color across a whole row is the proof that the instruction which stores it ran. The photo is the record. An eight-pixel hex dump in the fault handler does not survive in a phone photo, so those digits are not evidence.
+
+The fault handler paints a dark red band on a fixed set of rows and then spins. A band below that dark red was stored before the fault. A band the photo does not contain was never stored. The position of the dark red band against the markers is a page-table result you can see. When a later marker was missing, the instruction that would have stored it had not run. One of those stops was a gap under the mach header, between the end of one segment and the start of the next. After that range was mapped, the yellow band appeared and the fault moved to a later marker. The same reading is what placed the MMU return, the high mapping, platform entry, platform return, thread entry, and thread return.
+
+The kernel spins, so the panel stays. The next test is the battery out and the battery back in. From the hand-off photo `IMG_0821` (3 December 2026, 19:36) through the thread-return photo `IMG_0891` (5 December 2026, 19:36) that is 21 restarts. `IMG_0823` and `IMG_0824` are two pictures of one of them. `IMG_0815` and `IMG_0817` the same evening are earlier panel checks and are not in the 21. The restart that was in progress while this note was written is the 22nd. It has no photo yet.
+
+| # | Photo | When | What the panel showed |
+| --- | --- | --- | --- |
+| 1 | `IMG_0821` | 3 Dec 19:36 | DarwinBoot hand-off text and the green loader bar |
+| 2 | `IMG_0823`, `IMG_0824` | 3 Dec 21:08 | one restart, two pictures |
+| 3 | `IMG_0827` | 3 Dec 21:55 | loader frame, no kernel band yet |
+| 4 | `IMG_0828` | 3 Dec 22:08 | blue under the green loader bar: kernel entry, MMU off |
+| 5 | `IMG_0831` | 3 Dec 22:29 | magenta: the first instruction of real startup |
+| 6 | `IMG_0832` | 3 Dec 22:44 | through the MMU checkpoint |
+| 7 | `IMG_0838` | 4 Dec 00:19 | red under the magenta: past the `SCTLR_EL1` check |
+| 8 | `IMG_0840` | 4 Dec 00:56 | no white band under the red |
+| 9 | `IMG_0841` | 4 Dec 01:01 | next image, after the page-table width was corrected |
+| 10 | `IMG_0860` | 4 Dec 18:06 | photographed, kernel still spinning |
+| 11 | `IMG_0862` | 4 Dec 18:23 | restart after the previous image |
+| 12 | `IMG_0863` | 4 Dec 18:27 | same bands, another battery restart |
+| 13 | `IMG_0865` | 4 Dec 18:38 | photographed, kernel still spinning |
+| 14 | `IMG_0867` | 4 Dec 19:03 | cyan: platform setup entered |
+| 15 | `IMG_0868` | 4 Dec 19:17 | yellow under the dark red: platform setup returned |
+| 16 | `IMG_0885` | 5 Dec 19:10 | photographed, kernel still spinning |
+| 17 | `IMG_0886` | 5 Dec 19:16 | photographed, kernel still spinning |
+| 18 | `IMG_0887` | 5 Dec 19:20 | green, blue, magenta, red, white, light blue, cyan, dark red, yellow |
+| 19 | `IMG_0888` | 5 Dec 19:23 | photographed, kernel still spinning |
+| 20 | `IMG_0890` | 5 Dec 19:33 | green under the yellow: the first thread was entered |
+| 21 | `IMG_0891` | 5 Dec 19:36 | white under that green: the thread function returned |
+
+Top to bottom, the bands a photo has actually shown:
+
+| Color | What it proved |
+| --- | --- |
+| Green, at the top | DarwinBoot, the loader. This one is not the kernel. |
+| Blue | Kernel entry, stored with the MMU off. |
+| Magenta | First instruction of real startup. |
+| Red | Past the `SCTLR_EL1` check. The MMU is on and the return landed. The value written has to match what this CPU reads back, including a reserved bit that reads as one, and the compare that spun on a mismatch has to be left. A barrier follows the FP enable. |
+| White | First C function, `arm_init`. It was missing on `IMG_0840`, while the high lookup used the wrong page-table width. Later photos have it under the red band. |
+| Light blue, a thin line | The boot-argument copy. |
+| Cyan | Platform setup entered. |
+| Dark red | A fault. The handler paints this band and spins. It stays above the yellow band even when the fault is later, because it always paints the same rows. |
+| Yellow | Platform setup returned. |
+| Green, under the yellow | The first thread was entered. `IMG_0890`. |
+| White, under that green | That function returned. `IMG_0891`. The fault is after this return. |
+
+The kernel has not drawn its own frame. The image for the 22nd restart is a binary patch of the constructor kernel, not a CI rebuild. It orders the early-startup table in the file so the vector sort of those 24-byte records does not run, and it paints two further bands that have not been photographed. `example = true` stays on the committed board.
+
 ## Difference from upstream
 
-Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 456 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
+Upstream is [ManGuy-Legend/UniXNU-lumia950](https://github.com/ManGuy-Legend/UniXNU-lumia950) at `2ff4fd9` (2026-10-24, "Record the display node's size and the mutant count"). A fetch on 2026-11-29 still has that commit as upstream `main`. This fork's `main` is 457 commits ahead and 0 behind. The file diff is [2ff4fd9...main](https://github.com/ManGuy-Legend/UniXNU-lumia950/compare/2ff4fd9...archienz:UniXNU-lumia950:main).
 
 - <mark><strong>Upstream builds the eMMC, GPU, and display archives and force-loads only the legacy display stub.</strong></mark> `CONFIG_XNU_NATIVE_SDHCI`, `CONFIG_XNU_NATIVE_ADRENO418`, and `CONFIG_XNU_NATIVE_MDSS` are `y` there. The kernel patch on that revision has no Lumia `IONameMatch` for those blocks.
 - <mark><strong>This fork's older measured kernel is run <a href="https://github.com/archienz/UniXNU-lumia950/actions/runs/46205318505">46205318505</a>, revision <code>f8df13e</code>.</strong></mark> `nm` shows the identity readers. The phone has not loaded that file. The hand-off on 2026-12-03 was revision <code>22ee0d2</code>. <code>example = true</code> remains on the committed board. CI clears a scratch copy before it builds.
@@ -301,7 +353,7 @@ in that volume, so the volume buttons are only a menu input, not a way into a sh
 | On-phone chainload | mass-storage copy of `out/payload/EFI`, BCD `bootsequence` pointed at the `\EFI\boot\BootShim.efi` entry | Lumia splash then the UniXNU menu with three cards; volume keys move the selection (2026-10-23) |
 | On-phone menu, this handset | boot entry loads `UEFI.elf`; menu files on EFIESP | version 0.1.0, config `\EFI\UniXNU\unixnu.toml`, 2 drivers loaded, 0 failed (2026-12-03) |
 | On-phone kernel hand-off | `kernel.macho` `9f964cc2…` from `22ee0d2` on the FAT payload volume | `payload from another volume (8 of 8)`, `CurrentEL 1`, green bar, hand-off; the menu frame stayed (2026-12-03) |
-| On-phone kernel startup | the same hand-off, with bands added in the loaded kernel | entry, real startup, MMU on, first C function, boot-argument copy, platform setup, first thread created and that function returned, then a fault. The kernel has not drawn (2026-12-05) |
+| On-phone kernel startup | the same hand-off, with bands added in the loaded kernel | entry, real startup, MMU on, first C function, boot-argument copy, platform setup, first thread created and that function returned, then a fault. 21 battery restarts, IMG_0821 through IMG_0891. The kernel has not drawn (2026-12-05) |
 | ADT generator and checker | `python3 scripts/make-lumia950-adt.py --dram-size 0xC0000000 --unique-chip-id ... --chip-id 0x8015` then `python3 scripts/check-adt.py build/lumia950.adt` | 12576-byte tree with 6 CPUs, the GPU node and the display node accepted; the checker's `--self-test` rejects 9 deliberate defects, including a broken NVRAM Adler-32 and an MMSS window too short for `gdsc_mdss` |
 | Kernel-ABI compile of `NativeSdhci.cpp` | `kernel` job, [run 39858813829](https://github.com/ManGuy-Legend/UniXNU-lumia950/actions/runs/39858813829) | compiled clean under `-Werror`; archive holds two ARM64 `MH_OBJECT` members |
 | XNU kernel link | same run | links with the board archives |
